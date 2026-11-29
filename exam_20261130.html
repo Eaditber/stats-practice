@@ -1289,10 +1289,13 @@ function uploadAnswers(blob, filename, name, cls, st){
     title.textContent = label;
     fs.style.display = 'block'; fs.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    // אם הנגן מרשה – מסך מלא אמיתי של כל המסך. אם לא – החלון ממלא את כל השטח שהנגן נותן לדף.
+    if (document.fullscreenEnabled && fs.requestFullscreen) fs.requestFullscreen().catch(() => {});
   }
   function close(){
     if (!cur) return;
     mark.replaceWith(cur); cur = null;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     fs.style.display = 'none';
     document.body.style.overflow = '';
     if (opener) opener.focus();
@@ -1307,6 +1310,8 @@ function uploadAnswers(blob, filename, name, cls, st){
     b.onclick = () => open(d, 'שאלה 3' + (letter ? ' – סעיף ' + letter : '') + ' · דשבורד', b);
   });
   fs.querySelector('.fsclose').onclick = close;
+  // יציאה ממסך מלא (למשל ב-Esc של הדפדפן) סוגרת גם את החלון ומחזירה לשאלה
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && cur) close(); });
   document.addEventListener('keydown', e => {
     const hm = document.getElementById('hmpop');
     if (e.key === 'Escape' && cur && !(hm && hm.style.display === 'flex')) close();
