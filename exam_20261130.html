@@ -154,6 +154,17 @@
   #hmpop .ex{background:#f4f7f5;border-radius:10px;padding:10px 12px;margin-top:10px}
   #hmpop svg{width:100%;display:block;max-width:520px;margin:6px auto 0}
   .clk{cursor:pointer}
+  /* דשבורד במסך מלא */
+  .dashbar{display:flex;justify-content:flex-end;margin:14px 0 -2px}
+  .dash-open{border:1px solid var(--green);background:#e3f3ec;color:var(--green);border-radius:8px;padding:4px 14px;font-family:inherit;font-size:14.5px;font-weight:bold;cursor:pointer}
+  .dash-open:hover{background:var(--green);color:#fff}
+  #dashfs{position:fixed;inset:0;z-index:80;background:#eef2ef;display:none;overflow:auto}
+  #dashfs .fsbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;background:#1f3b57;color:#fff;padding:8px 16px;font-weight:bold;font-size:16px}
+  #dashfs .fsbar span{flex:1}
+  #dashfs .fsclose{font-family:inherit;font-size:15px;font-weight:bold;background:#c9d66b;color:#1f3b57;border:0;border-radius:6px;padding:5px 16px;cursor:pointer}
+  #dashfs .fsslot{container-type:inline-size;padding:10px}
+  #dashfs .dash{max-width:none;margin:0}
+  #dashfs .dash .filters{top:58px;max-height:calc(100vh - 78px)}
   #tip{position:fixed;pointer-events:none;background:#1f2a24;color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;display:none;z-index:99;white-space:nowrap}
 
   /* ---------- שאלה 4: מקורות, הגדלת גרפים ---------- */
@@ -1264,6 +1275,44 @@ function uploadAnswers(blob, filename, name, cls, st){
 </script>
 
 <script>
+/* דשבורד במסך מלא: מעבירים את אותו דשבורד (עם המסננים והבחירות שלו) לחלון מלא, ובסגירה מחזירים אותו למקומו */
+(function(){
+  const fs = document.createElement('div');
+  fs.id = 'dashfs';
+  fs.innerHTML = '<div class="fsbar"><span class="fst"></span><button type="button" class="fsclose">✕ סגירה וחזרה לשאלה</button></div><div class="fsslot"></div>';
+  document.body.appendChild(fs);
+  const slot = fs.querySelector('.fsslot'), title = fs.querySelector('.fst');
+  let cur = null, mark = null, opener = null;
+  function open(dash, label, btn){
+    mark = document.createComment('dash'); dash.before(mark);
+    slot.appendChild(dash); cur = dash; opener = btn;
+    title.textContent = label;
+    fs.style.display = 'block'; fs.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  }
+  function close(){
+    if (!cur) return;
+    mark.replaceWith(cur); cur = null;
+    fs.style.display = 'none';
+    document.body.style.overflow = '';
+    if (opener) opener.focus();
+  }
+  document.querySelectorAll('.dq .dash').forEach(d => {
+    const lbl = d.closest('.dq').querySelector('.lbl');
+    const letter = lbl ? lbl.textContent.trim().charAt(0) : '';
+    const bar = document.createElement('div'); bar.className = 'dashbar';
+    bar.innerHTML = '<button type="button" class="dash-open">⛶ הצגת הדשבורד במסך מלא</button>';
+    d.before(bar);
+    const b = bar.querySelector('button');
+    b.onclick = () => open(d, 'שאלה 3' + (letter ? ' – סעיף ' + letter : '') + ' · דשבורד', b);
+  });
+  fs.querySelector('.fsclose').onclick = close;
+  document.addEventListener('keydown', e => {
+    const hm = document.getElementById('hmpop');
+    if (e.key === 'Escape' && cur && !(hm && hm.style.display === 'flex')) close();
+  });
+})();
+
 /* חלון ההסבר על מפת חום */
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.hmbtn')) document.getElementById('hmpop').style.display = 'flex'; });
 document.getElementById('hmClose').onclick = () => document.getElementById('hmpop').style.display = 'none';
