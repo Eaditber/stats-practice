@@ -185,7 +185,27 @@
   .savebar button{font-family:inherit;font-size:16px;font-weight:bold;padding:8px 22px;border:0;border-radius:8px;background:#c9d66b;color:#1f3b57;cursor:pointer}
   .savebar .st{font-size:14.5px}
   .savebar .st.err{color:#ffb4b4;font-weight:bold}
-  @media (max-width:1050px){.layout{grid-template-columns:1fr}.sticky{position:static;max-height:none}.dash{grid-template-columns:1fr}.dash .charts{grid-template-columns:1fr}.dash .kpis{grid-template-columns:1fr 1fr}}
+  .savebar .up{display:block;font-weight:bold}
+  .savebar .up.ok{color:#c9f2b4}
+  .savebar .up.err{color:#ffb4b4}
+  @media (max-width:1050px){.layout{grid-template-columns:1fr}.sticky{position:static;max-height:none}}
+
+  /* דשבורד: הפריסה נקבעת לפי הרוחב שיש לדשבורד בפועל (למשל בתוך נגן TestBox), לא לפי רוחב המסך */
+  .dq{container-type:inline-size}
+  @container (max-width:1000px){
+    .dash{grid-template-columns:200px 1fr}
+    .dash .filters{position:sticky;top:10px;max-height:calc(100vh - 90px);overflow-y:auto}
+    .dash .charts{grid-template-columns:1fr}
+    .dash .kpi{display:flex;flex-direction:column;justify-content:space-between}
+    .dash .kt{line-height:1.35}
+    .dash .kv{font-size:20px}
+  }
+  @container (max-width:620px){
+    .dash{grid-template-columns:1fr}
+    .dash .filters{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .dash .filters > :nth-child(1),.dash .filters > :nth-child(2),.dash .filters > :nth-child(7),.dash .filters > :nth-child(8){grid-column:1 / -1}
+    .dash .kpis{grid-template-columns:1fr 1fr}
+  }
 </style>
 </head>
 <body>
@@ -539,6 +559,13 @@
 </div>
 
 <script>
+/* ======================================================================
+   שליחה אוטומטית של קובץ התשובות ל-GitHub (דרך Google Apps Script)
+   מדביקים כאן את כתובת ה-Web App (מסתיימת ב-/exec). אם ריק – אין שליחה, רק הורדה.
+   ====================================================================== */
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbxSlLxLnpONOslFFPZ16RkVXyH0nw7S2O3llKEth0TKnIhXIzwnxcONMZVt6Cj4kgdT/exec';
+const EXAM_ID = 'exam_20261130';
+
 /* ======================================================================
    עזרים משותפים
    ====================================================================== */
@@ -1204,7 +1231,36 @@ $('saveBtn').onclick = () => {
   const answered = answers.filter(x => x[2]).length;
   st.textContent = 'נשמר: מבחן_' + safe + '.xlsx (' + answered + ' מתוך ' + answers.length + ' שדות מולאו – כולל סעיפי השאלה שלא נבחרה). הגישו את הקובץ שירד למחשב.';
   st.className = 'st';
+  if (SUBMIT_URL) uploadAnswers(blob, 'מבחן_' + safe + '.xlsx', name, cls, st);
 };
+
+/* שליחת הקובץ למורה. ההורדה למחשב נשארת כגיבוי, גם אם השליחה נכשלת. */
+let uploadSeq = 0;
+function uploadAnswers(blob, filename, name, cls, st){
+  const my = ++uploadSeq;
+  const line = document.createElement('span'); line.className = 'up';
+  line.textContent = '⏳ שולח את הקובץ למורה...';
+  st.appendChild(line);
+  const r = new FileReader();
+  r.onload = () => {
+    const b64 = String(r.result).split(',')[1];
+    fetch(SUBMIT_URL, {method:'POST', body: JSON.stringify({exam: EXAM_ID, filename, name, cls, file: b64})})
+      .then(res => res.json())
+      .then(j => {
+        if (my !== uploadSeq) return;
+        if (!j.ok) throw new Error(j.error || 'שגיאה');
+        const t = new Date(), pad = n => String(n).padStart(2, '0');
+        line.className = 'up ok';
+        line.textContent = '✓ הקובץ נשלח למורה (' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ').';
+      })
+      .catch(() => {
+        if (my !== uploadSeq) return;
+        line.className = 'up err';
+        line.textContent = '⚠ השליחה האוטומטית נכשלה – נסו ללחוץ שוב על השמירה, או הגישו את הקובץ שירד למחשב.';
+      });
+  };
+  r.readAsDataURL(blob);
+}
 </script>
 
 <script>
