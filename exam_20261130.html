@@ -185,7 +185,24 @@
   .savebar button{font-family:inherit;font-size:16px;font-weight:bold;padding:8px 22px;border:0;border-radius:8px;background:#c9d66b;color:#1f3b57;cursor:pointer}
   .savebar .st{font-size:14.5px}
   .savebar .st.err{color:#ffb4b4;font-weight:bold}
-  @media (max-width:1050px){.layout{grid-template-columns:1fr}.sticky{position:static;max-height:none}.dash{grid-template-columns:1fr}.dash .charts{grid-template-columns:1fr}.dash .kpis{grid-template-columns:1fr 1fr}}
+  @media (max-width:1050px){.layout{grid-template-columns:1fr}.sticky{position:static;max-height:none}}
+
+  /* דשבורד: הפריסה נקבעת לפי הרוחב שיש לדשבורד בפועל (למשל בתוך נגן TestBox), לא לפי רוחב המסך */
+  .dq{container-type:inline-size}
+  @container (max-width:1000px){
+    .dash{grid-template-columns:200px 1fr}
+    .dash .filters{position:sticky;top:10px;max-height:calc(100vh - 90px);overflow-y:auto}
+    .dash .charts{grid-template-columns:1fr}
+    .dash .kpi{display:flex;flex-direction:column;justify-content:space-between}
+    .dash .kt{line-height:1.35}
+    .dash .kv{font-size:20px}
+  }
+  @container (max-width:620px){
+    .dash{grid-template-columns:1fr}
+    .dash .filters{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .dash .filters > :nth-child(1),.dash .filters > :nth-child(2),.dash .filters > :nth-child(7),.dash .filters > :nth-child(8){grid-column:1 / -1}
+    .dash .kpis{grid-template-columns:1fr 1fr}
+  }
 </style>
 </head>
 <body>
