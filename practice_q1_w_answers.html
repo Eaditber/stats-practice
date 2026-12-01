@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול – שאלות סקר</title>
+<style>
+  :root{--bg:#f1f3f2;--card:#fff;--ink:#222;--muted:#666;--line:#d6d9d8;--accent:#2f6f8f;--pill:#c9d66b;--green:#16825d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Arial","Assistant",sans-serif;font-size:17px;line-height:1.75;padding-bottom:80px}
+
+  /* ---------- כותרת, פרטי תלמיד, לשוניות ---------- */
+  header.top{background:#1f3b57;color:#fff;padding:14px 28px}
+  header.top h1{margin:0;font-size:24px}
+  header.top p{margin:2px 0 0;font-size:15px;opacity:.9}
+  header.top p.choose{display:inline-block;margin:8px 0 2px;font-size:19px;font-weight:bold;opacity:1;background:#c9d66b;color:#1f3b57;padding:3px 14px;border-radius:6px}
+  .student{max-width:1400px;margin:16px auto 0;padding:0 16px}
+  .student .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+  .student label{font-weight:bold;display:flex;align-items:center;gap:8px}
+  .student input{font-family:inherit;font-size:16px;padding:5px 10px;border:1px solid #999;border-radius:4px;width:230px}
+  .student input.small{width:110px}
+  .student .note{font-size:14px;color:var(--muted)}
+  nav.tabs{max-width:1400px;margin:14px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap}
+  nav.tabs button{font-family:inherit;font-size:16px;padding:8px 20px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:#e4e8ea;cursor:pointer}
+  nav.tabs button.on{background:var(--card);font-weight:bold;color:var(--accent)}
+  section.qsec{display:none;max-width:1400px;margin:0 auto;padding:0 16px}
+  section.qsec.on{display:block}
+  .qhead{background:var(--card);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:12px 22px;margin-bottom:16px}
+  .qhead h2{margin:0;font-size:22px}
+  .qhead p{margin:4px 0 0}
+
+  /* ---------- רכיבים משותפים ---------- */
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 24px}
+  .sticky{position:sticky;top:10px;max-height:calc(100vh - 100px);overflow-y:auto}
+  .lbl{font-weight:bold;font-style:italic;margin-left:6px}
+  .pts{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+  .qhint{margin:8px 0 2px;padding:6px 10px;background:#fff7e0;border-right:3px solid #e2a93b;border-radius:4px;font-size:14.5px}
+  .toolhint{margin:4px 0 10px;padding:8px 12px;background:#eef4fb;border-radius:6px;font-size:14.5px}
+  .guide{font-size:16.5px;line-height:1.75;max-width:1050px}
+  .guide h3{margin:14px 0 4px;color:var(--accent);font-size:19px}
+  .guide h3:first-child{margin-top:0}
+  .guide ul{margin:0;padding-right:24px}
+  .guide .muted{color:var(--muted)} .guide .small{font-size:14px}
+  .fname{direction:rtl;unicode-bidi:isolate;background:#eef2f6;border:1px solid #d3dbe4;border-radius:4px;padding:0 6px;font-family:inherit;white-space:nowrap}
+  .xl{border:1px solid #b7c4bb;border-radius:6px;overflow:hidden;font-size:13.5px;line-height:1.4;max-width:980px}
+  .xl .xlbar{background:#1d6f42;color:#fff;padding:5px 12px;font-weight:bold}
+  .xl table{border-collapse:collapse;width:100%;background:#fff}
+  .xl td{border:1px solid #d6dcd8;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+  .xl tr.cols td,.xl td.rn{background:#eef1ef;color:#666;text-align:center;font-size:12px;width:28px}
+  .xl tr.hd td:not(.rn){background:#dfe8f3;font-weight:bold}
+  .xl tr.ok td:not(.rn){color:#8a8a8a}
+  .lblpts{font-size:14px;font-weight:normal;font-style:normal;color:var(--muted);margin-right:4px}
+  .subpts{color:var(--muted);font-size:13px;font-weight:normal;white-space:nowrap}
+  .qpts{font-size:15px;font-weight:normal;color:var(--muted);margin-right:8px}
+  textarea{width:100%;min-height:90px;margin-top:6px;border:1px solid #aaa;border-radius:3px;padding:8px;font-family:inherit;font-size:16px;resize:vertical;background:#fcfcfc}
+  input.ans{display:block;border:1px solid #999;border-radius:3px;padding:4px 8px;font-family:inherit;font-size:15.5px;width:260px;margin-top:4px;background:#fcfcfc}
+  input.ans.wide{width:100%;max-width:820px}
+  .item{margin-bottom:24px}
+  .ansbtn{margin-top:8px;background:#fff;border:1.5px solid #e0a800;color:#7a5a00;border-radius:8px;padding:5px 14px;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
+  .ansbtn:hover{background:#fff6d6}
+  .ans{margin-top:8px;background:#fffaf0;border:1px solid #f0d58c;border-right:5px solid #e0a800;border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.6}
+  .ans p{margin:6px 0}
+  .ans .calc{white-space:nowrap;unicode-bidi:isolate;direction:ltr}
+  .ans ul{margin:4px 0;padding-right:20px}
+  .ans table{border-collapse:collapse;margin:6px 0;font-size:14px}
+  .ans th,.ans td{border:1px solid #d9c48a;padding:3px 10px;text-align:center}
+  .ans th{background:#fbefc8}
+
+  .mc{margin:10px 0 4px;padding:8px 14px;border:1px solid #ccd;border-radius:6px;background:#fbfbfd}
+  .mc .mcq{font-weight:bold;margin-bottom:4px}
+  .mc label{display:block;cursor:pointer;padding:1px 0}
+  .mc input{margin-left:6px;accent-color:var(--accent)}
+  .sub{margin:12px 0 0}
+  .part{margin:4px 0 16px;padding:4px 14px;background:#e4e8f3;border-radius:4px;font-weight:bold;font-size:18px}
+  .infobox{background:#f7f7f2;border-right:4px solid var(--pill);padding:8px 14px;margin:10px 0;font-size:16px}
+  .sources h3{margin:0 0 10px;font-size:21px;color:#2a5d6b}
+  .sources p{margin:0 0 15px}
+  .sources .lead{font-weight:bold}
+  .credit{border-top:1px solid #aaa;padding-top:8px;font-size:14px;color:#555;margin-bottom:24px}
+  ul.steps{margin:8px 0;padding-right:22px;list-style:"–  "}
+  .graph2{width:100%;max-width:560px;display:block;margin:6px auto 0;cursor:zoom-in}
+  .fig{font-weight:bold;margin:16px 0 2px;font-size:17px;color:#2a5d6b}
+  svg.figsvg{width:100%;display:block;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:zoom-in}
+
+  /* ---------- כלי טבלה וגרף (שאלה 1) ---------- */
+  .tool-panel{margin-top:18px}
+  .tool-panel h3{margin:0 0 6px;font-size:20px;color:var(--accent)}
+  .tool .hint{margin:0 0 12px;font-size:15px;color:var(--muted)}
+  .tbl-wrap{overflow-x:auto}
+  table.data{border-collapse:collapse;margin-bottom:10px}
+  table.data th,table.data td{border:1px solid #bbb;padding:0}
+  table.data input{width:130px;border:0;padding:7px 8px;font-family:inherit;font-size:15px;background:transparent;text-align:center}
+  table.data th{background:#e6eef2}
+  table.data th input{font-weight:bold}
+  table.data input.rh,table.data input.corner{width:180px}
+  table.data input:focus{outline:2px solid var(--accent);background:#fff}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .btns button{font-family:inherit;font-size:15px;padding:5px 14px;border:1px solid #999;border-radius:4px;background:#f6f6f6;cursor:pointer}
+  .btns button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+  .btns button.danger{color:#a33}
+  .chart-opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0 6px;font-size:15px}
+  .chart-opts label{display:flex;flex-direction:column;gap:2px}
+  .chart-opts label.chk{flex-direction:row;align-items:center;gap:6px;align-self:flex-end}
+  .chart-opts input:not([type]),.chart-opts select{font-family:inherit;font-size:15px;padding:4px 6px;border:1px solid #bbb;border-radius:3px;min-width:170px}
+  .msg{font-size:15px;min-height:1em;margin:4px 0}
+  .msg.err{color:#b00020;font-weight:bold}
+  .msg.note{color:#9a6a00}
+  .tool .chart{margin-top:8px}
+  .tool .chart svg{border:1px solid var(--line);border-radius:4px}
+
+  /* ---------- דשבורד (שאלה 3) ---------- */
+  .dq{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 24px;margin-bottom:14px}
+  .dq .think{border-right:5px solid var(--pill);background:#fafbf2;padding:10px 16px;border-radius:6px}
+  .dq .tag{display:inline-block;background:var(--pill);font-weight:bold;font-size:14px;padding:0 10px;border-radius:4px;margin-bottom:6px}
+  .dashlbl{font-size:14px;color:var(--muted);margin:16px 0 6px}
+  .dash{display:grid;grid-template-columns:215px 1fr;gap:10px;background:#dfe7e1;padding:10px;border-radius:12px;font-size:14.5px;max-width:1140px;margin:10px auto 0}
+  .dash .filters{background:#fff;border-radius:10px;padding:10px 12px;align-self:start}
+  .dash .filters h4{margin:0 0 8px;font-size:15px}
+  .dash .fg{margin-bottom:10px}
+  .dash .ft{font-weight:bold;font-size:13.5px;margin-bottom:4px}
+  .dash .seg{display:flex;border:1px solid #dbe3dd;border-radius:9px;overflow:hidden}
+  .dash .seg button{flex:1;border:0;background:#f6f8f6;padding:5px 3px;font-family:inherit;font-size:13px;cursor:pointer;border-left:1px solid #dbe3dd}
+  .dash .seg button:last-child{border-left:0}
+  .dash .seg button.on{background:var(--green);color:#fff;font-weight:bold}
+  .dash .tog{display:flex;flex-wrap:wrap;gap:6px}
+  .dash .tog button{border:1px solid #dbe3dd;background:#f6f8f6;border-radius:16px;padding:2px 12px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .dash .tog button:hover{border-color:var(--green)}
+  .dash .fhint{font-size:12px;color:#6b766f;margin-top:3px;line-height:1.4}
+  .dash .tog button.on{background:#e3f3ec;border-color:var(--green);color:var(--ink);font-weight:bold}
+  .dash select{width:100%;font-family:inherit;font-size:14.5px;padding:5px 8px;border:1px solid #dbe3dd;border-radius:8px;background:#fff}
+  .dash .vals{display:flex;justify-content:space-between;direction:ltr;color:var(--green);font-weight:bold;font-size:14px}
+  .dash .dual{position:relative;height:32px;direction:ltr;margin:0 2px}
+  .dash .dual .track{position:absolute;top:14px;left:0;right:0;height:5px;background:#dbe3dd;border-radius:3px}
+  .dash .dual .fill{position:absolute;top:14px;height:5px;background:var(--green);border-radius:3px}
+  .dash .dual input{position:absolute;top:6px;left:0;width:100%;height:22px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none;z-index:3}
+  .dash .dual input::-webkit-slider-runnable-track{background:none;height:22px}
+  .dash .dual input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:18px;height:18px;margin-top:2px;border-radius:50%;background:#fff;border:3px solid var(--green);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .dash .dual input::-moz-range-track{background:none}
+  .dash .dual input::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--green);cursor:grab}
+  .dash .dual .ticks{position:absolute;top:24px;left:9px;right:9px;display:flex;justify-content:space-between;pointer-events:none}
+  .dash .dual .ticks i{width:1px;height:5px;background:#b9c4bd}
+  .dash .active{background:#f4f7f5;border:1px dashed #dbe3dd;border-radius:8px;padding:6px 8px;font-size:13px;min-height:34px}
+  .dash .active .none{color:#9aa5a0}
+  .dash .chip{display:inline-flex;align-items:center;gap:4px;background:#ddeee6;border-radius:12px;padding:0 4px 0 10px;margin:2px}
+  .dash .chip button{border:0;background:none;cursor:pointer;font-size:14px;color:#555;padding:0 4px}
+  .dash button.reset{width:100%;margin-top:4px;padding:6px;border:0;border-radius:8px;background:var(--green);color:#fff;font-size:13.5px;font-family:inherit;font-weight:bold;cursor:pointer}
+  .dash .main{display:flex;flex-direction:column;gap:9px}
+  .dash .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .dash .kpi{background:#fff;border-radius:10px;padding:5px 11px}
+  .dash .kt{font-size:12px;color:#6b766f}
+  .dash .kv{font-size:22px;font-weight:bold;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+  .dash .charts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .dash .card{background:#fff;border-radius:10px;padding:7px 10px}
+  .dash .card h5{margin:0 0 2px;font-size:13.5px;color:#2b3a31;display:flex;align-items:center;gap:6px}
+  .dash .card svg{width:100%;display:block}
+  .dash .hint{font-size:11.5px;color:#6b766f;line-height:1.4}
+  .dash .explain{margin-top:6px;background:#f2f7f4;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.55;color:#2b3a31}
+  .dash .hmbtn{margin-inline-start:auto;border:1px solid var(--green);background:#e3f3ec;color:var(--green);border-radius:12px;padding:1px 10px;font-family:inherit;font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap}
+  #hmpop{position:fixed;inset:0;background:rgba(20,30,25,.6);display:none;align-items:center;justify-content:center;z-index:95}
+  #hmpop .hb{background:#fff;border-radius:12px;width:min(620px,94vw);max-height:92vh;overflow:auto;padding:16px 20px;font-size:15.5px;line-height:1.6}
+  #hmpop h3{margin:0 0 6px;color:var(--green);display:flex;align-items:center}
+  #hmpop h3 button{margin-inline-start:auto;border:0;background:#eef2ef;border-radius:8px;padding:3px 12px;font-family:inherit;font-size:14px;cursor:pointer}
+  #hmpop .ex{background:#f4f7f5;border-radius:10px;padding:10px 12px;margin-top:10px}
+  #hmpop svg{width:100%;display:block;max-width:520px;margin:6px auto 0}
+  .clk{cursor:pointer}
+  #tip{position:fixed;pointer-events:none;background:#1f2a24;color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;display:none;z-index:99;white-space:nowrap}
+
+  /* ---------- שאלה 4: מקורות, הגדלת גרפים ---------- */
+  .srccard{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px;background:#fafbfc}
+  .srccard .sh{font-size:19px;font-weight:bold;color:#2a5d6b;margin-bottom:2px}
+  .srccard .stitle{font-weight:bold;font-size:16.5px}
+  .srccard .meta{font-size:14px;color:var(--muted)}
+  .srccard p{margin:4px 0;font-size:15.5px}
+  .srccard .sum{font-size:15px;margin:6px 0 4px}
+  .srccard .sum ul{margin:4px 0 0;padding-right:20px}
+  .srccard .sum li{margin:3px 0;line-height:1.5}
+  .srccard button.open{display:inline-block;margin:6px 0 2px;background:var(--accent);color:#fff;padding:5px 16px;border:0;border-radius:6px;font-family:inherit;font-size:15.5px;font-weight:bold;cursor:pointer}
+  #pdfview{display:none;position:fixed;inset:0;background:rgba(20,30,45,.75);z-index:90;align-items:center;justify-content:center}
+  #pdfview .pbox{background:#fff;width:min(900px,94vw);height:92vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+  #pdfview .pbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#1f3b57;color:#fff;font-weight:bold}
+  #pdfview .pbar span{flex:1}
+  #pdfview .pbar button,#pdfview .pbar a{font-family:inherit;font-size:14px;background:#c9d66b;color:#1f3b57;border:0;border-radius:6px;padding:4px 12px;cursor:pointer;text-decoration:none;font-weight:bold}
+  #pdfview iframe{flex:1;border:0;width:100%}
+  .srccard a.open{display:inline-block;margin-top:4px;background:var(--accent);color:#fff;padding:3px 14px;border-radius:6px;text-decoration:none;font-size:15px}
+  .zoomhint{font-weight:bold;margin:14px 0 4px}
+  svg.zoomable{width:100%;display:block;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:zoom-in}
+  .gcredit{font-size:13.5px;color:#555;margin:2px 0 14px;border-bottom:1px solid #ccc;padding-bottom:8px}
+  #zoom{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;cursor:zoom-out}
+  #zoom .zbox{background:#fff;border-radius:10px;padding:14px;width:min(1000px,95vw);max-height:92vh;overflow:auto}
+  #zoom svg{width:100%;height:auto;display:block}
+
+  /* ---------- סרגל שמירה ---------- */
+  .savebar{position:fixed;bottom:0;left:0;right:0;background:#1f3b57;color:#fff;padding:10px 24px;display:flex;align-items:center;gap:18px;z-index:50;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+  .savebar button{font-family:inherit;font-size:16px;font-weight:bold;padding:8px 22px;border:0;border-radius:8px;background:#c9d66b;color:#1f3b57;cursor:pointer}
+  .savebar .st{font-size:14.5px}
+  .savebar .st.err{color:#ffb4b4;font-weight:bold}
+  .savebar .up{display:block;font-weight:bold}
+  .savebar .up.ok{color:#c9f2b4}
+  .savebar .up.err{color:#ffb4b4}
+  @media (max-width:1050px){.layout{grid-template-columns:1fr}.sticky{position:static;max-height:none}.dash{grid-template-columns:1fr}.dash .charts{grid-template-columns:1fr}.dash .kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>תרגול – שאלות מבוססות סקר</h1>
+  <p class="choose">יש לענות על <u>כל 4</u> השאלות. לכל שאלה <u>25 נקודות</u> (סה״כ 100).</p>
+  <p>בסיום לחצו על "שמירת התשובות לקובץ Excel" בתחתית המסך. הקובץ נשלח אוטומטית למורה, ונשמר גם במחשב.</p>
+</header>
+
+<div class="student"><div class="box">
+  <label>שם התלמיד/ה: <input id="stName" autocomplete="off"></label>
+  <label>כיתה: <input id="stClass" class="small" autocomplete="off"></label>
+  <span class="note">התשובות נשמרות אוטומטית בדפדפן בזמן העבודה, אבל ההגשה היא רק באמצעות קובץ ה־Excel.</span>
+</div></div>
+
+<nav class="tabs" id="tabs">
+  <button data-t="guide" class="on">📋 הנחיות</button>
+  <button data-t="q1">שאלה 1 – סקר אורח חיים</button>
+  <button data-t="q2">שאלה 2 – פעילות גופנית</button>
+  <button data-t="q3">שאלה 3 – תחבורה לעבודה</button>
+  <button data-t="q4">שאלה 4 – הרגלי קריאה</button>
+</nav>
+
+<section class="qsec on" id="guide">
+  <div class="qhead"><h2>הנחיות לתרגול</h2><p>דף תרגול לקראת המבחן – ארבע שאלות מבוססות סקר, בדומה לשאלה 1 במבחן.</p></div>
+  <div class="panel guide">
+    <h3>🎯 מה מתרגלים</h3>
+    <ul>
+      <li><b>דליית נתונים מתוך טקסט</b> – למצוא בקטע את המספרים הנכונים ולסדר אותם בטבלה עם כותרות.</li>
+      <li><b>בניית גרף מתאים</b> – ולהסביר למה בחרתם בו (בכל שאלה מתאים סוג גרף אחר).</li>
+      <li><b>סולמות מדידה</b> – שמי, סדר, רווח, מנה.</li>
+      <li><b>מדגם מייצג</b> – האם התוצאות משקפות את כל האוכלוסייה, ולמה.</li>
+      <li><b>אחוזים ומספרים</b> – מתי אפשר לחשב מספר מתוך אחוז, ומתי חסר מידע; וחישוב אחוזים מתוך מספרים.</li>
+      <li><b>קשר וסיבה</b> – האם הנתונים באמת מוכיחים טענה.</li>
+    </ul>
+    <h3>✍️ איך עונים</h3>
+    <ul>
+      <li>יש לענות על <b>כל 4 השאלות</b>. לכל שאלה 25 נקודות. עברו בין השאלות בעזרת הלשוניות למעלה.</li>
+      <li><b>תנו הסבר ונימוק מפורט</b> – לא רק תשובה קצרה. כתבו <b>למה</b> זו התשובה, ולא רק <b>מה</b> התשובה.</li>
+      <li><b>כשאתם עונים על סמך גרף</b> – ציינו גם <b>ערכים מהגרף</b> שמחזקים את ההסבר.</li>
+      <li><b>בכל חישוב – הראו את החישוב</b>, למשל <span dir="ltr">2,400 × 0.56 = 1,344</span>.</li>
+      <li>בכל שאלה בונים טבלה וגרף ב<b>כלי הטבלה והגרף</b> שבתחתית השאלה – הם נשמרים אוטומטית לקובץ ה־Excel.</li>
+      <li>מתחת לכל סעיף יש כפתור <b>💡 הצגת תשובה</b>. <b>נסו לענות קודם בעצמכם</b>, ורק אחר כך בדקו את התשובה ותקנו.</li>
+    </ul>
+    <h3>💾 שמירה והגשה</h3>
+    <ul>
+      <li>כתבו את <b>השם והכיתה</b> בראש הדף.</li>
+      <li>בסיום לחצו על <b>"שמירת התשובות לקובץ Excel"</b> בתחתית המסך. הקובץ <b>נשלח אוטומטית למורה</b> – חכו להודעה "✓ הקובץ נשלח למורה". עותק נשמר גם בתיקיית <b>"הורדות" (Downloads)</b>. השלמתם משהו? שמרו שוב – הגרסה האחרונה היא הקובעת.</li>
+      <li>שם הקובץ: <span class="fname"><bdi>תרגול_שם_כיתה</bdi><bdi dir="ltr" style="margin-right:3px;color:#555">.xlsx</bdi></span>. אפשר לשמור כמה פעמים – <b>הקובץ האחרון הוא הקובע</b>.</li>
+      <li>לפני ההגשה <b>בדקו שעניתם על כל הסעיפים</b> – בקובץ לא אמור להופיע "(לא נענה)".</li>
+    </ul>
+  </div>
+</section>
+
+<!-- =====================================================================
+     שאלה 1 – סקר אורח חיים (מתוך המבחן)
+     ===================================================================== -->
+<section class="qsec" id="q1">
+  <div class="qhead"><h2>שאלה 1 <span class="qpts">(25 נקודות)</span></h2><p>קטע המידע המוצג בצד השמאלי של המסך (מקור 1) עוסק בסקר אורח חיים ארצי.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="item">
+        <span class="lbl">א.</span>דלו נתונים ממקור 1 (קטע המידע שמוצג בצד השמאלי של המסך).
+        לצורך כך, השתמשו ב<b>כלי הטבלה והגרף</b> שמתחת לשאלה, ובצעו את הצעדים שלהלן:
+        <ul class="steps">
+          <li>שבצו בטבלה את הנתונים על התפלגות המשיבים בסקר (באחוזים), בחלוקה לפי קבוצות הגיל ובחלוקה לתושבי ערים ולתושבי יישובים כפריים.</li>
+          <li>הזינו כותרת מתאימה לכל עמודה (כל עמודה מייצגת משתנה).</li>
+          <li>צרו גרף מתאים לנתונים. הזינו כותרת לגרף ולצירים.</li>
+          <li>הסבירו מדוע בחרתם בגרף מסוג זה.</li>
+        </ul>
+        <span class="pts">(8 נקודות) – הטבלה והגרף שתבנו בכלי נשמרים אוטומטית לקובץ ה־Excel.</span>
+        <div class="mc" data-q="שאלה 1" data-s="א – סוג הגרף המתאים">
+          <div class="mcq">איזה סוג גרף מתאים ביותר להצגת הנתונים שבטבלה? סמנו תשובה אחת:</div>
+          <label><input type="radio" name="q1type" value="א. גרף עוגה"> א. גרף עוגה</label>
+          <label><input type="radio" name="q1type" value="ב. גרף קו"> ב. גרף קו</label>
+          <label><input type="radio" name="q1type" value="ג. גרף עמודות מקובצות"> ג. גרף עמודות מקובצות</label>
+          <label><input type="radio" name="q1type" value="ד. גרף פיזור"> ד. גרף פיזור</label>
+        </div>
+        <textarea data-q="שאלה 1" data-s="א – הסבר לבחירת הגרף" placeholder="הסבירו מדוע בחרתם בסוג גרף זה..."></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><table>
+          <tr><th>קבוצת גיל</th><th>תושבי ערים (%)</th><th>תושבי יישובים כפריים (%)</th></tr>
+          <tr><td>18–29</td><td>34.0</td><td>21.0</td></tr>
+          <tr><td>30–44</td><td>29.5</td><td>27.0</td></tr>
+          <tr><td>45–59</td><td>22.5</td><td>28.5</td></tr>
+          <tr><td>60–70</td><td>14.0</td><td>23.5</td></tr>
+        </table>
+        <p>בדיקה: בכל עמודה סכום האחוזים הוא 100%.<br>
+          <b>שאלה אמריקאית – התשובה הנכונה: ג. גרף עמודות מקובצות.</b><br>
+          הסבר: עמודות מקובצות מתאימות, כי משווים בין שתי קבוצות (ערים / כפר) בכל קבוצת גיל,
+          ורואים בבירור את ההבדלים ביניהן. כותרת אפשרית: "התפלגות המשתתפים בסקר לפי קבוצת גיל ומקום מגורים".
+          ציר X: קבוצת גיל; ציר Y: אחוז מהמשתתפים.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ב.</span>כתבו מה סולם המדידה של כל אחד מ<b>שלושת המשתנים</b> שהזנתם בטבלה. הסבירו את קביעותיכם.
+        <span class="pts">(5 נקודות)</span>
+        <textarea data-q="שאלה 1" data-s="ב"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><ul>
+          <li><b>קבוצת גיל – סולם סדר:</b> יש סדר בין הקטגוריות, אבל הטווחים אינם שווים
+            (18–29 הם 12 שנים, 30–44 הם 15 שנים, 60–70 הם 11 שנים), ולכן אין רווחים שווים.</li>
+          <li><b>מקום מגורים (עיר / כפר) – סולם שמי:</b> קטגוריות ללא סדר ביניהן.</li>
+          <li><b>אחוז המשתתפים – סולם מנה:</b> משתנה מספרי עם אפס מוחלט, ויש משמעות ליחס בין ערכים.</li>
+        </ul></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ג.</span>האם המדגם של סקר אורח החיים (אלו שהשתתפו בסקר בפועל) מייצג את אוכלוסיית מדינת פנטזיה? הסבירו.
+        <span class="pts">(5 נקודות)</span>
+        <textarea data-q="שאלה 1" data-s="ג"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p>  לא. מתוך הקטע:</p>
+        <ul>
+          <li><b>המשתתפים לא נבחרו באקראי:</b> השאלון הופץ ברשתות החברתיות של המכון, ומי שבחר לענות השתתף
+            (מדגם מתנדבים). אנשים שבוחרים לענות עשויים להיות שונים מהשאר, למשל מתעניינים יותר בנושא.</li>
+          <li><b>רק משתמשי אינטרנט ורשתות חברתיות:</b> מי שאינו משתמש ברשתות (למשל חלק מהמבוגרים) לא הגיע לשאלון.</li>
+          <li><b>גיל:</b> רק בני 18–70; בני נוער ובני 71 ומעלה לא נכללו.</li>
+          <li><b>מגדר:</b> 1,880 נשים (כ־59%) לעומת 1,320 גברים (כ־41%) – יותר נשים מגברים.</li>
+        </ul></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ד.</span>הגרף במקור 2 (המוצג בצד השמאלי של המסך) משווה בין ארבעה סקרי אורח חיים שנערכו במדינת פנטזיה לאורך השנים.
+        ידוע שהסקר הראשון נערך בשנים 2007–2009, השני בשנים 2012–2014, השלישי בשנים 2017–2019 והרביעי בשנים 2022–2024.
+        <br>האם יש קשר בין השינוי בשיעור המשתמשים במסך לפני השינה לבין השינוי בשיעור הישנים פחות מ־7 שעות? אם כן – האם הקשר <b>חיובי</b> או <b>שלילי</b>? נמקו בעזרת נתונים מהגרף.
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 1" data-s="ד"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><b>כן – קשר חיובי.</b> שני השיעורים עלו בכל הסקרים (המסכים מכ־45% לכ־79%, השינה הקצרה מכ־29% לכ־38%).
+          שני המשתנים משתנים <b>באותו כיוון</b> – כשאחד עולה גם השני עולה – ולכן הקשר חיובי.
+          (לתשובה מעולה: קשר חיובי אינו מוכיח שהמסכים הם שגורמים לשינה קצרה – זה רק מראה ששני הדברים עלו יחד.)</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ה.</span>סעיף זה עוסק <b>בסקר המתואר בקטע המידע במקור 1</b> – הסקר הרביעי (2022–2024) – ולא בגרף שבמקור 2. ענו <b>על פי הנתונים שבטקסט בלבד</b>.<br>
+        כמה מהמשיבים בסקר זה ישנים פחות מ־7 שעות בלילה? הראו את החישוב. האם אפשר לומר ש<b>רוב</b> המשיבים ישנים פחות מ־7 שעות? נמקו.
+        <span class="pts">(3 נקודות)</span>
+        <textarea data-q="שאלה 1" data-s="ה"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><b>חישוב:</b> לפי הקטע השתתפו 3,200 משיבים, ו־38% מהם ישנים פחות מ־7 שעות: <bdi dir="ltr" class="calc">3,200 × 0.38 = 1,216</bdi> משיבים.</p>
+        <p><b>לא.</b> "רוב" פירושו יותר מ־50% (יותר מ־1,600 משיבים). 38% זה פחות ממחצית – כלומר רוב המשיבים (62%, כ־1,984) ישנים 7 שעות או יותר.</p></div>
+      </div>
+    </div>
+
+    <div class="panel sources sticky">
+      <h3>מקור 1</h3>
+      <p class="lead">המכון הלאומי לחקר אורח חיים במדינת פנטזיה פרסם בתחילת 2025 את סקר אורח החיים הארצי הרביעי, שנערך בין השנים 2022–2024.<br>
+        סקרי אורח החיים מספקים מידע על הרגלי השינה, השימוש במסכים והפעילות היומיומית של התושבים. מטרתם לזהות מגמות לאורך זמן ולסייע בתכנון תוכניות לקידום בריאות.</p>
+      <p>בסקר מקוון השתתפו 3,200 תושבי מדינת פנטזיה בני 18–70, שענו על שאלון שהופץ בעמודי הרשתות החברתיות של המכון. מתוכם 2,100 תושבי ערים ו־1,100 תושבי יישובים כפריים. 1,880 מהמשיבים היו נשים ו־1,320 גברים.
+        המשתתפים בסקר חולקו לפי קבוצות גיל: בקרב בני 18–29 עמד שיעור תושבי הערים שהשתתפו בסקר על 34.0% מכלל המשתתפים תושבי הערים, בעוד ששיעור תושבי היישובים הכפריים היה 21.0% מכלל המשתתפים תושבי הכפר.
+        בקרב בני 30–44 היה שיעור תושבי הערים 29.5% ושיעור תושבי הכפר 27.0%. בקרב בני 45–59 היה שיעור תושבי הערים 22.5% ושיעור תושבי הכפר 28.5%, ובקרב בני 60–70 היה שיעור תושבי הערים 14.0% ושיעור תושבי הכפר 23.5%.</p>
+      <p>המלצות המכון הן לישון בין 7 ל־9 שעות בלילה, ולהימנע משימוש במסכים (טלפון, מחשב, טלוויזיה) בשעה שלפני השינה. ההערכה היא כי שינה קצרה ממושכת קשורה לירידה בריכוז, לעלייה בסיכון לתאונות דרכים ולפגיעה במערכת החיסון.
+        על פי תוצאות הסקר, 38% מהמשיבים ישנים פחות מ־7 שעות בלילה, ו־79% משתמשים במסך בשעה שלפני השינה.</p>
+      <p>עוד עולה מהסקר, כי בקרב המשתמשים במסך בשעה שלפני השינה, 42% ישנים פחות מ־7 שעות, לעומת 23% בלבד בקרב מי שאינם משתמשים במסך לפני השינה.
+        תושבי הערים מבלים מול מסכים בממוצע 5.8 שעות ביום, לעומת 4.1 שעות ביום בקרב תושבי הכפר.</p>
+      <p>המכון רואה חשיבות רבה בשיפור הרגלי השינה של התושבים, ומקדם פעילות ענפה בנושא. בין היתר הושק הקמפיין "לילה בלי מסך", נערכו סדנאות בבתי ספר ובמקומות עבודה, ופותחה אפליקציה שמזכירה למשתמשים להניח את הטלפון שעה לפני השינה.</p>
+      <p class="credit">הנתונים בשאלה זו בדיוניים ונועדו לתרגול בלבד.</p>
+      <h3>מקור 2 – איור א'</h3>
+      <svg class="graph2" id="g1" viewBox="0 0 560 430" role="img" aria-label="גרף הרגלי שינה ומסכים בארבעה סקרים"></svg>
+      <p class="credit">הנתונים בשאלה זו בדיוניים ונועדו לתרגול בלבד.</p>
+    </div>
+  </div>
+
+  <div class="panel tool-panel">
+    <h3>כלי טבלה וגרף (לסעיף א')</h3>
+    <p class="toolhint">💡 אפשר להוסיף ולהוריד שורות ועמודות בטבלה בעזרת הכפתורים <b>+ שורה</b>, <b>− שורה</b>, <b>+ עמודה</b>, <b>− עמודה</b> שמתחת לטבלה.</p>
+    <div class="tool" id="tool1"></div>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     שאלה 2 – צפייה בסרטונים
+     ===================================================================== -->
+<section class="qsec" id="q2">
+  <div class="qhead"><h2>שאלה 2 <span class="qpts">(25 נקודות)</span></h2><p>קראו את קטע המידע שבצד השמאלי של המסך (סקר הרגלי צפייה), ועבדו עם <b>כלי הטבלה והגרף</b> שמתחת לשאלה.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="item">
+        <span class="lbl">א.</span>דלו מקטע המידע נתונים, המציגים את התפלגות ההעדפות של <b>פלטפורמת הצפייה</b> בקרב משתתפי הסקר, לפי קבוצות גיל.
+        הציגו את הנתונים בטבלה בעזרת הכלי. הזינו כותרות מתאימות לכל עמודה בטבלה.
+        <span class="pts">(4 נקודות) – הטבלה נשמרת אוטומטית לקובץ ה־Excel.</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><table><tr><th>קבוצת גיל</th><th>טיקטוק (%)</th><th>יוטיוב (%)</th><th>טלוויזיה (%)</th></tr>
+<tr><td>בני נוער (14–17)</td><td>55</td><td>40</td><td>5</td></tr><tr><td>צעירים (18–34)</td><td>30</td><td>52</td><td>18</td></tr><tr><td>מבוגרים (35–64)</td><td>10</td><td>35</td><td>55</td></tr></table>
+<p>בדיקה: בכל שורה סכום האחוזים הוא 100%. (אפשר גם טבלה הפוכה – קבוצות הגיל בעמודות.) <b>מלכודת:</b> הנתון "70% צפו בסרטונים ב־2020" אינו שייך לטבלה.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ב.</span>צרו בכלי גרף שמתאים לנתוני הטבלה, והזינו כותרות לגרף ולצירים. ענו על השאלה האמריקאית, והסבירו מדוע בחרתם בסוג הגרף הזה.
+        <span class="pts">(6 נקודות) – הגרף נשמר אוטומטית.</span>
+        <div class="mc" data-q="שאלה 2" data-s="ב – סוג הגרף המתאים">
+          <div class="mcq">איזה סוג גרף מתאים ביותר כדי להראות <b>ממה מורכבת ההעדפה בכל קבוצת גיל</b>? סמנו תשובה אחת:</div>
+          <label><input type="radio" name="q2type" value="א. גרף עוגה אחד"> א. גרף עוגה אחד</label>
+          <label><input type="radio" name="q2type" value="ב. גרף קו"> ב. גרף קו</label>
+          <label><input type="radio" name="q2type" value="ג. גרף עמודות מוערמות"> ג. גרף עמודות מוערמות</label>
+          <label><input type="radio" name="q2type" value="ד. גרף פיזור"> ד. גרף פיזור</label>
+        </div>
+        <textarea data-q="שאלה 2" data-s="ב – הסבר" placeholder="הסבירו מדוע בחרתם בסוג גרף זה..."></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><br>
+<b>התשובה הנכונה: ג. גרף עמודות מוערמות.</b> בכל קבוצת גיל האחוזים מסתכמים ל־100%, והעמודה מראה ממה מורכבת ההעדפה בכל קבוצה, ואיך ההרכב משתנה עם הגיל.
+עוגה <b>אחת</b> אינה מתאימה – יש שלוש קבוצות שונות; קו אינו מתאים – אין ציר זמן. בגרף: כותרת, ציר X – קבוצת גיל, ציר Y – אחוז המשיבים.
+(גם עמודות מקובצות מתאימות במידה מסוימת, אבל פחות.)</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ג.</span>מה סולם המדידה של כל אחד מהמשתנים הבאים: <b>קבוצת גיל</b>, <b>הפלטפורמה המועדפת</b> ו<b>מספר שעות הצפייה ביום</b>? נמקו כל קביעה.
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 2" data-s="ג"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><ul><li><b>קבוצת גיל – סדר:</b> יש סדר, אבל הטווחים לא שווים (4, 17 ו־30 שנים).</li>
+<li><b>הפלטפורמה המועדפת – שמי:</b> קטגוריות בלי סדר ביניהן.</li>
+<li><b>מספר שעות הצפייה ביום – מנה:</b> מרווחים שווים ואפס מוחלט (0 שעות = לא צופים); 3.5 שעות זה כמעט פי 2 מ־2.1.</li></ul></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ד.</span>האם המדגם של הסקר (אלו שהשתתפו בסקר בפועל) מייצג את <b>כלל תושבי המדינה בני 14–64</b>? הסבירו. האם לדעתכם הדרך שבה נאסף המדגם עלולה להשפיע דווקא על הנתונים על <b>הפלטפורמה המועדפת</b>? כיצד?
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 2" data-s="ד"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p> <b>לא מייצג.</b> הסקר הופץ כמודעה ממומנת <b>בטיקטוק ובאינסטגרם</b>, ומי שבחר ללחוץ ענה (מדגם מתנדבים).
+לכן ענו בעיקר משתמשים פעילים ברשתות – ומי שלא משתמש בהן (למשל חלק מהמבוגרים שצופים בעיקר בטלוויזיה) כמעט לא הגיע לשאלון.<br>
+<b>השפעה על נתוני הפלטפורמה:</b> סביר ששיעור המעדיפים טיקטוק <b>גבוה מדי</b> בסקר, ושיעור המעדיפים טלוויזיה <b>נמוך מדי</b> – כי הסקר הגיע בעיקר לאנשים שכבר נמצאים ברשתות.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ה.</span>האם יש קשר בין <b>מספר שעות הצפייה הממוצע ביום</b> לבין <b>שיעור הישנים פחות מ־7 שעות</b> בקבוצות הגיל השונות? אם כן – האם הקשר חיובי או שלילי? נמקו בעזרת נתונים מהקטע. האם אפשר לקבוע מהנתונים שהצפייה <b>גורמת</b> לשינה קצרה?
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 2" data-s="ה"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p> <b>כן – קשר חיובי.</b> ככל שמספר שעות הצפייה גבוה יותר, שיעור הישנים פחות מ־7 שעות גבוה יותר:
+בני נוער – 3.5 שעות ו־48%; צעירים – 2.8 שעות ו־36%; מבוגרים – 2.1 שעות ו־22%.<br>
+<b>אי אפשר לקבוע שהצפייה גורמת לשינה קצרה:</b> זה קשר בלבד, ויש גורם נוסף שמשתנה יחד עם שניהם – <b>הגיל</b> (בני נוער ישנים פחות גם מסיבות אחרות, כמו לימודים ושעון ביולוגי). בנוסף, יש רק שלוש קבוצות.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ו.</span>
+        <p class="sub"><b>1.</b> כמה מהצעירים שהשתתפו בסקר מעדיפים לצפות ביוטיוב? הראו את החישוב.</p>
+        <textarea data-q="שאלה 2" data-s="ו1"></textarea>
+        <p class="sub"><b>2.</b> האם ניתן לדעת כמה מבני הנוער שהשתתפו בסקר מעדיפים לצפות בטיקטוק? נמקו.</p>
+        <textarea data-q="שאלה 2" data-s="ו2"></textarea>
+        <span class="pts">(3 נקודות)</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><b>1.</b> <bdi dir="ltr" class="calc">2,100 × 0.52 = 1,092</bdi> צעירים מעדיפים יוטיוב.</p>
+<p><b>2.</b> <b>כן – אפשר, בחישוב עקיף.</b> מספר בני הנוער לא כתוב, אבל אפשר לחשב אותו:
+<bdi dir="ltr" class="calc">6,000 − 2,100 − 1,500 = 2,400</bdi> בני נוער, ומתוכם <bdi dir="ltr" class="calc">2,400 × 0.55 = 1,320</bdi> מעדיפים טיקטוק.
+(טעות נפוצה: 6,000 × 0.55 – שגוי, כי 55% הם מתוך בני הנוער בלבד.)</p></div>
+      </div>
+    </div>
+
+    <div class="panel sources sticky">
+      <h3>קטע מידע</h3>
+      <p class="lead">סקר שערך מכון "מדיה־פנטזיה" בשנת 2025 חשף תובנות מעניינות על הרגלי הצפייה בסרטונים ובתכני וידאו של תושבי המדינה.</p>
+      <p>בשנים האחרונות חל שינוי גדול בדרך שבה אנשים צופים בתוכן. בעבר רוב הצפייה הייתה בשידורי טלוויזיה, בשעות קבועות ובתוכניות שנבחרו מראש על ידי ערוצי השידור.
+        כיום רבים עוברים לצפות בסרטונים קצרים ובתכנים לפי בחירה, באפליקציות כמו טיקטוק ויוטיוב, ולעיתים קרובות – בטלפון הנייד ולא במסך הטלוויזיה.
+        לפי הערכות המכון, כבר בשנת 2020 צפו כ־70% מהתושבים בסרטונים ברשת לפחות פעם ביום.</p>
+      <p>הסקר הופץ כמודעה ממומנת ברשתות החברתיות טיקטוק ואינסטגרם, ומי שלחץ על המודעה הגיע לשאלון מקוון. בסקר השתתפו 6,000 תושבים בני 14–64, שסווגו לשלוש קבוצות גיל:
+        בני נוער (בני 14–17), צעירים (בני 18–34) ומבוגרים (בני 35–64). מתוך המשתתפים, 2,100 היו צעירים ו־1,500 היו מבוגרים.
+        המשתתפים נשאלו כמה שעות ביום הם צופים בתכני וידאו: בני הנוער צופים בממוצע 3.5 שעות ביום, הצעירים 2.8 שעות והמבוגרים 2.1 שעות.</p>
+      <p>הסקר בדק גם מהי הפלטפורמה המועדפת לצפייה. לפי הסקר, 55% מבני הנוער מעדיפים את טיקטוק, 40% מעדיפים את יוטיוב ו־5% מעדיפים טלוויזיה;
+        בקרב הצעירים, 30% מעדיפים טיקטוק, 52% מעדיפים יוטיוב ו־18% מעדיפים טלוויזיה; והמבוגרים – 10% מהם מעדיפים טיקטוק, 35% מעדיפים יוטיוב ו־55% מעדיפים טלוויזיה.</p>
+      <p>המשתתפים נשאלו גם על הרגלי השינה שלהם. 48% מבני הנוער דיווחו שהם ישנים פחות מ־7 שעות בלילה, לעומת 36% מהצעירים ו־22% מהמבוגרים.
+        עוד עולה מהסקר כי 62% מכלל המשתתפים צופים בסרטונים גם בשעה שלפני השינה.</p>
+      <p>מנהלת המכון ציינה כי "הנתונים מלמדים על שינוי עמוק בהרגלים, בעיקר בקרב הדור הצעיר", והמליצה לערוצי הטלוויזיה להשקיע יותר בהפצת תכנים גם ברשתות.</p>
+      <p class="credit">הנתונים בשאלה זו בדיוניים ונועדו לתרגול בלבד.</p>
+    </div>
+  </div>
+  <div class="panel tool-panel">
+    <h3>כלי טבלה וגרף (לסעיפים א' ו־ב')</h3>
+    <p class="toolhint">💡 אפשר להוסיף ולהוריד שורות ועמודות בטבלה בעזרת הכפתורים <b>+ שורה</b>, <b>− שורה</b>, <b>+ עמודה</b>, <b>− עמודה</b> שמתחת לטבלה.</p>
+    <div class="tool" id="tool2"></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     שאלה 3 – מבקרים בפארקים
+     ===================================================================== -->
+<section class="qsec" id="q3">
+  <div class="qhead"><h2>שאלה 3 <span class="qpts">(25 נקודות)</span></h2><p>קראו את קטע המידע שבצד השמאלי של המסך (מבקרים בפארקים הלאומיים), ועבדו עם <b>כלי הטבלה והגרף</b> שמתחת לשאלה.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="item">
+        <span class="lbl">א.</span>דלו מקטע המידע את הנתונים על <b>מספר המבקרים</b> בשני הפארקים בכל אחת מהשנים 2018–2024.
+        הציגו את הנתונים בטבלה בעזרת הכלי. הזינו כותרות מתאימות לכל עמודה בטבלה, וציינו בכותרת את יחידות המידה.
+        <span class="pts">(4 נקודות) – הטבלה נשמרת אוטומטית לקובץ ה־Excel.</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><table><tr><th>שנה</th><th>פארק המעיינות (אלפי מבקרים)</th><th>פארק המצוקים (אלפי מבקרים)</th></tr>
+<tr><td>2018</td><td>420</td><td>310</td></tr><tr><td>2019</td><td>450</td><td>330</td></tr><tr><td>2020</td><td>210</td><td>260</td></tr>
+<tr><td>2021</td><td>380</td><td>300</td></tr><tr><td>2022</td><td>520</td><td>340</td></tr><tr><td>2023</td><td>560</td><td>335</td></tr><tr><td>2024</td><td>610</td><td>350</td></tr></table>
+<p>חשוב: כותרות עם יחידות ("באלפים"), והשנים לפי הסדר. <b>מלכודות:</b> 1975, 3,200 דונם, 12 מעיינות ומספרי התלונות – אינם שייכים לטבלה.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ב.</span>צרו בכלי גרף שמתאים לנתוני הטבלה, והזינו כותרות לגרף ולצירים. ענו על השאלה האמריקאית, והסבירו מדוע בחרתם בסוג הגרף הזה.
+        <span class="pts">(6 נקודות) – הגרף נשמר אוטומטית.</span>
+        <div class="mc" data-q="שאלה 3" data-s="ב – סוג הגרף המתאים">
+          <div class="mcq">איזה סוג גרף מתאים ביותר להצגת הנתונים שבטבלה? סמנו תשובה אחת:</div>
+          <label><input type="radio" name="q3type" value="א. גרף עוגה"> א. גרף עוגה</label>
+          <label><input type="radio" name="q3type" value="ב. גרף עמודות מוערמות"> ב. גרף עמודות מוערמות</label>
+          <label><input type="radio" name="q3type" value="ג. גרף פיזור"> ג. גרף פיזור</label>
+          <label><input type="radio" name="q3type" value="ד. גרף קו"> ד. גרף קו</label>
+        </div>
+        <textarea data-q="שאלה 3" data-s="ב – הסבר" placeholder="הסבירו מדוע בחרתם בסוג גרף זה..."></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><br>
+<b>התשובה הנכונה: ד. גרף קו.</b> הנתונים מראים <b>שינוי לאורך זמן</b>, והקו מראה את המגמה, את הצניחה ב־2020 ואת ההתאוששות; שני קווים מאפשרים להשוות בין הפארקים.
+ציר X – שנה; ציר Y – מספר המבקרים (באלפים).</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ג.</span>מה סולם המדידה של כל אחד מהמשתנים הבאים: <b>שנה</b>, <b>מספר המבקרים</b> ו<b>רמת שביעות הרצון</b> בסקר המבקרים? נמקו כל קביעה.
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 3" data-s="ג"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><ul><li><b>שנה – רווח:</b> מרווחים שווים, אבל אין אפס מוחלט (שנת 0 נקבעה שרירותית) – אין משמעות ל"פי 2".</li>
+<li><b>מספר המבקרים – מנה:</b> מרווחים שווים ואפס מוחלט (0 = אין מבקרים); 420 אלף זה פי 2 מ־210 אלף.</li>
+<li><b>רמת שביעות הרצון (1–5) – סדר:</b> יש סדר בין הדירוגים, אבל אין ודאות שהמרחק בין 1 ל־2 שווה למרחק בין 4 ל־5.</li></ul></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ד.</span>האם המדגם של <b>סקר שביעות הרצון</b> מייצג את כלל המבקרים בפארק המעיינות בשנת 2024? נמקו בעזרת <b>שתי</b> עובדות מהקטע.
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 3" data-s="ד"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p> <b>כן – המדגם מייצג</b> (שתי עובדות מתוך):</p>
+<ul><li><b>בחירה שיטתית ואקראית:</b> הסוקרים פנו לכל מבקר חמישים – לא רק למי שרצה לענות (אין הטיית התנדבות).</li>
+<li><b>כיסוי של כל השנה:</b> 40 ימים שהוגרלו מכל החודשים, בימי חול, בסופי שבוע ובחגים, ובשעות שונות.</li>
+<li><b>ארבע שפות ושאלון בעל פה:</b> גם תיירים ודוברי שפות אחרות, וגם מי שאין לו טלפון, יכלו לענות.</li>
+<li><b>שיעור היענות גבוה</b> (94%), ומדגם גדול (כ־1,200).</li></ul>
+<p>(לתשובה מעולה – מגבלה קטנה: הילדים לא ענו בעצמם; ההורים ענו בשמם. חשוב: לא כל סקר "לא מייצג" – כאן התשובה היא <b>כן</b>.)</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ה.</span>
+        <p class="sub"><b>1.</b> האם יש קשר בין מספר המבקרים בפארק המעיינות לבין מספר התלונות על עומס ולכלוך בשנים 2021–2024? אם כן – האם הקשר חיובי או שלילי? נמקו בעזרת נתונים.</p>
+        <textarea data-q="שאלה 3" data-s="ה1"></textarea>
+        <p class="sub"><b>2.</b> מנהל הפארק טוען: <i>"המסלול הנגיש ומרכז המבקרים שפתחנו בשנת 2022 הם הסיבה לעלייה במספר המבקרים."</i> האם הנתונים מוכיחים את הטענה? נמקו בעזרת נתונים משני הפארקים.</p>
+        <textarea data-q="שאלה 3" data-s="ה2"></textarea>
+        <span class="pts">(4 נקודות)</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><b>1.</b> <b>כן – קשר חיובי.</b> מספר המבקרים עלה (380 ← 520 ← 560 ← 610 אלף), ובאותן שנים גם מספר התלונות עלה (40 ← 95 ← 120 ← 160).</p>
+<p><b>2.</b> <b>הנתונים אינם מוכיחים</b> את הטענה:</p>
+<ul><li><b>מחליש:</b> העלייה התחילה כבר ב־2021 (מ־210 ל־380 אלף) – לפני הפתיחה – כהתאוששות אחרי הסגירה ב־2020.</li>
+<li><b>תומך חלקית:</b> אחרי 2022 המעיינות המשיך לעלות (520 ← 610), ובמצוקים – שבו לא היו שינויים – כמעט אין שינוי (340 ← 350).</li>
+<li>קשר בזמן אינו מוכיח סיבה; ייתכנו גורמים נוספים (פרסום, מזג אוויר וכו׳).</li></ul></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ו.</span>
+        <p class="sub"><b>1.</b> כמה ילדים ביקרו בפארק המעיינות בשנת 2024? הראו את החישוב.</p>
+        <textarea data-q="שאלה 3" data-s="ו1"></textarea>
+        <p class="sub"><b>2.</b> בפארק המצוקים אחוז הילדים מבין המבקרים גבוה יותר. האם נכון לומר שבשנת 2024 ביקרו בפארק המצוקים <b>יותר ילדים</b> מאשר בפארק המעיינות? נמקו בעזרת חישוב.</p>
+        <textarea data-q="שאלה 3" data-s="ו2"></textarea>
+        <span class="pts">(3 נקודות)</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><b>1.</b> <bdi dir="ltr" class="calc">610,000 × 0.35 = 213,500</bdi> ילדים. (מלכודת: 610 × 0.35 = 213.5 – צריך לזכור שהנתון באלפים.)</p>
+<p><b>2.</b> <b>לא נכון.</b> במצוקים: <bdi dir="ltr" class="calc">350,000 × 0.45 = 157,500</bdi> ילדים – <b>פחות</b> מ־213,500 במעיינות.
+אחוז הילדים במצוקים גבוה יותר, אבל מספר המבקרים הכולל שם קטן בהרבה.</p></div>
+      </div>
+    </div>
+
+    <div class="panel sources sticky">
+      <h3>קטע מידע</h3>
+      <p class="lead">רשות הטבע והגנים של מדינת פנטזיה פרסמה דוח על מספר המבקרים בשניים מהפארקים הלאומיים הפופולריים במדינה – פארק המעיינות בצפון ופארק המצוקים בדרום.</p>
+      <p>פארק המעיינות, שהוקם בשנת 1975, משתרע על פני 3,200 דונם וכולל 12 מעיינות ומסלולי הליכה במים. פארק המצוקים קטן יותר – 1,800 דונם – ומפורסם בתצפיות ובמסלולי הטיפוס שלו.</p>
+      <p>לפי הדוח, בפארק המעיינות ביקרו 420 אלף מבקרים בשנת 2018 ו־450 אלף בשנת 2019. בשנת 2020 נסגרו הפארקים לכמה חודשים בגלל מגפת הקורונה, ומספר המבקרים בפארק ירד ל־210 אלף.
+        בשנת 2021 ביקרו בפארק 380 אלף מבקרים, בשנת 2022 – 520 אלף, בשנת 2023 – 560 אלף ובשנת 2024 – 610 אלף.</p>
+      <p>בפארק המצוקים ביקרו 310 אלף מבקרים בשנת 2018, 330 אלף בשנת 2019 ו־260 אלף בשנת 2020.
+        בשנת 2021 ביקרו בו 300 אלף, בשנת 2022 – 340 אלף, בשנת 2023 – 335 אלף ובשנת 2024 – 350 אלף מבקרים.</p>
+      <p>בתחילת 2022 נפתחו בפארק המעיינות מסלול הליכה נגיש לכיסאות גלגלים ולעגלות, ומרכז מבקרים חדש. בפארק המצוקים לא נעשו שינויים בשנים אלה.
+        מחיר הכניסה למבוגר בפארק המעיינות הוא 45 ₪, ובפארק המצוקים – 30 ₪. ילדים עד גיל 12 נכנסים לשני הפארקים בחינם.
+        בשנת 2024, 35% מהמבקרים בפארק המעיינות היו ילדים עד גיל 12, ובפארק המצוקים – 45% מהמבקרים.</p>
+      <p>עם העלייה במספר המבקרים עלה גם מספר התלונות שהגיעו לרשות על עומס ולכלוך בפארק המעיינות: 40 תלונות בשנת 2021, 95 בשנת 2022, 120 בשנת 2023 ו־160 בשנת 2024.</p>
+      <p>במהלך שנת 2024 ערכה הרשות <b>סקר שביעות רצון</b> בפארק המעיינות. הסקר נערך ב־40 ימים שהוגרלו מכל חודשי השנה – בימי חול, בסופי שבוע ובחגים.
+        בכל אחד מהימים האלה עמדו סוקרים ביציאה מהפארק, בשעות שונות של היום, ופנו לכל מבקר חמישים שיצא. הסוקרים שאלו את השאלון בעל פה בעברית, בערבית, באנגלית וברוסית, ובקבוצות עם ילדים ענה אחד ההורים גם בשם הילדים.
+        94% מהמבקרים שנבחרו הסכימו לענות. ענו על השאלון כ־1,200 מבקרים, שדירגו את שביעות רצונם בסולם של 1 (״לא מרוצה בכלל״) עד 5 (״מרוצה מאוד״). הדירוג הממוצע היה 4.2.</p>
+      <p class="credit">הנתונים בשאלה זו בדיוניים ונועדו לתרגול בלבד.</p>
+    </div>
+  </div>
+  <div class="panel tool-panel">
+    <h3>כלי טבלה וגרף (לסעיפים א' ו־ב')</h3>
+    <p class="toolhint">💡 אפשר להוסיף ולהוריד שורות ועמודות בטבלה בעזרת הכפתורים <b>+ שורה</b>, <b>− שורה</b>, <b>+ עמודה</b>, <b>− עמודה</b> שמתחת לטבלה.</p>
+    <div class="tool" id="tool3"></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     שאלה 4 – דרך ההגעה לבית הספר
+     ===================================================================== -->
+<section class="qsec" id="q4">
+  <div class="qhead"><h2>שאלה 4 <span class="qpts">(25 נקודות)</span></h2><p>קראו את קטע המידע שבצד השמאלי של המסך (דרכי ההגעה לבית הספר), ועבדו עם <b>כלי הטבלה והגרף</b> שמתחת לשאלה.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="item">
+        <span class="lbl">א.</span>דלו מקטע המידע את הנתונים על <b>מספר התלמידים</b> שמגיעים לבית הספר בכל אחת מדרכי ההגעה.
+        הציגו את הנתונים בטבלה בעזרת הכלי. הזינו כותרות מתאימות לכל עמודה בטבלה.
+        <span class="pts">(4 נקודות) – הטבלה נשמרת אוטומטית לקובץ ה־Excel.</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><table><tr><th>דרך ההגעה</th><th>מספר התלמידים</th></tr>
+<tr><td>ברגל</td><td>208</td></tr><tr><td>אוטובוס</td><td>176</td></tr><tr><td>אופניים או קורקינט חשמלי</td><td>128</td></tr>
+<tr><td>רכב עם ההורים</td><td>96</td></tr><tr><td>רכבת קלה</td><td>32</td></tr><tr><th>סה״כ</th><th>640</th></tr></table><p>האחוזים נדרשים בסעיף ב.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ב.</span>הוסיפו לטבלה <b>עמודה חדשה</b>: אחוז התלמידים (מתוך המשיבים) שמגיעים בכל דרך הגעה. כתבו כאן את החישוב עבור <b>שתי</b> דרכי הגעה לפחות.
+        <span class="pts">(3 נקודות)</span>
+        <textarea data-q="שאלה 4" data-s="ב – חישוב"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><table><tr><th>דרך ההגעה</th><th>מספר התלמידים</th><th>אחוז מהמשיבים</th></tr>
+<tr><td>ברגל</td><td>208</td><td>32.5%</td></tr><tr><td>אוטובוס</td><td>176</td><td>27.5%</td></tr><tr><td>אופניים או קורקינט חשמלי</td><td>128</td><td>20%</td></tr>
+<tr><td>רכב עם ההורים</td><td>96</td><td>15%</td></tr><tr><td>רכבת קלה</td><td>32</td><td>5%</td></tr><tr><th>סה״כ</th><th>640</th><th>100%</th></tr></table><p><b>חישוב:</b> מספר התלמידים ÷ מספר המשיבים × 100. למשל: ברגל – <bdi dir="ltr" class="calc">208 ÷ 640 × 100 = 32.5%</bdi>; אוטובוס – <bdi dir="ltr" class="calc">176 ÷ 640 × 100 = 27.5%</bdi>.
+<b>מלכודת:</b> חלוקה ב־680 (כל תלמידי בית הספר) – שגוי; האחוז הוא מתוך <b>המשיבים</b> (640).</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ג.</span>צרו בכלי גרף שמציג את <b>החלק</b> של כל דרך הגעה מכלל המשיבים, והזינו כותרת לגרף. ענו על השאלה האמריקאית, והסבירו מדוע בחרתם בסוג הגרף הזה.
+        <span class="pts">(4 נקודות) – הגרף נשמר אוטומטית.</span>
+        <div class="mc" data-q="שאלה 4" data-s="ג – סוג הגרף המתאים">
+          <div class="mcq">איזה סוג גרף מתאים ביותר להצגת החלק של כל דרך הגעה מכלל המשיבים? סמנו תשובה אחת:</div>
+          <label><input type="radio" name="q4type" value="א. גרף קו"> א. גרף קו</label>
+          <label><input type="radio" name="q4type" value="ב. גרף עוגה"> ב. גרף עוגה</label>
+          <label><input type="radio" name="q4type" value="ג. גרף עמודות מקובצות"> ג. גרף עמודות מקובצות</label>
+          <label><input type="radio" name="q4type" value="ד. גרף פיזור"> ד. גרף פיזור</label>
+        </div>
+        <textarea data-q="שאלה 4" data-s="ג – הסבר" placeholder="הסבירו מדוע בחרתם בסוג גרף זה..."></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><br>
+<b>התשובה הנכונה: ב. גרף עוגה.</b> הנתונים הם <b>חלקים מתוך שלם</b>: כל תלמיד בדרך הגעה אחת, הסכום 100%, ויש 5 קטגוריות. רואים מיד שהדרך הנפוצה ביותר היא ברגל (כשליש).</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ד.</span>מה סולם המדידה של כל אחד מהמשתנים הבאים: <b>דרך ההגעה</b>, <b>השכבה</b> (ט׳–יב׳) ו<b>זמן ההגעה בדקות</b>? נמקו כל קביעה.
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 4" data-s="ד"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><ul><li><b>דרך ההגעה – שמי:</b> קטגוריות בלי סדר.</li>
+<li><b>השכבה (ט׳–יב׳) – סדר:</b> יש סדר ברור בין השכבות. (אם מנמקים שהשכבות הן שנות לימוד במרווחים שווים – אפשר גם רווח, עם נימוק.)</li>
+<li><b>זמן ההגעה בדקות – מנה:</b> מרווחים שווים ואפס מוחלט; 20 דקות זה פי 2 מ־10.</li></ul></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ה.</span>האם תוצאות השאלון מייצגות את <b>כלל תלמידי בית הספר</b>? נמקו בעזרת נתונים מקטע המידע.
+        <span class="pts">(4 נקודות)</span>
+        <textarea data-q="שאלה 4" data-s="ה"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p> <b>כן – התוצאות מייצגות</b> את כלל תלמידי בית הספר:</p>
+<ul><li><b>כמעט כל התלמידים ענו:</b> 640 מתוך 680 – כ־94%. זה כמעט מפקד ולא רק מדגם.</li>
+<li><b>לא מדגם מתנדבים:</b> השאלון מולא בכיתה, בשעת חינוך, על ידי כל מי שנכח – לא רק מי שרצה.</li>
+<li><b>היענות דומה בכל השכבות</b> (93%–95%), ולכן אף שכבה לא מיוצגת יותר מדי או פחות מדי.</li>
+<li>יום לימודים רגיל – לא יום חריג (כמו יום גשום במיוחד או יום טיול).</li></ul>
+<p>(לתשובה מעולה – מגבלה קטנה: 40 התלמידים שנעדרו לא ענו; ייתכן שחלקם גרים רחוק, אבל מדובר במספר קטן.)</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ו.</span>
+        <p class="sub"><b>1.</b> האם יש קשר בין <b>המרחק הממוצע</b> מבית הספר לבין <b>זמן ההגעה הממוצע</b> בדרכי ההגעה השונות? אם כן – האם הוא חיובי או שלילי? נמקו בעזרת נתונים, וציינו אם יש דרך הגעה ש"יוצאת דופן".</p>
+        <textarea data-q="שאלה 4" data-s="ו1"></textarea>
+        <p class="sub"><b>2.</b> תלמיד טוען: <i>"מי שמגיע באופניים או בקורקינט מגיע הכי מהר. לכן, אם כל התלמידים יעברו לאופניים, כולם יגיעו לבית הספר מהר יותר."</i> מה הבעיה בטענה? נמקו בעזרת נתונים.</p>
+        <textarea data-q="שאלה 4" data-s="ו2"></textarea>
+        <span class="pts">(4 נקודות)</span>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p><b>1.</b> <b>כן – באופן כללי קשר חיובי:</b> ככל שהמרחק גדול יותר, זמן ההגעה ארוך יותר –
+אופניים 2.1 ק״מ ו־10 דק׳, רכב 4.8 ק״מ ו־15 דק׳, רכבת 6.0 ק״מ ו־20 דק׳, אוטובוס 7.5 ק״מ ו־25 דק׳.
+<b>יוצא דופן: ההולכים ברגל</b> – המרחק הקצר ביותר (0.9 ק״מ) אבל זמן ארוך יותר מהאופניים (12 דק׳), כי הליכה איטית יותר.</p>
+<p><b>2.</b> <b>קשר אינו סיבה:</b> הרוכבים מגיעים מהר בעיקר כי הם <b>גרים קרוב</b> (2.1 ק״מ בממוצע).
+מי שמגיע באוטובוס גר בממוצע 7.5 ק״מ מבית הספר – באופניים הדרך תהיה ארוכה ומעייפת, ולא בהכרח מהירה יותר. זמן ההגעה תלוי בעיקר במרחק.</p></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ז.</span>40% מהתלמידים שמגיעים באוטובוס אמרו שהאוטובוס מאחר לעיתים קרובות. כמה תלמידים הם? הראו את החישוב.
+        יו״ר מועצת התלמידים כתב לעירייה: <i>"40% מהתלמידים מתלוננים על איחורי אוטובוסים"</i>. האם הוא צודק? נמקו.
+        <span class="pts">(2 נקודות)</span>
+        <textarea data-q="שאלה 4" data-s="ז"></textarea>
+        <button type="button" class="ansbtn">💡 הצגת תשובה</button>
+        <div class="ans" hidden><p> <bdi dir="ltr" class="calc">176 × 0.40 = 70.4</bdi> – כ־70 תלמידים.
+<b>הוא לא צודק:</b> ה־40% הם מתוך <b>המגיעים באוטובוס</b> בלבד, ולא מתוך כל התלמידים. מכלל 640 המשיבים זה רק <bdi dir="ltr" class="calc">70 ÷ 640 ≈ 11%</bdi>.</p></div>
+      </div>
+    </div>
+
+    <div class="panel sources sticky">
+      <h3>קטע מידע</h3>
+      <p class="lead">מועצת התלמידים של תיכון "נמל־פנטזיה" רצתה לבדוק איך התלמידים מגיעים לבית הספר, כדי להציע לעירייה שיפורים בתחבורה ובשבילי האופניים.</p>
+      <p>בית הספר שוכן בקצה המזרחי של העיר, ולומדים בו 680 תלמידים בשכבות ט׳–יב׳. בשנים האחרונות נסללו בעיר 14 קילומטרים של שבילי אופניים, ובשנה שעברה נפתח קו רכבת קלה שעובר במרחק 800 מטרים מבית הספר.</p>
+      <p>השאלון חולק בכל הכיתות, בשכבות ט׳–יב׳, בשעת החינוך של יום לימודים רגיל, וכל התלמידים שנכחו בכיתה מילאו אותו. ענו על השאלון 640 מתוך 680 תלמידי בית הספר.
+        שיעור ההיענות היה דומה בכל השכבות: 95% מתלמידי ט׳ ענו על השאלון, 94% מתלמידי י׳, 93% מתלמידי יא׳ ו־94% מתלמידי יב׳.</p>
+      <p>מתוצאות השאלון עולה כי 208 תלמידים מגיעים לבית הספר ברגל, 176 באוטובוס, 128 באופניים או בקורקינט חשמלי, 96 ברכב עם ההורים ו־32 ברכבת הקלה.</p>
+      <p>התלמידים נשאלו גם מה המרחק מביתם לבית הספר, וכמה זמן לוקחת להם הדרך.
+        המרחק הממוצע של מי שמגיע ברגל הוא 0.9 ק״מ, וזמן ההגעה הממוצע שלו – 12 דקות. מי שמגיע באופניים או בקורקינט גר בממוצע במרחק 2.1 ק״מ, ומגיע תוך 10 דקות.
+        מי שמגיע ברכב עם ההורים גר במרחק 4.8 ק״מ בממוצע ומגיע תוך 15 דקות; מי שמגיע ברכבת הקלה – 6.0 ק״מ ו־20 דקות; ומי שמגיע באוטובוס – 7.5 ק״מ ו־25 דקות.</p>
+      <p>40% מהתלמידים שמגיעים באוטובוס אמרו שהאוטובוס מאחר לעיתים קרובות, ו־25% מהם אמרו שהאוטובוס צפוף מאוד בבוקר.</p>
+      <p class="credit">הנתונים בשאלה זו בדיוניים ונועדו לתרגול בלבד.</p>
+    </div>
+  </div>
+  <div class="panel tool-panel">
+    <h3>כלי טבלה וגרף (לסעיפים א', ב' ו־ג')</h3>
+    <p class="toolhint">💡 אפשר להוסיף ולהוריד שורות ועמודות בטבלה בעזרת הכפתורים <b>+ שורה</b>, <b>− שורה</b>, <b>+ עמודה</b>, <b>− עמודה</b> שמתחת לטבלה. בגרף עוגה עם כמה עמודות – הגרף ייבנה מעמודת האחוזים (עמודה שבכותרת שלה מופיעה המילה "אחוז").</p>
+    <div class="tool" id="tool4"></div>
+  </div>
+</section>
+
+<div id="zoom"><div class="zbox"></div></div>
+<div id="tip"></div>
+<div class="savebar">
+  <button id="saveBtn">💾 שמירת התשובות לקובץ Excel</button>
+  <span class="st" id="saveSt">אפשר לשמור כמה פעמים – הקובץ האחרון הוא הקובע.</span>
+</div>
+
+<script>
+/* ======================================================================
+   עזרים משותפים
+   ====================================================================== */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function el(p, tag, a){ const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+// align: 'right' = הקצה הימני של הטקסט ב-x, 'left' = הקצה השמאלי ב-x, 'middle' = מרכז
+function txt(p, x, y, s, align, o){ o = o || {};
+  const a = {x, y, 'font-size':o.size||13, 'font-family':'Arial, sans-serif', fill:o.fill||'#222', direction:'rtl',
+             'text-anchor': align==='left' ? 'end' : align==='right' ? 'start' : 'middle'};
+  if (o.weight) a['font-weight'] = o.weight;
+  if (o.rot) a.transform = 'rotate('+o.rot+' '+x+' '+y+')';
+  const t = el(p, 'text', a); t.textContent = s; return t; }
+const tip = $('tip');
+function hover(n, s){ n.addEventListener('mousemove', e => { tip.textContent = s; tip.style.display = 'block'; tip.style.left = (e.clientX+12)+'px'; tip.style.top = (e.clientY+12)+'px'; });
+  n.addEventListener('mouseleave', () => tip.style.display = 'none'); }
+
+// לשוניות
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.qsec').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  window.scrollTo({top:0});
+});
+
+
+/* ======================================================================
+   גרף מקור 2 – זהה לסגנון שבמבחן (שתי קבוצות × ארבעה סקרים)
+   ====================================================================== */
+function surveyBars(id, title, groups, labels){
+  const svg = $(id);
+  svg.innerHTML =
+   '<defs>' +
+   '<pattern id="'+id+'p1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#2fb36b"/><line x1="0" y1="0" x2="0" y2="8" stroke="#145c33" stroke-width="2"/></pattern>' +
+   '<pattern id="'+id+'p2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e879b0"/><circle cx="4" cy="4" r="1.6" fill="#5a1d3c"/></pattern>' +
+   '<pattern id="'+id+'p3" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#9fd7f0"/><line x1="0" y1="3" x2="8" y2="3" stroke="#1f4f66" stroke-width="1.4"/></pattern>' +
+   '<pattern id="'+id+'p4" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="9" height="9" fill="#f7dc8c"/><line x1="0" y1="0" x2="0" y2="9" stroke="#7a6420" stroke-width="1.3"/></pattern>' +
+   '</defs>';
+  el(svg, 'rect', {x:0, y:0, width:560, height:430, fill:'#fff'});
+  const L = 70, R = 540, T = 50, B = 310, Y = v => B - v / 100 * (B - T);
+  txt(svg, 305, 26, title, 'middle', {weight:'bold', size:15});
+  el(svg, 'line', {x1:L, y1:B, x2:L, y2:T-12, stroke:'#000', 'stroke-width':1.5});
+  el(svg, 'path', {d:'M'+(L-5)+','+(T-8)+' L'+L+','+(T-18)+' L'+(L+5)+','+(T-8)+' Z', fill:'#000'});
+  for (let v = 0; v <= 100; v += 10){ el(svg, 'line', {x1:L-5, y1:Y(v), x2:L, y2:Y(v), stroke:'#000'}); txt(svg, L-10, Y(v)+5, String(v), 'right'); }
+  txt(svg, 24, (T+B)/2, 'אחוזים', 'middle', {rot:-90, size:14});
+  el(svg, 'line', {x1:L, y1:B, x2:R, y2:B, stroke:'#000', 'stroke-width':1.5});
+  el(svg, 'line', {x1:(L+R)/2, y1:B, x2:(L+R)/2, y2:T, stroke:'#999'});
+  const band = (R - L) / 2, bw = 42, fills = [1,2,3,4].map(k => 'url(#'+id+'p'+k+')');
+  groups.forEach((g, gi) => { const cx = L + band*(gi+.5), x0 = cx - bw*2;
+    g.v.forEach((v, i) => { el(svg, 'rect', {x:x0+i*bw+2, y:Y(v), width:bw-4, height:B-Y(v), fill:fills[i], stroke:'#333', 'stroke-width':.6});
+      txt(svg, x0+i*bw+bw/2, Y(v)-5, v+'%', 'middle', {size:11, weight:'bold'}); });
+    const parts = g.name.split('|'); parts.forEach((p, k) => txt(svg, cx, B+22+k*17, p, 'middle', {size:13})); });
+  el(svg, 'rect', {x:40, y:358, width:500, height:58, fill:'#fff', stroke:'#000'});
+  txt(svg, 520, 380, 'מקרא:', 'right', {weight:'bold'});
+  [500,380,260,140].forEach((x, i) => { el(svg, 'rect', {x, y:388, width:24, height:18, fill:fills[i], stroke:'#333', 'stroke-width':.6}); txt(svg, x-8, 402, labels[i], 'right'); });
+}
+surveyBars('g1', 'הרגלי שינה ושימוש במסכים', [{name:'שימוש במסך בשעה|שלפני השינה', v:[45,58,71,79]}, {name:'שינה של פחות|מ־7 שעות', v:[29,31,34,38]}], ['סקר 1','סקר 2','סקר 3','סקר 4']);
+
+// הגדלה בלחיצה
+(function(){ const zoom = $('zoom'), zbox = zoom.querySelector('.zbox');
+  document.querySelectorAll('svg.graph2').forEach(s => s.onclick = () => { zbox.innerHTML = ''; zbox.appendChild(s.cloneNode(true)); zoom.style.display = 'flex'; });
+  zoom.onclick = () => zoom.style.display = 'none';
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zoom.style.display = 'none'; }); })();
+
+/* ======================================================================
+   כלי טבלה וגרף – מופע לכל שאלה
+   ====================================================================== */
+function makeTool(root, Q, TL, GL){
+  const COLORS = ['#2f6f8f','#e07b39','#5a9e4b','#8e5ea2','#c9a227','#d1495b'], W = 820, H = 500;
+  const TYPES = {pie:'עוגה', line:'קו', stacked:'עמודות מוערמות', grouped:'עמודות מקובצות'};
+  const fmt = n => String(Math.round(n*100)/100);
+  function niceMax(m){ if (m <= 0) return 1; const e = Math.pow(10, Math.floor(Math.log10(m))), f = m / e; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10) * e; }
+  const d = {corner:'', colH:['','',''], rowH:['','',''], v:[['','',''],['','',''],['','','']]};
+  root.innerHTML =
+    '<p class="hint">הקלידו כותרות ונתונים בטבלה (אפשר לכתוב 45 או 45%), בחרו סוג גרף והוסיפו כותרות, ואז לחצו "צרו גרף".</p>' +
+    '<div class="tbl-wrap"><table class="data"></table></div>' +
+    '<div class="btns"><button data-a="addRow">+ שורה</button><button data-a="delRow">− שורה</button>' +
+    '<button data-a="addCol">+ עמודה</button><button data-a="delCol">− עמודה</button><button data-a="clear" class="danger">נקה טבלה</button></div>' +
+    '<div class="chart-opts"><label>סוג גרף<select class="ctype"><option value="">— בחרו סוג גרף —</option>' + Object.entries(TYPES).map(([k, v]) => '<option value="'+k+'">'+v+'</option>').join('') + '</select></label>' +
+    '<label>כותרת הגרף<input class="ctitle"></label><label>כותרת ציר X (אופקי)<input class="xtitle"></label><label>כותרת ציר Y (אנכי)<input class="ytitle"></label>' +
+    '<label class="chk"><input type="checkbox" class="vals" checked>הצג ערכים על הגרף</label></div>' +
+    '<div class="btns"><button class="primary" data-a="draw">צרו גרף</button><button data-a="png">הורדת הגרף כתמונה</button></div>' +
+    '<div class="msg"></div><div class="chart"></div>';
+  const table = root.querySelector('table.data'), msg = root.querySelector('.msg'), chartBox = root.querySelector('.chart');
+  const warn = s => { msg.textContent = s; msg.className = 'msg err'; };
+  let drawn = false;
+  function read(){
+    d.corner = table.querySelector('.corner').value;
+    d.colH = [...table.querySelectorAll('.ch')].map(i => i.value);
+    d.rowH = [...table.querySelectorAll('.rh')].map(i => i.value);
+    d.v = d.rowH.map((_, r) => d.colH.map((_, c) => table.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]').value));
+  }
+  function build(){
+    let h = '<thead><tr><th><input class="corner" placeholder="למשל: קבוצת גיל"></th>';
+    d.colH.forEach((_, c) => h += '<th><input class="ch" placeholder="כותרת עמודה '+(c+1)+'"></th>');
+    h += '</tr></thead><tbody>';
+    d.rowH.forEach((_, r) => { h += '<tr><th><input class="rh" placeholder="כותרת שורה '+(r+1)+'"></th>';
+      d.colH.forEach((_, c) => h += '<td><input class="cell" data-r="'+r+'" data-c="'+c+'" inputmode="decimal"></td>'); h += '</tr>'; });
+    table.innerHTML = h + '</tbody>';
+    table.querySelector('.corner').value = d.corner;
+    table.querySelectorAll('.ch').forEach((i, c) => i.value = d.colH[c]);
+    table.querySelectorAll('.rh').forEach((i, r) => i.value = d.rowH[r]);
+    table.querySelectorAll('.cell').forEach(i => i.value = d.v[+i.dataset.r][+i.dataset.c]);
+  }
+  build();
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'draw') return draw();
+    if (a === 'png') return png();
+    read();
+    if (a==='addRow' && d.rowH.length<8){ d.rowH.push(''); d.v.push(d.colH.map(()=>'')); }
+    if (a==='delRow' && d.rowH.length>1){ d.rowH.pop(); d.v.pop(); }
+    if (a==='addCol' && d.colH.length<6){ d.colH.push(''); d.v.forEach(r => r.push('')); }
+    if (a==='delCol' && d.colH.length>1){ d.colH.pop(); d.v.forEach(r => r.pop()); }
+    if (a==='clear'){ if (!confirm('לנקות את כל הטבלה?')) return;
+      d.corner=''; d.colH=d.colH.map(()=>''); d.rowH=d.rowH.map(()=>''); d.v=d.v.map(r => r.map(()=>'')); chartBox.innerHTML=''; msg.textContent=''; drawn=false; }
+    build(); saveLocal();
+  });
+  root.addEventListener('input', () => saveLocal());
+
+  function draw(){
+    read(); msg.textContent = ''; msg.className = 'msg';
+    const type = root.querySelector('.ctype').value, showVals = root.querySelector('.vals').checked;
+    const title = root.querySelector('.ctitle').value.trim(), xt = root.querySelector('.xtitle').value.trim(), yt = root.querySelector('.ytitle').value.trim();
+    let pct = false, empty = true, bad = null, neg = false;
+    const vals = d.v.map((row, r) => row.map((s, c) => { s = String(s).trim(); if (s.includes('%')) pct = true;
+      s = s.replace(/[%,\s]/g, '').replace('−', '-'); if (s === '') return 0; empty = false;
+      const n = Number(s); if (isNaN(n)) { bad = bad || [r, c]; return 0; } if (n < 0) neg = true; return n; }));
+    if (!type) return warn('בחרו סוג גרף ברשימה "סוג גרף" ואז לחצו "צרו גרף".');
+    if (empty) return warn('הטבלה ריקה – הקלידו נתונים ואז לחצו "צרו גרף".');
+    if (bad) return warn('בשורה ' + (bad[0]+1) + ', עמודה ' + (bad[1]+1) + ' יש ערך שאינו מספר.');
+    if (neg) return warn('הכלי תומך בערכים חיוביים בלבד.');
+    let cats = d.rowH.map((s, i) => s.trim() || 'שורה ' + (i+1)), sers = d.colH.map((s, i) => s.trim() || 'עמודה ' + (i+1));
+    let V = vals;
+    if (type === 'pie'){ const used = sers.map((s, j) => d.v.some(row => String(row[j]).trim() !== '')), uc = used.filter(Boolean).length;
+      let j = uc === 1 ? used.indexOf(true) : d.colH.findIndex((h, k) => used[k] && /אחוז|%/.test(h));
+      if (j >= 0){ const keep = d.v.map((row, r) => String(row[j]).trim() !== '');
+        sers = cats.filter((c, r) => keep[r]); V = [vals.filter((row, r) => keep[r]).map(row => row[j])]; cats = [d.colH[j].trim() || '']; } }
+    const missing = []; if (!title) missing.push('כותרת לגרף');
+    if (type !== 'pie'){ if (!xt) missing.push('כותרת לציר X'); if (!yt) missing.push('כותרת לציר Y'); }
+    if (missing.length){ msg.textContent = 'שימו לב: חסרה ' + missing.join(', ') + ' (נדרש בשאלה).'; msg.className = 'msg note'; }
+    const u = v => fmt(v) + (pct ? '%' : '');
+    chartBox.innerHTML = ''; drawn = true; saveLocal();
+    const svg = el(chartBox, 'svg', {xmlns:NS, viewBox:'0 0 '+W+' '+H, width:'100%', style:'max-width:'+W+'px'});
+    el(svg, 'rect', {x:0, y:0, width:W, height:H, fill:'#fff'});
+    if (title) txt(svg, W/2, 34, title, 'middle', {size:20, weight:'bold'});
+    let ly = 66, lx = W - 30;
+    sers.forEach((s, j) => { const w = 22 + s.length * 8.5; if (lx - w < 30){ lx = W - 30; ly += 24; }
+      el(svg, 'rect', {x:lx-14, y:ly-12, width:14, height:14, rx:2, fill:COLORS[j%6]}); txt(svg, lx-20, ly, s, 'right', {size:14}); lx -= w + 20; });
+    const top = ly + 30;
+    if (type === 'pie') return drawPie(svg, V, cats, top, u, showVals);
+    const bottom = H - 75, left = 40, right = W - 100;
+    const sums = vals.map(r => r.reduce((a, b) => a + b, 0));
+    const max = type === 'stacked' ? Math.max(...sums) : Math.max(...vals.flat());
+    const yMax = niceMax(max), Y = v => bottom - v / yMax * (bottom - top);
+    for (let k = 0; k <= 5; k++){ const v = yMax * k / 5, y = Y(v);
+      el(svg, 'line', {x1:left, x2:right, y1:y, y2:y, stroke:k ? '#e3e3e3' : '#888'}); txt(svg, right + 8, y + 5, u(v), 'left', {size:13, fill:'#555'}); }
+    el(svg, 'line', {x1:right, x2:right, y1:top, y2:bottom, stroke:'#888'});
+    const n = cats.length, m = sers.length, band = (right - left) / n, cx = i => right - band * (i + .5);
+    cats.forEach((c, i) => txt(svg, cx(i), bottom + 24, c, 'middle', {size:n > 5 ? 12 : 14}));
+    if (xt) txt(svg, (left + right) / 2, H - 20, xt, 'middle', {size:15, weight:'bold'});
+    if (yt) txt(svg, W - 24, (top + bottom) / 2, yt, 'middle', {size:15, weight:'bold', rot:90});
+    if (type === 'grouped'){ const gw = band * 0.8, bw = gw / m;
+      cats.forEach((c, i) => sers.forEach((s, j) => { const v = vals[i][j], x = cx(i) + gw/2 - (j+1) * bw, y = Y(v);
+        el(svg, 'rect', {x:x+1, y, width:Math.max(bw-2, 1), height:bottom-y, fill:COLORS[j%6]});
+        if (showVals && v) txt(svg, x + bw/2, y - 5, u(v), 'middle', {size:bw < 34 ? 10 : 12}); })); }
+    if (type === 'stacked'){ const bw = band * 0.5;
+      cats.forEach((c, i) => { let acc = 0; sers.forEach((s, j) => { const v = vals[i][j]; if (!v) return;
+        const y1 = Y(acc + v), y0 = Y(acc); acc += v;
+        el(svg, 'rect', {x:cx(i)-bw/2, y:y1, width:bw, height:y0-y1, fill:COLORS[j%6], stroke:'#fff'});
+        if (showVals && y0 - y1 > 16) txt(svg, cx(i), (y0+y1)/2 + 5, u(v), 'middle', {size:12, fill:'#fff', weight:'bold'}); }); }); }
+    if (type === 'line'){ sers.forEach((s, j) => { const pts = cats.map((c, i) => [cx(i), Y(vals[i][j])]);
+      el(svg, 'polyline', {points:pts.map(p => p.join(',')).join(' '), fill:'none', stroke:COLORS[j%6], 'stroke-width':3});
+      pts.forEach((p, i) => { el(svg, 'circle', {cx:p[0], cy:p[1], r:5, fill:COLORS[j%6]});
+        if (showVals) txt(svg, p[0], p[1] - 10, u(vals[i][j]), 'middle', {size:12, fill:COLORS[j%6], weight:'bold'}); }); }); }
+  }
+  function drawPie(svg, vals, cats, top, u, showVals){
+    const n = cats.length, cell = W / n, r = Math.max(30, Math.min(110, cell/2 - 25, (H - top - 60) / 2));
+    cats.forEach((c, i) => { const cx = W - cell * (i + .5), cy = top + r + 10, tot = vals[i].reduce((a, b) => a + b, 0);
+      txt(svg, cx, cy + r + 30, c, 'middle', {size:15, weight:'bold'}); if (!tot) return;
+      let a0 = -Math.PI / 2;
+      vals[i].forEach((v, j) => { if (!v) return; const share = v / tot, a1 = a0 + share * 2 * Math.PI;
+        if (share > 0.9999) el(svg, 'circle', {cx, cy, r, fill:COLORS[j%6]});
+        else el(svg, 'path', {d:'M'+cx+','+cy+' L'+(cx+r*Math.cos(a0))+','+(cy+r*Math.sin(a0))+' A'+r+','+r+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+(cx+r*Math.cos(a1))+','+(cy+r*Math.sin(a1))+' Z', fill:COLORS[j%6], stroke:'#fff', 'stroke-width':2});
+        if (showVals && share >= 0.05){ const am = (a0 + a1) / 2; txt(svg, cx + r*0.62*Math.cos(am), cy + r*0.62*Math.sin(am) + 5, u(v), 'middle', {size:13, fill:'#fff', weight:'bold'}); }
+        a0 = a1; }); });
+  }
+  function png(){
+    const svg = chartBox.querySelector('svg'); if (!svg) return warn('קודם צרו גרף.');
+    const clone = svg.cloneNode(true); clone.setAttribute('width', W); clone.setAttribute('height', H); clone.removeAttribute('style');
+    const img = new Image();
+    img.onload = () => { const cv = document.createElement('canvas'); cv.width = W*2; cv.height = H*2;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      const a = document.createElement('a'); a.download = 'graph.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  }
+  // ייצוא ושמירה
+  function state(){ read(); return {d:JSON.parse(JSON.stringify(d)), type:root.querySelector('.ctype').value,
+      title:root.querySelector('.ctitle').value, xt:root.querySelector('.xtitle').value, yt:root.querySelector('.ytitle').value, drawn}; }
+  function restore(s){ if (!s || !s.d) return; Object.assign(d, s.d); build();
+    root.querySelector('.ctype').value = s.type || ''; root.querySelector('.ctitle').value = s.title || '';
+    root.querySelector('.xtitle').value = s.xt || ''; root.querySelector('.ytitle').value = s.yt || ''; if (s.drawn) draw(); }
+  function exportRows(){ const s = state();
+    const tbl = [[s.d.corner].concat(s.d.colH)].concat(s.d.rowH.map((h, r) => [h].concat(s.d.v[r])))
+      .filter(row => row.some(x => String(x).trim() !== '')).map(row => row.join(' | ')).join('\n');
+    const chart = s.drawn ? 'סוג גרף: ' + TYPES[s.type] + '\nכותרת הגרף: ' + (s.title || '(חסרה)') +
+      (s.type !== 'pie' ? '\nכותרת ציר X: ' + (s.xt || '(חסרה)') + '\nכותרת ציר Y: ' + (s.yt || '(חסרה)') : '') : '(לא נוצר גרף)';
+    return [[Q, TL, tbl || '(הטבלה ריקה)'], [Q, GL, chart]]; }
+  return {state, restore, exportRows};
+}
+const TOOLS = {'שאלה 1':makeTool($('tool1'),'שאלה 1','א – טבלה','א – גרף'), 'שאלה 2':makeTool($('tool2'),'שאלה 2','א – טבלה','ב – גרף'), 'שאלה 3':makeTool($('tool3'),'שאלה 3','א – טבלה','ב – גרף'), 'שאלה 4':makeTool($('tool4'),'שאלה 4','א – טבלה','ג – גרף')};
+
+
+
+/* ======================================================================
+   שמירה אוטומטית בדפדפן
+   ====================================================================== */
+const LS_KEY = 'practice_survey_v1';
+const answerEls = () => [...document.querySelectorAll('[data-q][data-s]')];
+const getVal = e => e.classList.contains('mc') ? ((e.querySelector('input:checked') || {}).value || '') : e.value;
+const setVal = (e, v) => { if (e.classList.contains('mc')) e.querySelectorAll('input').forEach(i => i.checked = i.value === v); else e.value = v; };
+let saveTimer = null;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        name:$('stName').value, cls:$('stClass').value,
+        ans:Object.fromEntries(answerEls().map(e => [e.dataset.q + '|' + e.dataset.s, getVal(e)])),
+        tools:Object.fromEntries(Object.entries(TOOLS).map(([q, t]) => [q, t.state()]))}));
+    } catch(e){}
+  }, 300);
+}
+(function loadLocal(){
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (!s) return;
+    $('stName').value = s.name || ''; $('stClass').value = s.cls || '';
+    const A = s.ans || {}; answerEls().forEach(e => { const v = A[e.dataset.q + '|' + e.dataset.s]; if (v) setVal(e, v); });
+    Object.entries(s.tools || {}).forEach(([q, st]) => { if (TOOLS[q]) TOOLS[q].restore(st); });
+  } catch(e){}
+})();
+document.addEventListener('input', e => { if (e.target.matches('#stName,#stClass,[data-q]') || e.target.closest('.mc')) saveLocal(); });
+document.addEventListener('change', e => { if (e.target.closest('.mc')) saveLocal(); });
+
+/* ======================================================================
+   ייצוא לקובץ Excel (‎.xlsx‎) – ללא ספריות חיצוניות
+   ====================================================================== */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, 0, true); lh.setUint16(12, 33, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh, name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 33, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+    ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(ch, name);
+    offset += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((a, x) => a + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+  return new Blob([...parts, ...central, end], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xesc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function buildXlsx(rows, colWidths){
+  // rows: [[{v, s}], ...]   s: 0 רגיל, 1 כותרת, 2 תשובה (גלישת טקסט + מסגרת), 3 מודגש
+  const letters = 'ABCDEFGH';
+  const sheetRows = rows.map((r, i) => '<row r="'+(i+1)+'">' + r.map((c, j) => c == null ? '' :
+    (c.f != null ? '<c r="'+letters[j]+(i+1)+'" s="'+(c.s||0)+'"><f>'+c.f+'</f></c>' :
+     typeof c.v === 'number' ? '<c r="'+letters[j]+(i+1)+'" s="'+(c.s||0)+'"><v>'+c.v+'</v></c>' :
+    '<c r="'+letters[j]+(i+1)+'" t="inlineStr" s="'+(c.s||0)+'"><is><t xml:space="preserve">'+xesc(c.v)+'</t></is></c>')).join('') + '</row>').join('');
+  const cols = colWidths.map((w, j) => '<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('');
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return makeZip([
+    {name:'[Content_Types].xml', data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels', data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml', data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="תשובות" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels', data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml', data:X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="# ?/?"/></numFmts>'+
+      '<fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font></fonts>'+
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFAAAAAA"/></left><right style="thin"><color rgb="FFAAAAAA"/></right><top style="thin"><color rgb="FFAAAAAA"/></top><bottom style="thin"><color rgb="FFAAAAAA"/></bottom><diagonal/></border></borders>'+
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+      '<cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>'+
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" horizontal="center"/></xf>'+
+      '<xf numFmtId="164" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs>'+
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    {name:'xl/worksheets/sheet1.xml', data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>'+cols+'</cols><sheetData>'+sheetRows+'</sheetData></worksheet>'}
+  ]);
+}
+
+const MAXPTS = {};
+Object.assign(MAXPTS, {'שאלה 1|א – סוג הגרף המתאים':8, 'שאלה 1|ב':5, 'שאלה 1|ג':5, 'שאלה 1|ד':4, 'שאלה 1|ה':3,
+  'שאלה 2|א – טבלה':4, 'שאלה 2|ב – גרף':3, 'שאלה 2|ב – סוג הגרף המתאים':1.5, 'שאלה 2|ב – הסבר':1.5, 'שאלה 2|ג':4, 'שאלה 2|ד':4, 'שאלה 2|ה':4, 'שאלה 2|ו1':1.5, 'שאלה 2|ו2':1.5,
+  'שאלה 3|א – טבלה':4, 'שאלה 3|ב – גרף':3, 'שאלה 3|ב – סוג הגרף המתאים':1.5, 'שאלה 3|ב – הסבר':1.5, 'שאלה 3|ג':4, 'שאלה 3|ד':4, 'שאלה 3|ה1':2, 'שאלה 3|ה2':2, 'שאלה 3|ו1':1.5, 'שאלה 3|ו2':1.5,
+  'שאלה 4|א – טבלה':4, 'שאלה 4|ב – חישוב':3, 'שאלה 4|ג – גרף':2, 'שאלה 4|ג – סוג הגרף המתאים':1, 'שאלה 4|ג – הסבר':1, 'שאלה 4|ד':4, 'שאלה 4|ה':4, 'שאלה 4|ו1':2, 'שאלה 4|ו2':2, 'שאלה 4|ז':2});
+$('saveBtn').onclick = () => {
+  const st = $('saveSt'), name = $('stName').value.trim(), cls = $('stClass').value.trim();
+  if (!name){ st.textContent = 'יש למלא שם תלמיד/ה לפני השמירה.'; st.className = 'st err'; $('stName').focus(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  const stamp = pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const C = (v, s) => ({v, s});
+  const rows = [
+    [C('תרגול – שאלות מבוססות סקר', 4)],
+    [C('שם התלמיד/ה', 3), C(name)],
+    [C('כיתה', 3), C(cls)],
+    [C('תאריך ושעת שמירה', 3), C(stamp)],
+    [],
+    [C('שאלה', 1), C('סעיף', 1), C('תשובה', 1), C('ניקוד מרבי', 1), C('ניקוד', 1), C('הערות המורה', 1)]
+  ];
+  const answers = [];
+  const seen = {}, gDone = {};
+  answerEls().forEach(e => { const q = e.dataset.q, s = e.dataset.s, tr = TOOLS[q].exportRows();
+    if (!seen[q]){ seen[q] = 1; answers.push(tr[0]); }
+    if (!gDone[q] && (s.includes('סוג הגרף') || s.includes('הסבר'))){ gDone[q] = 1; answers.push(tr[1]); }
+    answers.push([q, s, getVal(e).trim()]);
+  });
+  const first = rows.length + 1, qRange = {};
+  answers.forEach((a, i) => { const r = first + i, mx = MAXPTS[a[0] + '|' + a[1]];
+    if (!qRange[a[0]]) qRange[a[0]] = [r, r]; else qRange[a[0]][1] = r;
+    rows.push([C(a[0], 2), C(a[1], 2), C(a[2] || '(לא נענה)', 2), mx != null ? C(mx, 5) : C('', 2), C('', 2), C('', 2)]); });
+  const last = first + answers.length - 1;
+  rows.push([], [C('סיכום ניקוד (מתמלא אוטומטית לפי עמודת "ניקוד")', 3)]);
+  Object.keys(qRange).forEach(q => { const [r1, r2] = qRange[q];
+    rows.push([C('סה״כ ' + q, 1), C('', 1), C('', 1), {f:'SUM(D'+r1+':D'+r2+')', s:6}, {f:'IF(COUNT(E'+r1+':E'+r2+')=0,"",SUM(E'+r1+':E'+r2+'))', s:6}, C('', 1)]); });
+  rows.push([C('ציון סופי', 1), C('', 1), C('', 1), C(100, 6), {f:'SUM(E'+first+':E'+last+')', s:6}, C('', 1)]);
+  rows.push([], [C('בשאלה 1, סעיף א: 8 נקודות לטבלה, לגרף, לבחירת סוג הגרף ולהסבר יחד.', 3)]);
+  const blob = buildXlsx(rows, [16, 22, 90, 14, 10, 30]);
+  const safe = (name + (cls ? '_' + cls : '')).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'תרגול_' + safe + '.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const answered = answers.filter(x => x[2] && !x[2].startsWith('(')).length;
+  st.textContent = 'נשמר: תרגול_' + safe + '.xlsx (' + answered + ' מתוך ' + answers.length + ' שדות מולאו). הקובץ נשמר גם במחשב (בתיקיית ההורדות).';
+  st.className = 'st';
+  if (SUBMIT_URL) uploadAnswers(blob, 'תרגול_' + safe + '.xlsx', name, cls, st);
+};
+
+/* ======================================================================
+   שליחה אוטומטית של קובץ התשובות ל-GitHub (דרך Google Apps Script)
+   אותה כתובת כמו במבחן; EXAM_ID קובע את שם התיקייה במאגר.
+   ====================================================================== */
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbxSlLxLnpONOslFFPZ16RkVXyH0nw7S2O3llKEth0TKnIhXIzwnxcONMZVt6Cj4kgdT/exec';
+const EXAM_ID = 'practice_20261201';
+
+/* מזהה מחשב: מספר אקראי שנוצר פעם אחת בדפדפן ונשמר בו. לא מכיל מידע אישי. */
+function deviceInfo(name, cls){
+  let id = '', names = [];
+  try {
+    id = localStorage.getItem('exam_device_id') || '';
+    if (!id){
+      const a = new Uint8Array(4); crypto.getRandomValues(a);
+      id = [...a].map(x => x.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('exam_device_id', id);
+    }
+    names = JSON.parse(localStorage.getItem('exam_device_names') || '[]');
+    const me = (name + ' ' + cls).trim().replace(/\s+/g, ' ');
+    if (!names.includes(me)){ names.push(me); localStorage.setItem('exam_device_names', JSON.stringify(names.slice(-20))); }
+  } catch(e) { id = id || 'ללא-אחסון'; }
+  return {device: id, deviceNames: names, screen: screen.width + 'x' + screen.height, ua: navigator.userAgent};
+}
+
+let uploadSeq = 0;
+function uploadAnswers(blob, filename, name, cls, st){
+  const my = ++uploadSeq;
+  const line = document.createElement('span'); line.className = 'up';
+  line.textContent = '⏳ שולח את הקובץ למורה...';
+  st.appendChild(line);
+  const r = new FileReader();
+  r.onload = () => {
+    const b64 = String(r.result).split(',')[1];
+    fetch(SUBMIT_URL, {method:'POST', body: JSON.stringify(Object.assign({exam: EXAM_ID, filename, name, cls, file: b64}, deviceInfo(name, cls)))})
+      .then(res => res.json())
+      .then(j => {
+        if (my !== uploadSeq) return;
+        if (!j.ok) throw new Error(j.error || 'שגיאה');
+        const t = new Date(), pad = n => String(n).padStart(2, '0');
+        line.className = 'up ok';
+        line.textContent = '✓ הקובץ נשלח למורה (' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '). השלמתם משהו? שמרו שוב – הגרסה האחרונה היא הקובעת.';
+      })
+      .catch(() => {
+        if (my !== uploadSeq) return;
+        line.className = 'up err';
+        line.textContent = '⚠ השליחה למורה נכשלה – לחצו שוב על השמירה. אם זה חוזר, פנו למורה.';
+      });
+  };
+  r.readAsDataURL(blob);
+}
+
+
+/* הצגת תשובה לכל סעיף – מוסתרת עד שלוחצים */
+document.querySelectorAll('.ansbtn').forEach(b => b.onclick = () => {
+  const a = b.nextElementSibling, open = a.hidden;
+  a.hidden = !open;
+  b.textContent = open ? '🙈 הסתרת התשובה' : '💡 הצגת תשובה';
+});
+</script>
+</body>
+</html>
