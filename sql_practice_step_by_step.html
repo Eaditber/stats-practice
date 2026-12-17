@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול SQL צעד אחר צעד · מערכות מידע ונתונים י״ב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root {
+  --navy: #14233B; --navy2: #1E3252; --paper: #F7F4EC; --card: #FFFDF8; --line: #E3DCCB; --soft: #EFE9DC;
+  --orange: #F08A3C; --rust: #B4500F; --muted: #46505E;
+  --ok: #1F7A4D; --okbg: #E3F3EA; --bad: #B3261E; --badbg: #FBE6E4; --warnbg: #FBE3CF;
+  --kw: #FFAE5E; --str: #8FD9B6; --num: #9CC8FF;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--navy); font-family: 'Heebo', Arial, sans-serif; font-size: 19px; line-height: 1.6; }
+h1, h2, h3 { font-family: 'Rubik', Arial, sans-serif; margin: 0; line-height: 1.25; }
+code { font-family: 'JetBrains Mono', Consolas, monospace; font-size: .9em; background: var(--soft); color: var(--rust); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
+button { font-family: inherit; font-size: 17px; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+header.top { background: var(--navy); color: var(--paper); padding: 22px 0 18px; }
+header.top .eyebrow { color: var(--kw); font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 14px; }
+header.top h1 { font-size: 30px; margin-top: 2px; }
+.bar { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 14px; padding-block: 10px; flex-wrap: wrap; }
+.score { font-family: 'Rubik', sans-serif; font-weight: 700; white-space: nowrap; }
+.progress { flex: 1; min-width: 120px; height: 10px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--orange); transition: width .4s ease; }
+.link { background: none; border: 0; color: var(--rust); font-weight: 700; padding: 4px 0; }
+.link:hover { text-decoration: underline; }
+main { padding: 24px 0 60px; }
+
+/* home: level map */
+.intro { margin-bottom: 18px; color: var(--muted); }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.lvl { text-align: right; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; color: var(--navy); display: grid; gap: 6px; }
+.lvl:hover { border-color: var(--orange); }
+.lvl.next { border-color: var(--orange); box-shadow: 0 0 0 3px var(--warnbg); }
+.lvl.done { border-color: #9CD3B4; }
+.lvl .num { font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 26px; color: var(--rust); line-height: 1; }
+.lvl.done .num { color: var(--ok); }
+.lvl h3 { font-size: 20px; }
+.lvl .sub { color: var(--muted); font-size: 16px; }
+.lvl .meta { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.minibar { flex: 1; height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+.minibar > div { height: 100%; background: var(--orange); }
+.lvl.done .minibar > div { background: var(--ok); }
+.tag-next { background: var(--orange); color: var(--navy); font-weight: 700; font-size: 13px; border-radius: 99px; padding: 0 10px; justify-self: start; }
+
+/* level view */
+.lhead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.lhead h2 { font-size: 26px; }
+.lhead .lnum { font-family: 'Rubik', sans-serif; color: var(--rust); font-weight: 800; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 16px; }
+.dots button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); font-size: 13px; font-weight: 700; color: var(--muted); padding: 0; }
+.dots button.learn { border-style: dashed; }
+.dots button.ok { background: var(--okbg); border-color: #9CD3B4; color: var(--ok); }
+.dots button.rev { background: var(--soft); }
+.dots button.cur { border-color: var(--orange); background: var(--orange); color: var(--navy); }
+
+.stage { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 28px; min-height: 260px; }
+.kind { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 2px 12px; margin-bottom: 10px; }
+.kind.learn { background: var(--warnbg); color: var(--rust); }
+.kind.q { background: var(--soft); color: var(--muted); }
+.stage h3 { font-size: 24px; margin-bottom: 12px; }
+.stage .qtext { font-size: 21px; font-weight: 500; margin-bottom: 14px; }
+.stage p { margin: 0 0 10px; }
+.stage ul { margin: 0 0 10px; padding-inline-start: 22px; }
+.stage li { margin: 4px 0; }
+table.signs { border-collapse: collapse; margin: 4px 0 12px; }
+table.signs td { border-bottom: 1px solid var(--line); padding: 6px 16px 6px 4px; }
+.note { color: var(--muted); font-size: 17px; }
+
+pre.sql { direction: ltr; text-align: left; unicode-bidi: plaintext; background: var(--navy); color: #E8EDF4; border-radius: 12px; padding: 14px 18px; margin: 10px 0 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 17px; white-space: pre-wrap; }
+.k { color: var(--kw); font-weight: 700; } .s { color: var(--str); } .n { color: var(--num); }
+.label { font-family: 'Rubik', sans-serif; font-weight: 700; color: var(--rust); font-size: 15px; margin: 6px 0 4px; }
+
+.options { display: grid; gap: 10px; }
+.options button { text-align: right; background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px; color: var(--navy); font-size: 18px; display: flex; gap: 12px; align-items: center; }
+.options button:hover:not(:disabled) { border-color: var(--orange); }
+.options button .letter { font-family: 'Rubik', sans-serif; font-weight: 700; color: var(--rust); min-width: 18px; }
+.options button.code-opt span:last-child { font-family: 'JetBrains Mono', monospace; font-size: 16px; direction: ltr; unicode-bidi: isolate; }
+.options button.wrong { border-color: var(--bad); background: var(--badbg); }
+.options button.right { border-color: var(--ok); background: var(--okbg); }
+
+.fill-line { direction: ltr; text-align: left; unicode-bidi: plaintext; background: var(--navy); color: #E8EDF4; border-radius: 12px; padding: 14px 18px; font-family: 'JetBrains Mono', monospace; font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fill-input { width: 140px; font-family: 'JetBrains Mono', monospace; font-size: 17px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--orange); background: #0C1829; color: var(--kw); font-weight: 700; direction: ltr; }
+.fill-input.right { border-color: #6FCF97; color: #6FCF97; }
+.fill-input.wrong { border-color: #FF8A80; }
+
+textarea { width: 100%; min-height: 90px; direction: ltr; text-align: left; unicode-bidi: plaintext; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 17px; line-height: 1.5; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: #0C1829; color: #E8EDF4; resize: vertical; }
+textarea:focus { border-color: var(--orange); outline: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+.btn { border-radius: 10px; padding: 9px 18px; font-weight: 700; border: 2px solid transparent; }
+.btn.primary { background: var(--orange); color: var(--navy); }
+.btn.primary:hover:not(:disabled) { background: #E07A2C; }
+.btn.dark { background: var(--navy); color: var(--paper); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--rust); color: var(--rust); }
+.btn:disabled { opacity: .45; }
+.kbd { color: var(--muted); font-size: 14px; margin-inline-start: auto; }
+
+.feedback { margin-top: 14px; border-radius: 12px; padding: 12px 16px; display: none; }
+.feedback.show { display: block; }
+.feedback.ok { background: var(--okbg); color: #14532D; }
+.feedback.bad { background: var(--badbg); color: #7F1D1D; }
+.feedback.info { background: var(--warnbg); color: #6B2E07; }
+.feedback b { font-family: 'Rubik', sans-serif; }
+.err { background: var(--badbg); color: #7F1D1D; border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+.result { margin-top: 10px; }
+.meta2 { font-size: 15px; color: var(--muted); margin: 6px 0 4px; }
+
+table.data { direction: ltr; border-collapse: separate; border-spacing: 0; font-size: 17px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); min-width: 40%; }
+table.data th { background: var(--navy); color: var(--paper); font-weight: 700; text-align: left; padding: 7px 14px; font-family: 'JetBrains Mono', monospace; font-size: 15px; }
+table.data td { padding: 6px 14px; border-top: 1px solid var(--line); text-align: left; unicode-bidi: plaintext; color: var(--navy); }
+table.data tr:nth-child(even) td { background: #FAF7F0; }
+.scroll { overflow-x: auto; }
+.tablebox { margin-top: 16px; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 10px 16px 14px; }
+.tablebox summary { cursor: pointer; font-family: 'Rubik', sans-serif; font-weight: 700; color: var(--rust); font-size: 16px; }
+.tablebox .scroll { margin-top: 8px; }
+
+.nav { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+.nav .hint { color: var(--muted); font-size: 15px; }
+.nav .spacer { flex: 1; }
+.done-card { text-align: center; padding: 36px 24px; }
+.done-card .big { font-family: 'Rubik', sans-serif; font-size: 44px; color: var(--ok); font-weight: 800; }
+.done-card .actions { justify-content: center; }
+footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 36px; }
+@media (max-width: 600px) { .stage { padding: 20px 18px; } header.top h1 { font-size: 24px; } .kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">מערכות מידע ונתונים · כיתה י״ב</div>
+  <h1>תרגול SQL צעד אחר צעד</h1>
+</div></header>
+<div class="bar"><div class="wrap">
+  <button type="button" class="link" id="homeBtn">כל השלבים</button>
+  <div class="progress" role="progressbar" aria-label="התקדמות כללית" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="pfill"></div></div>
+  <div class="score" id="score"></div>
+  <button type="button" class="link" id="resetBtn">להתחיל מחדש</button>
+</div></div>
+<main class="wrap" id="main"></main>
+<footer>הנתונים בטבלה מומצאים. ההתקדמות נשמרת רק בדפדפן שבו פותחים את הקובץ.</footer>
+
+<script>
+// Mini SQL engine for teaching: SELECT queries over in-memory tables.
+var MiniSQL = (function () {
+  var KEYWORDS = ['SELECT','DISTINCT','FROM','WHERE','GROUP','BY','HAVING','ORDER','ASC','DESC','LIMIT','AS','AND','OR','NOT','LIKE','IN','BETWEEN','IS','NULL','JOIN','INNER','ON','INSERT','UPDATE','DELETE','CREATE','DROP','INTO','VALUES','SET','TOP'];
+  var AGG = ['COUNT','SUM','AVG','MIN','MAX'];
+  var FUNCS = ['UPPER','LOWER','LENGTH','ROUND','ABS'];
+
+  function SqlError(msg) { var e = new Error(msg); e.sql = true; return e; }
+
+  function tokenize(src) {
+    var t = [], i = 0, n = src.length;
+    while (i < n) {
+      var c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '-' && src[i + 1] === '-') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === "'" || c === '’' || c === '‘' || c === '׳' || c === '"' || c === '“' || c === '”' || c === '״') {
+        var dq = (c === '"' || c === '“' || c === '”' || c === '״');
+        var start = i; i++; var s = '';
+        while (true) {
+          if (i >= n) throw SqlError('מחרוזת לא נסגרה: חסר גרש סוגר אחרי ' + src.slice(start, start + 12));
+          var d = src[i];
+          var closes = dq ? (d === '"' || d === '“' || d === '”' || d === '״') : (d === "'" || d === '’' || d === '‘' || d === '׳');
+          if (closes) {
+            if (!dq && src[i + 1] === "'") { s += "'"; i += 2; continue; }
+            i++; break;
+          }
+          s += d; i++;
+        }
+        t.push({ type: 'str', value: s, pos: start, end: i }); continue;
+      }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1]))) {
+        var st = i; while (i < n && /[0-9.]/.test(src[i])) i++;
+        t.push({ type: 'num', value: parseFloat(src.slice(st, i)), pos: st, end: i }); continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        var s2 = i; while (i < n && /[A-Za-z0-9_]/.test(src[i])) i++;
+        var word = src.slice(s2, i), up = word.toUpperCase();
+        if (KEYWORDS.indexOf(up) >= 0) t.push({ type: 'kw', value: up, pos: s2, end: i });
+        else t.push({ type: 'id', value: word, pos: s2, end: i });
+        continue;
+      }
+      if (/[\u0590-\u05FF]/.test(c)) {
+        var s3 = i; while (i < n && /[\u0590-\u05FF]/.test(src[i])) i++;
+        throw SqlError('המילה "' + src.slice(s3, i) + '" כתובה בעברית מחוץ לגרשיים. טקסט בעברית כותבים בתוך גרשיים, למשל: \'חיפה\'');
+      }
+      var two = src.substr(i, 2);
+      if (['<=', '>=', '<>', '!=', '||'].indexOf(two) >= 0) { t.push({ type: 'op', value: two, pos: i, end: i + 2 }); i += 2; continue; }
+      if ('=<>(),*;+-/.'.indexOf(c) >= 0) { t.push({ type: 'op', value: c, pos: i, end: i + 1 }); i++; continue; }
+      throw SqlError('תו לא מוכר בשאילתה: "' + c + '"');
+    }
+    t.push({ type: 'eof', value: null, pos: n, end: n });
+    return t;
+  }
+
+  function Parser(src) { this.src = src; this.t = tokenize(src); this.i = 0; }
+  Parser.prototype.peek = function (o) { return this.t[this.i + (o || 0)]; };
+  Parser.prototype.next = function () { return this.t[this.i++]; };
+  Parser.prototype.isKw = function (k, o) { var x = this.peek(o); return x.type === 'kw' && x.value === k; };
+  Parser.prototype.isOp = function (k) { var x = this.peek(); return x.type === 'op' && x.value === k; };
+  Parser.prototype.eatKw = function (k) { if (this.isKw(k)) { this.i++; return true; } return false; };
+  Parser.prototype.eatOp = function (k) { if (this.isOp(k)) { this.i++; return true; } return false; };
+  Parser.prototype.desc = function (x) { return x.type === 'eof' ? 'סוף השאילתה' : '"' + this.src.slice(x.pos, x.end) + '"'; };
+  Parser.prototype.expectKw = function (k, hint) {
+    if (!this.eatKw(k)) throw SqlError('ציפיתי למילה ' + k + (hint ? ' ' + hint : '') + ', אבל מצאתי ' + this.desc(this.peek()) + '.');
+  };
+  Parser.prototype.expectOp = function (k) {
+    if (!this.eatOp(k)) throw SqlError('ציפיתי לסימן "' + k + '", אבל מצאתי ' + this.desc(this.peek()) + '.');
+  };
+  Parser.prototype.ident = function (what) {
+    var x = this.peek();
+    if (x.type === 'id') { this.i++; return x.value; }
+    if (x.type === 'kw') throw SqlError('המילה ' + x.value + ' היא מילה שמורה, ולא יכולה להופיע כאן במקום ' + what + '.');
+    throw SqlError('ציפיתי ל' + what + ', אבל מצאתי ' + this.desc(x) + '.');
+  };
+
+  Parser.prototype.parse = function () {
+    var f = this.peek();
+    if (f.type === 'kw' && ['INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP'].indexOf(f.value) >= 0)
+      throw SqlError('בתרגול הזה אפשר להריץ רק שאילתות SELECT. הפקודה ' + f.value + ' משנה את הטבלה, ולכן היא חסומה כאן.');
+    if (!this.isKw('SELECT')) throw SqlError('שאילתה מתחילה במילה SELECT. מצאתי במקומה ' + this.desc(f) + '.');
+    this.next();
+    var q = { distinct: false, items: [], joins: [], where: null, groupBy: [], having: null, orderBy: [], limit: null };
+    if (this.isKw('TOP')) throw SqlError('המילה TOP שייכת ל־SQL Server. כאן משתמשים ב־LIMIT בסוף השאילתה.');
+    q.distinct = this.eatKw('DISTINCT');
+    do { q.items.push(this.selectItem()); } while (this.eatOp(','));
+    if (!this.isKw('FROM')) {
+      var x = this.peek();
+      if (x.type === 'id') throw SqlError('חסרה המילה FROM לפני שם הטבלה "' + x.value + '" (או שחסר פסיק בין העמודות).');
+      var last = q.items[q.items.length - 1];
+      if (last && last.bareAlias) throw SqlError('חסרה המילה FROM. אם "' + last.alias + '" הוא שם הטבלה, כתבו FROM לפניו: FROM ' + last.alias + '.');
+      throw SqlError('חסרה המילה FROM: צריך לכתוב מאיזו טבלה לשלוף.');
+    }
+    this.next();
+    q.from = this.tableRef();
+    while (this.isKw('JOIN') || this.isKw('INNER')) {
+      this.eatKw('INNER'); this.expectKw('JOIN');
+      var tr = this.tableRef();
+      this.expectKw('ON', 'אחרי שם הטבלה ב־JOIN');
+      tr.on = this.expr();
+      q.joins.push(tr);
+    }
+    if (this.eatKw('WHERE')) q.where = this.expr();
+    if (this.isKw('GROUP')) { this.next(); this.expectKw('BY', 'אחרי GROUP'); do { q.groupBy.push(this.expr()); } while (this.eatOp(',')); }
+    if (this.eatKw('HAVING')) q.having = this.expr();
+    if (this.isKw('ORDER')) {
+      this.next(); this.expectKw('BY', 'אחרי ORDER');
+      do {
+        var e = this.expr(), dir = 1;
+        if (this.eatKw('DESC')) dir = -1; else this.eatKw('ASC');
+        q.orderBy.push({ expr: e, dir: dir });
+      } while (this.eatOp(','));
+    }
+    if (this.eatKw('LIMIT')) {
+      var l = this.next();
+      if (l.type !== 'num') throw SqlError('אחרי LIMIT צריך לבוא מספר.');
+      q.limit = l.value;
+    }
+    this.eatOp(';');
+    var rest = this.peek();
+    if (rest.type !== 'eof') {
+      if (rest.type === 'kw' && (rest.value === 'WHERE' || rest.value === 'FROM' || rest.value === 'GROUP' || rest.value === 'ORDER'))
+        throw SqlError('המילה ' + rest.value + ' נמצאת במקום הלא נכון. הסדר הוא: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.');
+      throw SqlError('לא הבנתי את החלק ' + this.desc(rest) + '. אולי חסר פסיק, או שמילה כתובה לא נכון?');
+    }
+    return q;
+  };
+  Parser.prototype.tableRef = function () {
+    var name = this.ident('שם של טבלה'), alias = null;
+    if (this.eatKw('AS')) alias = this.ident('כינוי לטבלה');
+    else if (this.peek().type === 'id') alias = this.next().value;
+    return { name: name, alias: alias };
+  };
+  Parser.prototype.selectItem = function () {
+    if (this.isOp('*')) { this.next(); return { star: true }; }
+    var x = this.peek();
+    if (x.type === 'id' && this.peek(1).type === 'op' && this.peek(1).value === '.' && this.peek(2).type === 'op' && this.peek(2).value === '*') {
+      this.i += 3; return { star: true, table: x.value };
+    }
+    if (x.type === 'kw' && x.value === 'FROM') throw SqlError('אחרי SELECT צריך לכתוב אילו עמודות להציג (או * לכל העמודות).');
+    var start = this.peek().pos, e = this.expr(), end = this.t[this.i - 1].end, alias = null, bare = false;
+    if (this.eatKw('AS')) alias = this.ident('שם לעמודה אחרי AS');
+    else if (this.peek().type === 'id') { alias = this.next().value; bare = true; }
+    return { expr: e, alias: alias, bareAlias: bare, text: this.src.slice(start, end) };
+  };
+  Parser.prototype.expr = function () { return this.orE(); };
+  Parser.prototype.orE = function () { var l = this.andE(); while (this.eatKw('OR')) l = { k: 'or', l: l, r: this.andE() }; return l; };
+  Parser.prototype.andE = function () { var l = this.notE(); while (this.eatKw('AND')) l = { k: 'and', l: l, r: this.notE() }; return l; };
+  Parser.prototype.notE = function () { if (this.eatKw('NOT')) return { k: 'not', e: this.notE() }; return this.cmp(); };
+  Parser.prototype.cmp = function () {
+    var l = this.add();
+    var x = this.peek();
+    if (x.type === 'op' && ['=', '<>', '!=', '<', '>', '<=', '>='].indexOf(x.value) >= 0) { this.next(); return { k: 'cmp', op: x.value, l: l, r: this.add() }; }
+    var neg = false;
+    if (this.isKw('NOT') && (this.isKw('LIKE', 1) || this.isKw('IN', 1) || this.isKw('BETWEEN', 1))) { this.next(); neg = true; }
+    if (this.eatKw('LIKE')) return { k: 'like', l: l, r: this.add(), neg: neg };
+    if (this.eatKw('IN')) {
+      this.expectOp('('); var list = [];
+      do { list.push(this.add()); } while (this.eatOp(','));
+      this.expectOp(')');
+      return { k: 'in', l: l, list: list, neg: neg };
+    }
+    if (this.eatKw('BETWEEN')) { var a = this.add(); this.expectKw('AND', 'בתוך BETWEEN'); var b = this.add(); return { k: 'between', l: l, a: a, b: b, neg: neg }; }
+    if (this.eatKw('IS')) { var n2 = this.eatKw('NOT'); this.expectKw('NULL'); return { k: 'isnull', l: l, neg: n2 }; }
+    return l;
+  };
+  Parser.prototype.add = function () {
+    var l = this.mul();
+    while (this.isOp('+') || this.isOp('-') || this.isOp('||')) { var o = this.next().value; l = { k: 'bin', op: o, l: l, r: this.mul() }; }
+    return l;
+  };
+  Parser.prototype.mul = function () {
+    var l = this.unary();
+    while (this.isOp('*') || this.isOp('/')) { var o = this.next().value; l = { k: 'bin', op: o, l: l, r: this.unary() }; }
+    return l;
+  };
+  Parser.prototype.unary = function () { if (this.eatOp('-')) return { k: 'neg', e: this.unary() }; return this.primary(); };
+  Parser.prototype.primary = function () {
+    var x = this.next();
+    if (x.type === 'num') return { k: 'lit', v: x.value };
+    if (x.type === 'str') return { k: 'lit', v: x.value };
+    if (x.type === 'kw' && x.value === 'NULL') return { k: 'lit', v: null };
+    if (x.type === 'op' && x.value === '(') {
+      if (this.isKw('SELECT')) throw SqlError('שאילתה בתוך שאילתה (תת־שאילתה) לא נתמכת בתרגול הזה.');
+      var e = this.expr(); this.expectOp(')'); return e;
+    }
+    if (x.type === 'id') {
+      var up = x.value.toUpperCase();
+      if (this.isOp('(')) {
+        this.next();
+        if (AGG.indexOf(up) >= 0) {
+          var distinct = this.eatKw('DISTINCT');
+          if (this.eatOp('*')) { if (up !== 'COUNT') throw SqlError('רק COUNT יכולה לקבל *.'); this.expectOp(')'); return { k: 'agg', fn: up, star: true }; }
+          var arg = this.expr(); this.expectOp(')');
+          return { k: 'agg', fn: up, e: arg, distinct: distinct };
+        }
+        if (FUNCS.indexOf(up) >= 0) {
+          var args = [];
+          if (!this.isOp(')')) { do { args.push(this.expr()); } while (this.eatOp(',')); }
+          this.expectOp(')');
+          return { k: 'fn', fn: up, args: args };
+        }
+        throw SqlError('הפונקציה ' + x.value + ' לא מוכרת. אפשר להשתמש ב: COUNT, SUM, AVG, MIN, MAX.');
+      }
+      if (this.isOp('.')) { this.next(); var col = this.ident('שם של עמודה אחרי הנקודה'); return { k: 'col', table: x.value, name: col }; }
+      return { k: 'col', name: x.value };
+    }
+    if (x.type === 'eof') throw SqlError('השאילתה נגמרה באמצע. אולי חסר משהו בסוף?');
+    if (x.type === 'kw') throw SqlError('המילה ' + x.value + ' לא יכולה להופיע כאן. בדקו את סדר המילים בשאילתה.');
+    throw SqlError('לא ציפיתי לסימן ' + this.desc(x) + ' כאן.');
+  };
+
+  // ---------- evaluation ----------
+  function hasAgg(e) {
+    if (!e || typeof e !== 'object') return false;
+    if (e.k === 'agg') return true;
+    for (var key in e) { var v = e[key]; if (Array.isArray(v)) { for (var j = 0; j < v.length; j++) if (hasAgg(v[j])) return true; } else if (v && typeof v === 'object' && hasAgg(v)) return true; }
+    return false;
+  }
+  function isNum(v) { return typeof v === 'number'; }
+  function cmpVals(a, b) {
+    if (a === null || b === null) return null;
+    if (isNum(a) && !isNum(b) && b !== '' && !isNaN(+b)) b = +b;
+    if (isNum(b) && !isNum(a) && a !== '' && !isNaN(+a)) a = +a;
+    if (isNum(a) && isNum(b)) return a < b ? -1 : a > b ? 1 : 0;
+    a = String(a); b = String(b);
+    return a.localeCompare(b, 'he');
+  }
+
+  function Ctx(db) { this.db = db; }
+
+  function resolveCol(row, e) {
+    var key = (e.table ? e.table + '.' : '') + e.name;
+    var lk = key.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(row.__map, lk)) {
+      var v = row.__map[lk];
+      if (v === AMBIG) throw SqlError('העמודה "' + e.name + '" קיימת בשתי הטבלאות. כתבו את שם הטבלה לפניה, למשל students.' + e.name);
+      return v;
+    }
+    var known = row.__cols.join(', ');
+    if (e.table) throw SqlError('לא מצאתי את העמודה "' + key + '". בדקו את שם הטבלה ואת שם העמודה.');
+    throw SqlError('העמודה "' + e.name + '" לא קיימת. העמודות שאפשר להשתמש בהן: ' + known + '.');
+  }
+  var AMBIG = { ambiguous: true };
+
+  function evalE(e, row, group) {
+    switch (e.k) {
+      case 'lit': return e.v;
+      case 'col':
+        if (row.__alias && !e.table && Object.prototype.hasOwnProperty.call(row.__alias, e.name.toLowerCase())) return row.__alias[e.name.toLowerCase()];
+        return resolveCol(row, e);
+      case 'neg': var nv = evalE(e.e, row, group); return nv === null ? null : -nv;
+      case 'bin':
+        var a = evalE(e.l, row, group), b = evalE(e.r, row, group);
+        if (e.op === '||') return (a === null ? '' : String(a)) + (b === null ? '' : String(b));
+        if (a === null || b === null) return null;
+        if (!isNum(a) || !isNum(b)) {
+          if (e.op === '+' ) throw SqlError('אי אפשר לחבר טקסט עם +. כאן משתמשים ב־|| כדי לחבר טקסטים.');
+          throw SqlError('חישוב (' + e.op + ') אפשר לעשות רק על מספרים.');
+        }
+        if (e.op === '+') return a + b; if (e.op === '-') return a - b; if (e.op === '*') return a * b;
+        if (b === 0) return null; return a / b;
+      case 'cmp':
+        var c = cmpVals(evalE(e.l, row, group), evalE(e.r, row, group));
+        if (c === null) return null;
+        switch (e.op) { case '=': return c === 0; case '<>': case '!=': return c !== 0; case '<': return c < 0; case '>': return c > 0; case '<=': return c <= 0; case '>=': return c >= 0; }
+        break;
+      case 'and': var x1 = evalE(e.l, row, group); if (x1 === false) return false; var y1 = evalE(e.r, row, group); if (y1 === false) return false; return (x1 === null || y1 === null) ? null : true;
+      case 'or': var x2 = evalE(e.l, row, group); if (x2 === true) return true; var y2 = evalE(e.r, row, group); if (y2 === true) return true; return (x2 === null || y2 === null) ? null : false;
+      case 'not': var x3 = evalE(e.e, row, group); return x3 === null ? null : !x3;
+      case 'like':
+        var s = evalE(e.l, row, group), p = evalE(e.r, row, group);
+        if (s === null || p === null) return null;
+        var re = new RegExp('^' + String(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i');
+        var r = re.test(String(s)); return e.neg ? !r : r;
+      case 'in':
+        var v = evalE(e.l, row, group); if (v === null) return null;
+        var found = e.list.some(function (it) { return cmpVals(v, evalE(it, row, group)) === 0; });
+        return e.neg ? !found : found;
+      case 'between':
+        var bv = evalE(e.l, row, group), lo = evalE(e.a, row, group), hi = evalE(e.b, row, group);
+        var inside = cmpVals(bv, lo) >= 0 && cmpVals(bv, hi) <= 0; return e.neg ? !inside : inside;
+      case 'isnull': var iv = evalE(e.l, row, group); return e.neg ? iv !== null : iv === null;
+      case 'fn':
+        var args = e.args.map(function (a2) { return evalE(a2, row, group); });
+        if (e.fn === 'UPPER') return args[0] === null ? null : String(args[0]).toUpperCase();
+        if (e.fn === 'LOWER') return args[0] === null ? null : String(args[0]).toLowerCase();
+        if (e.fn === 'LENGTH') return args[0] === null ? null : String(args[0]).length;
+        if (e.fn === 'ABS') return args[0] === null ? null : Math.abs(args[0]);
+        if (e.fn === 'ROUND') { if (args[0] === null) return null; var d = args.length > 1 ? args[1] : 0, m = Math.pow(10, d); return Math.round(args[0] * m) / m; }
+        break;
+      case 'agg':
+        if (!group) throw SqlError('אי אפשר להשתמש ב־' + e.fn + ' בתוך WHERE. כדי לסנן לפי ' + e.fn + ' משתמשים ב־HAVING אחרי GROUP BY.');
+        var vals;
+        if (e.star) return group.length;
+        vals = group.map(function (gr) { return evalE(e.e, gr, null); }).filter(function (z) { return z !== null; });
+        if (e.distinct) { var seen = {}; vals = vals.filter(function (z) { var kk = typeof z + ':' + z; if (seen[kk]) return false; seen[kk] = 1; return true; }); }
+        if (e.fn === 'COUNT') return vals.length;
+        if (!vals.length) return null;
+        if (e.fn === 'MIN') return vals.reduce(function (a3, b3) { return cmpVals(a3, b3) <= 0 ? a3 : b3; });
+        if (e.fn === 'MAX') return vals.reduce(function (a3, b3) { return cmpVals(a3, b3) >= 0 ? a3 : b3; });
+        if (vals.some(function (z) { return !isNum(z); })) throw SqlError('את ' + e.fn + ' אפשר לחשב רק על עמודה של מספרים.');
+        var sum = vals.reduce(function (a3, b3) { return a3 + b3; }, 0);
+        return e.fn === 'SUM' ? sum : sum / vals.length;
+    }
+    throw SqlError('ביטוי לא נתמך.');
+  }
+
+  function makeRows(db, ref) {
+    var key = ref.name.toLowerCase();
+    var tbl = db[key];
+    if (!tbl) throw SqlError('הטבלה "' + ref.name + '" לא קיימת. הטבלאות שיש: ' + Object.keys(db).join(', ') + '.');
+    var alias = (ref.alias || ref.name).toLowerCase();
+    return { alias: alias, cols: tbl.columns, rows: tbl.rows.map(function (r) {
+      var o = {}; tbl.columns.forEach(function (c, i) { o[c] = r[i]; }); return o; }) };
+  }
+  function buildRow(parts) {
+    var map = {}, cols = [], vals = [];
+    parts.forEach(function (p) {
+      p.src.cols.forEach(function (c) {
+        var lc = c.toLowerCase(), v = p.row ? p.row[c] : null;
+        map[p.src.alias + '.' + lc] = v;
+        if (p.src.name && p.src.name !== p.src.alias) map[p.src.name + '.' + lc] = v;
+        map[lc] = Object.prototype.hasOwnProperty.call(map, lc) ? AMBIG : v;
+        cols.push(c); vals.push({ col: c, v: v, alias: p.src.alias });
+      });
+    });
+    return { __map: map, __cols: cols.filter(function (c, i) { return cols.indexOf(c) === i; }), __vals: vals };
+  }
+
+  function run(db, sql) {
+    if (!sql || !sql.trim()) throw SqlError('לא נכתבה שאילתה.');
+    var q = new Parser(sql).parse();
+    var base = makeRows(db, q.from); base.name = q.from.name.toLowerCase();
+    var combos = base.rows.map(function (r) { return [{ src: base, row: r }]; });
+    q.joins.forEach(function (j) {
+      var src = makeRows(db, j); src.name = j.name.toLowerCase();
+      var out = [];
+      combos.forEach(function (cmb) {
+        src.rows.forEach(function (r) {
+          var nc = cmb.concat([{ src: src, row: r }]);
+          if (evalE(j.on, buildRow(nc), null) === true) out.push(nc);
+        });
+      });
+      combos = out;
+    });
+    var rows = combos.map(buildRow);
+    if (!rows.length) rows = [];
+    if (q.where) {
+      if (hasAgg(q.where)) throw SqlError('אי אפשר להשתמש בפונקציות כמו COUNT או AVG בתוך WHERE. משתמשים ב־HAVING אחרי GROUP BY.');
+      rows = rows.filter(function (r) { return evalE(q.where, r, null) === true; });
+    }
+    var aggregate = q.groupBy.length > 0 || q.items.some(function (it) { return it.expr && hasAgg(it.expr); }) || (q.having && true);
+    var headers = [], out = [];
+    var sampleRow = rows[0] || buildRow([{ src: base, row: null }]);
+
+    function expandItems(row) {
+      var vals = [], hdr = [];
+      q.items.forEach(function (it) {
+        if (it.star) {
+          row.__vals.forEach(function (cv) {
+            if (!it.table || cv.alias === it.table.toLowerCase()) { vals.push(cv.v); hdr.push(cv.col); }
+          });
+        } else { hdr.push(it.alias || it.text); vals.push(null); }
+      });
+      return { vals: vals, hdr: hdr };
+    }
+
+    var records = [];
+    if (aggregate) {
+      if (q.items.some(function (it) { return it.star; })) throw SqlError('כשמשתמשים ב־GROUP BY או בפונקציות כמו COUNT, אי אפשר לכתוב SELECT *. בחרו עמודות מסוימות.');
+      var groups = [], index = {};
+      if (q.groupBy.length) {
+        rows.forEach(function (r) {
+          var key = JSON.stringify(q.groupBy.map(function (g) { return evalE(g, r, null); }));
+          if (!index[key]) { index[key] = []; groups.push(index[key]); }
+          index[key].push(r);
+        });
+        q.items.forEach(function (it) {
+          if (!hasAgg(it.expr) && it.expr.k === 'col') {
+            var ok = q.groupBy.some(function (g) { return g.k === 'col' && g.name.toLowerCase() === it.expr.name.toLowerCase(); });
+            if (!ok) throw SqlError('העמודה "' + it.expr.name + '" מופיעה ב־SELECT אבל לא ב־GROUP BY. כשמקבצים, אפשר להציג רק עמודות שמקבצים לפיהן, או פונקציות כמו COUNT ו־AVG.');
+          }
+        });
+      } else {
+        groups = [rows];
+        q.items.forEach(function (it) {
+          if (!hasAgg(it.expr) && it.expr.k === 'col') throw SqlError('אי אפשר להציג את "' + it.expr.name + '" יחד עם פונקציה כמו COUNT בלי GROUP BY. הוסיפו GROUP BY ' + it.expr.name + '.');
+        });
+      }
+      groups.forEach(function (g) {
+        var rep = g[0] || sampleRow;
+        var rec = { row: rep, group: g, vals: q.items.map(function (it) { return evalE(it.expr, rep, g); }) };
+        records.push(rec);
+      });
+      headers = q.items.map(function (it) { return it.alias || it.text; });
+      if (q.having) records = records.filter(function (rec) { return evalE(q.having, withAlias(rec), rec.group) === true; });
+    } else {
+      rows.forEach(function (r) {
+        var ex = expandItems(r);
+        var k = 0;
+        var vals = ex.vals.slice();
+        q.items.forEach(function (it, idx) {
+          if (it.star) { k += r.__vals.filter(function (cv) { return !it.table || cv.alias === it.table.toLowerCase(); }).length; }
+          else { vals[k] = evalE(it.expr, r, null); k++; }
+        });
+        records.push({ row: r, group: null, vals: vals });
+      });
+      headers = expandItems(sampleRow).hdr;
+      if (!rows.length) q.items.forEach(function (it) { if (!it.star) evalE(it.expr, sampleRow, null); });
+    }
+    function withAlias(rec) {
+      var r = Object.create(rec.row); r.__alias = {};
+      q.items.forEach(function (it, i) { if (it.alias) r.__alias[it.alias.toLowerCase()] = rec.vals[i]; });
+      return r;
+    }
+    if (q.orderBy.length) {
+      var keyed = records.map(function (rec, i) {
+        var ar = withAlias(rec);
+        return { rec: rec, i: i, keys: q.orderBy.map(function (o) {
+          if (o.expr.k === 'lit' && isNum(o.expr.v)) return rec.vals[o.expr.v - 1];
+          return evalE(o.expr, ar, rec.group);
+        }) };
+      });
+      keyed.sort(function (a, b) {
+        for (var j = 0; j < q.orderBy.length; j++) {
+          var x = a.keys[j], y = b.keys[j];
+          if (x === null && y === null) continue;
+          if (x === null) return -1 * q.orderBy[j].dir;
+          if (y === null) return 1 * q.orderBy[j].dir;
+          var c = cmpVals(x, y); if (c) return c * q.orderBy[j].dir;
+        }
+        return a.i - b.i;
+      });
+      records = keyed.map(function (k) { return k.rec; });
+    }
+    var result = records.map(function (r) { return r.vals; });
+    if (q.distinct) {
+      var seen = {}; result = result.filter(function (r) { var k = JSON.stringify(r); if (seen[k]) return false; seen[k] = 1; return true; });
+    }
+    if (q.limit !== null) result = result.slice(0, q.limit);
+    return { columns: headers, rows: result, ordered: q.orderBy.length > 0 };
+  }
+
+  function norm(v) {
+    if (v === null || v === undefined) return 'NULL';
+    if (typeof v === 'number') return String(Math.round(v * 100) / 100);
+    if (typeof v === 'boolean') return v ? '1' : '0';
+    return String(v).trim();
+  }
+  function permutations(n) {
+    var res = [];
+    (function rec(p, used) {
+      if (p.length === n) { res.push(p.slice()); return; }
+      for (var i = 0; i < n; i++) if (!used[i]) { used[i] = 1; p.push(i); rec(p, used); p.pop(); used[i] = 0; }
+    })([], {});
+    return res;
+  }
+  // Compare a student's result with the expected one.
+  function compare(got, want) {
+    if (got.rows.length !== want.rows.length) return { ok: false, reason: 'rows', got: got.rows.length, want: want.rows.length };
+    var nc = want.columns.length;
+    if (got.columns.length !== nc) return { ok: false, reason: 'cols', got: got.columns.length, want: nc };
+    var perms = nc <= 5 ? permutations(nc) : [want.columns.map(function (_, i) { return i; })];
+    for (var p = 0; p < perms.length; p++) {
+      var perm = perms[p];
+      var g = got.rows.map(function (r) { return JSON.stringify(perm.map(function (i) { return norm(r[i]); })); });
+      var w = want.rows.map(function (r) { return JSON.stringify(r.map(norm)); });
+      if (!want.ordered) { g = g.slice().sort(); w = w.slice().sort(); }
+      var same = g.every(function (x, i) { return x === w[i]; });
+      if (same) return { ok: true };
+    }
+    if (want.ordered) {
+      var gs = got.rows.map(function (r) { return JSON.stringify(r.map(norm).slice().sort()); }).sort();
+      var ws = want.rows.map(function (r) { return JSON.stringify(r.map(norm).slice().sort()); }).sort();
+      if (gs.every(function (x, i) { return x === ws[i]; })) return { ok: false, reason: 'order' };
+    }
+    return { ok: false, reason: 'values' };
+  }
+
+  return { run: run, compare: compare, norm: norm };
+})();
+if (typeof module !== 'undefined') module.exports = MiniSQL;
+
+// A small table on purpose: 6 students, 4 columns.
+var DB = {
+  students: {
+    columns: ['id', 'name', 'city', 'average'],
+    rows: [
+      [1, 'נועה לוי', 'חיפה', 92],
+      [2, 'איתי כהן', 'תל אביב', 78],
+      [3, 'מאיה פרץ', 'ירושלים', 88],
+      [4, 'עומר מזרחי', 'חיפה', 81],
+      [5, 'שירה אברהם', 'חיפה', 95],
+      [6, 'יעל פרידמן', 'תל אביב', 85]
+    ]
+  }
+};
+
+// Each level: one idea. Items are shown one per screen.
+// learn: explanation (+ optional query and its result) · mc: multiple choice · fill: one missing word · write: write a query
+var LEVELS = [
+  {
+    title: 'מה זה בכלל?', sub: 'נתונים, מערכת מידע, מסד נתונים ו־SQL', showTable: false,
+    items: [
+      { type: 'learn', title: 'נתונים ומידע',
+        html: '<p><b>נתונים</b> הם עובדות גולמיות: הציון 92, השם “נועה”, העיר “חיפה”.</p><p><b>מידע</b> הוא נתונים שעובדו וקיבלו משמעות: “הממוצע של הכיתה עלה החודש”.</p>' },
+      { type: 'mc', q: 'הציון 92 של נועה במבחן הוא...', options: ['נתון', 'מידע', 'שאילתה', 'טבלה'], answer: 0,
+        explain: 'זה נתון גולמי. “הממוצע של הכיתה עלה” כבר יהיה מידע, כי הוא מעובד ויש לו משמעות.' },
+      { type: 'learn', title: 'מערכת מידע',
+        html: '<p>מערכת מידע <b>אוספת</b> נתונים, <b>שומרת</b> אותם, <b>מעבדת</b> אותם ו<b>מציגה</b> מידע שעוזר לקבל החלטות.</p><p>דוגמאות: מערכת הציונים של בית הספר, אפליקציית בנק, אתר קניות.</p>' },
+      { type: 'mc', q: 'איזו מהבאות היא מערכת מידע?', options: ['מערכת הציונים של בית הספר', 'מחשבון כיס', 'ספר לימוד מודפס', 'לוח מחיק בכיתה'], answer: 0,
+        explain: 'מערכת הציונים אוספת ציונים, שומרת אותם, מחשבת ממוצעים ומציגה אותם למורים ולתלמידים.' },
+      { type: 'learn', title: 'מסד נתונים וטבלה',
+        html: '<p>מערכת מידע שומרת את הנתונים שלה ב<b>מסד נתונים</b>. בתוך מסד הנתונים הנתונים מסודרים ב<b>טבלאות</b>.</p><ul><li><b>שורה</b> בטבלה נקראת <b>רשומה</b>: פריט אחד, למשל תלמיד אחד.</li><li><b>עמודה</b> בטבלה נקראת <b>שדה</b>: תכונה אחת, למשל העיר.</li></ul>' },
+      { type: 'mc', q: 'איפה מערכת מידע שומרת את הנתונים שלה?', options: ['במסד נתונים', 'במסך של המשתמש', 'בתוך השאילתה', 'במקלדת'], answer: 0,
+        explain: 'הנתונים נשמרים במסד הנתונים, בטבלאות מסודרות.' },
+      { type: 'mc', q: 'שורה אחת בטבלה של תלמידים מייצגת...', options: ['תכונה אחת, למשל העיר', 'תלמיד אחד', 'את כל התלמידים', 'את שם הטבלה'], answer: 1,
+        explain: 'כל שורה (רשומה) היא פריט אחד. כאן: תלמיד אחד.' },
+      { type: 'mc', q: 'עמודה בטבלה נקראת גם...', options: ['רשומה', 'שדה', 'שאילתה', 'מסד'], answer: 1,
+        explain: 'עמודה = שדה. שורה = רשומה.' },
+      { type: 'learn', title: 'ומה זה SQL?',
+        html: '<p><b>SQL</b> היא שפה שבה <b>שואלים את מסד הנתונים שאלות</b>. התשובה חוזרת תמיד בצורת טבלה.</p><p>את השאלות מריצה תוכנה שנקראת <b>DBMS</b>, מערכת לניהול מסד נתונים.</p>' },
+      { type: 'mc', q: 'מה זה SQL?', options: ['תוכנה לעריכת טבלאות, כמו אקסל', 'שפה שבה שואלים שאלות על נתונים במסד נתונים', 'סוג של מחשב', 'אתר אינטרנט'], answer: 1,
+        explain: 'SQL היא שפה. בעזרתה שואלים את מסד הנתונים שאלות ומקבלים תשובה בטבלה.' },
+      { type: 'mc', q: 'מה התפקיד של ה־DBMS?', options: ['לצייר גרפים', 'לנהל את מסד הנתונים ולהריץ את השאילתות', 'להקליד את הנתונים', 'לתקן שגיאות כתיב'], answer: 1,
+        explain: 'ה־DBMS היא התוכנה שמנהלת את מסד הנתונים. היא מקבלת שאילתת SQL ומחזירה תשובה.' }
+    ]
+  },
+  {
+    title: 'מכירים את הטבלה', sub: 'הטבלה students שעליה נתרגל', showTable: true,
+    items: [
+      { type: 'learn', title: 'הטבלה students', table: true,
+        html: '<p>כל התרגול עובד על טבלה אחת בשם <code>students</code>.</p><p>שמות העמודות באנגלית, כי ב־SQL כותבים אותם באנגלית: <code>id</code> מספר מזהה, <code>name</code> שם, <code>city</code> עיר, <code>average</code> ממוצע.</p>' },
+      { type: 'mc', q: 'כמה שורות (רשומות) יש בטבלה?', options: ['4', '5', '6', '7'], answer: 2, explain: 'יש 6 תלמידים, ולכן 6 שורות.' },
+      { type: 'mc', q: 'כמה עמודות (שדות) יש בטבלה?', options: ['2', '3', '4', '6'], answer: 2, explain: 'ארבע עמודות: id, name, city ו־average.' },
+      { type: 'mc', q: 'איך נקראת העמודה שבה שמורה העיר?', options: ['name', 'city', 'עיר', 'average'], answer: 1, code: true,
+        explain: 'שם העמודה הוא city. ב־SQL משתמשים בשם המדויק, באנגלית.' },
+      { type: 'mc', q: 'באיזו עיר גרה מאיה פרץ?', options: ['חיפה', 'תל אביב', 'ירושלים'], answer: 2, explain: 'בשורה של מאיה (id 3) כתוב בעמודה city: ירושלים.' },
+      { type: 'mc', q: 'באיזו עמודה יש ערך שונה בכל שורה, כך שהיא מזהה כל תלמיד? (מפתח ראשי)', options: ['name', 'city', 'id', 'average'], answer: 2, code: true,
+        explain: 'יכולים להיות שני תלמידים עם אותו שם או מאותה עיר, אבל id תמיד שונה. זה המפתח הראשי.' }
+    ]
+  },
+  {
+    title: 'השאילתה הראשונה', sub: 'SELECT ו־FROM', showTable: true,
+    items: [
+      { type: 'learn', title: 'שתי המילים הראשונות',
+        html: '<p>כל שאילתה מתחילה בשתי מילים:</p><ul><li><code>SELECT</code> = <b>הצג</b>. אחריה כותבים מה להציג.</li><li><code>FROM</code> = <b>מתוך</b>. אחריה כותבים מאיזו טבלה.</li></ul><p>הכוכבית <code>*</code> פירושה “כל העמודות”.</p>',
+        sql: 'SELECT * FROM students;', note: 'קוראים את זה כך: “הצג את כל העמודות מתוך הטבלה students”.' },
+      { type: 'mc', q: 'מה המשמעות של FROM students?', options: ['מתוך הטבלה students', 'מיין לפי students', 'מחק את students', 'הצג רק תלמידים מחיפה'], answer: 0,
+        explain: 'FROM אומרת מאיזו טבלה לקחת את הנתונים.' },
+      { type: 'mc', q: 'מה פירוש הכוכבית ב־SELECT *?', options: ['רק השורה הראשונה', 'כל העמודות', 'שגיאה', 'רק העמודה הראשונה'], answer: 1,
+        explain: 'הכוכבית אומרת: הצג את כל העמודות.' },
+      { type: 'mc', q: 'איזו שאילתה תציג את כל הטבלה students?', options: ['SELECT students;', 'FROM students SELECT *;', 'SELECT * FROM students;', 'SELECT * students;'], answer: 2, code: true,
+        explain: 'קודם SELECT ומה להציג, אחר כך FROM ושם הטבלה.' },
+      { type: 'fill', q: 'השלימו את המילה החסרה:', before: 'SELECT *', after: 'students;', answers: ['FROM'],
+        hint: 'איזו מילה אומרת “מתוך”?', explain: 'FROM באה לפני שם הטבלה.' },
+      { type: 'write', q: 'עכשיו כתבו בעצמכם: הציגו את כל הטבלה students.', solution: 'SELECT * FROM students;',
+        hint: 'SELECT, אחריה כוכבית, אחריה FROM ושם הטבלה. את הנקודה־פסיק בסוף אפשר לכתוב או לא.' }
+    ]
+  },
+  {
+    title: 'לבחור עמודות', sub: 'רק מה שצריך', showTable: true,
+    items: [
+      { type: 'learn', title: 'עמודה אחת',
+        html: '<p>במקום הכוכבית כותבים את שם העמודה שרוצים לראות.</p>', sql: 'SELECT name FROM students;',
+        note: 'רק עמודת השמות. כל 6 השורות עדיין מופיעות.' },
+      { type: 'learn', title: 'כמה עמודות',
+        html: '<p>רוצים כמה עמודות? כותבים אותן אחת אחרי השנייה, <b>עם פסיק ביניהן</b>.</p>', sql: 'SELECT name, city FROM students;' },
+      { type: 'mc', q: 'כמה עמודות יהיו בתוצאה?', sql: 'SELECT name, average FROM students;', options: ['1', '2', '4', '6'], answer: 1,
+        explain: 'ביקשנו שתי עמודות: name ו־average.' },
+      { type: 'fill', q: 'הציגו רק את הערים:', before: 'SELECT', after: 'FROM students;', answers: ['CITY'],
+        hint: 'מה שם העמודה של העיר?', explain: 'העמודה של העיר נקראת city.' },
+      { type: 'write', q: 'הציגו רק את השמות (name) של כל התלמידים.', solution: 'SELECT name FROM students;',
+        hint: 'כמו SELECT * FROM students, אבל במקום הכוכבית כותבים name.' },
+      { type: 'mc', q: 'מה חסר בשאילתה הזו, שאמורה להציג שם ועיר?', sql: 'SELECT name city FROM students;', options: ['נקודה־פסיק', 'פסיק בין name ל־city', 'כוכבית', 'המילה WHERE'], answer: 1,
+        explain: 'בין שמות העמודות חייב להיות פסיק: SELECT name, city.' },
+      { type: 'write', q: 'הציגו את השם (name) ואת הממוצע (average) של כל התלמידים.', solution: 'SELECT name, average FROM students;',
+        hint: 'שתי עמודות אחרי SELECT, עם פסיק ביניהן.' }
+    ]
+  },
+  {
+    title: 'לסנן שורות: WHERE', sub: 'רק השורות שמתאימות לתנאי', showTable: true,
+    items: [
+      { type: 'learn', title: 'WHERE בוחרת שורות',
+        html: '<p><code>WHERE</code> = <b>איפה ש־</b>. אחריה כותבים תנאי, ורק שורות שהתנאי נכון לגביהן מופיעות בתוצאה.</p>',
+        sql: "SELECT name FROM students WHERE city = 'חיפה';", note: '3 תלמידים גרים בחיפה, ולכן חוזרות 3 שורות.' },
+      { type: 'learn', title: 'טקסט בתוך גרשיים',
+        html: "<p>כשמשווים לטקסט, כותבים אותו <b>בתוך גרשיים בודדים</b>: <code>'חיפה'</code>.</p><p>בלי גרשיים SQL חושבת שזה שם של עמודה, ומחזירה שגיאה.</p><p>WHERE באה <b>אחרי</b> FROM.</p>" },
+      { type: 'mc', q: 'כמה שורות יחזרו?', sql: "SELECT name FROM students WHERE city = 'תל אביב';", options: ['1', '2', '3', '6'], answer: 1,
+        explain: 'בתל אביב גרים איתי ויעל: 2 שורות.' },
+      { type: 'mc', q: 'איזו שאילתה כתובה נכון?', code: true,
+        options: ["SELECT name FROM students WHERE city = חיפה;", "SELECT name FROM students WHERE city = 'חיפה';", "SELECT name WHERE city = 'חיפה' FROM students;", "SELECT name FROM students city = 'חיפה';"], answer: 1,
+        explain: "צריך גרשיים סביב הטקסט, WHERE אחרי FROM, ואת המילה WHERE עצמה." },
+      { type: 'fill', q: 'השלימו את המילה החסרה:', before: 'SELECT name FROM students', after: "city = 'ירושלים';", answers: ['WHERE'],
+        hint: 'איזו מילה מתחילה תנאי?', explain: 'WHERE מתחילה את התנאי.' },
+      { type: 'write', q: 'הציגו את השמות של התלמידים שגרים בתל אביב.', solution: "SELECT name FROM students WHERE city = 'תל אביב';",
+        hint: "SELECT name FROM students, ואחריה WHERE city = 'תל אביב'." },
+      { type: 'write', q: 'הציגו את כל העמודות של התלמידה בשם שירה אברהם.', solution: "SELECT * FROM students WHERE name = 'שירה אברהם';",
+        hint: "כל העמודות = *. התנאי הוא על העמודה name: name = 'שירה אברהם'." }
+    ]
+  },
+  {
+    title: 'תנאים עם מספרים', sub: 'גדול, קטן ושווה', showTable: true,
+    items: [
+      { type: 'learn', title: 'סימני השוואה',
+        html: '<table class="signs"><tr><td><code>=</code></td><td>שווה</td></tr><tr><td><code>&gt;</code></td><td>גדול מ־</td></tr><tr><td><code>&lt;</code></td><td>קטן מ־</td></tr><tr><td><code>&gt;=</code></td><td>גדול או שווה</td></tr><tr><td><code>&lt;=</code></td><td>קטן או שווה</td></tr></table><p>מספרים כותבים <b>בלי</b> גרשיים.</p>',
+        sql: 'SELECT name, average FROM students WHERE average > 90;', note: 'רק נועה (92) ושירה (95) מעל 90.' },
+      { type: 'mc', q: 'מי יחזור?', sql: 'SELECT name FROM students WHERE average < 85;',
+        options: ['איתי כהן ועומר מזרחי', 'איתי כהן בלבד', 'איתי כהן, עומר מזרחי ויעל פרידמן', 'אף אחד'], answer: 0,
+        explain: 'איתי (78) ועומר (81) מתחת ל־85. ליעל יש בדיוק 85, ו־85 לא קטן מ־85.' },
+      { type: 'mc', q: 'מה ההבדל בין average > 85 לבין average >= 85?',
+        options: ['אין הבדל', 'עם >= גם מי שקיבל בדיוק 85 נכנס', 'עם > גם מי שקיבל בדיוק 85 נכנס', '>= עובד רק על טקסט'], answer: 1,
+        explain: '>= פירושו “גדול או שווה”, ולכן גם 85 בדיוק עובר.' },
+      { type: 'write', q: 'הציגו את השמות של התלמידים שהממוצע שלהם 85 ומעלה.', solution: 'SELECT name FROM students WHERE average >= 85;',
+        hint: '“85 ומעלה” זה >= 85. מספרים בלי גרשיים.' },
+      { type: 'write', q: 'הציגו את השם של התלמיד שה־id שלו הוא 4.', solution: 'SELECT name FROM students WHERE id = 4;',
+        hint: 'התנאי הוא על העמודה id: WHERE id = 4.' }
+    ]
+  },
+  {
+    title: 'שני תנאים: AND ו־OR', sub: 'לשלב תנאים', showTable: true,
+    items: [
+      { type: 'learn', title: 'AND ו־OR',
+        html: '<ul><li><code>AND</code> = <b>וגם</b>: שני התנאים חייבים להתקיים.</li><li><code>OR</code> = <b>או</b>: מספיק שאחד מהם יתקיים.</li></ul>',
+        sql: "SELECT name FROM students WHERE city = 'חיפה' AND average > 90;", note: 'גרים בחיפה וגם הממוצע מעל 90: נועה ושירה. עומר גר בחיפה, אבל עם 81.' },
+      { type: 'mc', q: 'כמה שורות יחזרו?', sql: "SELECT name FROM students WHERE city = 'ירושלים' OR city = 'תל אביב';", options: ['1', '2', '3', '6'], answer: 2,
+        explain: 'מספיק אחד מהתנאים: מאיה מירושלים, ואיתי ויעל מתל אביב. 3 שורות.' },
+      { type: 'mc', q: 'מי יחזור?', sql: "SELECT name FROM students WHERE city = 'תל אביב' AND average > 80;", options: ['איתי כהן', 'יעל פרידמן', 'שניהם', 'אף אחד'], answer: 1,
+        explain: 'שניהם מתל אביב, אבל רק ליעל (85) יש ממוצע מעל 80. לאיתי יש 78.' },
+      { type: 'write', q: 'הציגו את השמות של התלמידים מחיפה שהממוצע שלהם מתחת ל־90.', solution: "SELECT name FROM students WHERE city = 'חיפה' AND average < 90;",
+        hint: 'שני תנאים שצריכים להתקיים יחד מחברים עם AND.' },
+      { type: 'write', q: 'הציגו את השמות של התלמידים שגרים בחיפה או בירושלים.', solution: "SELECT name FROM students WHERE city = 'חיפה' OR city = 'ירושלים';",
+        hint: "מספיק שאחד מהתנאים יתקיים, אז OR. כותבים את city פעמיים: city = 'חיפה' OR city = 'ירושלים'." }
+    ]
+  },
+  {
+    title: 'למיין: ORDER BY', sub: 'לקבוע את סדר השורות', showTable: true,
+    items: [
+      { type: 'learn', title: 'ORDER BY',
+        html: '<p><code>ORDER BY</code> = <b>מיין לפי</b>. אחריה כותבים לפי איזו עמודה.</p><ul><li><code>ASC</code>: מהקטן לגדול. זה גם מה שקורה אם לא כותבים כלום.</li><li><code>DESC</code>: מהגדול לקטן.</li></ul>',
+        sql: 'SELECT name, average FROM students ORDER BY average DESC;' },
+      { type: 'learn', title: 'איפה זה בא, ו־LIMIT',
+        html: '<p>ORDER BY באה <b>בסוף</b>, אחרי WHERE.</p><p><code>LIMIT</code> אומרת כמה שורות להחזיר לכל היותר.</p>',
+        sql: 'SELECT name FROM students ORDER BY average DESC LIMIT 1;', note: 'ממיינים מהגבוה לנמוך ולוקחים רק את הראשונה: התלמידה המצטיינת.' },
+      { type: 'mc', q: 'מי יופיע ראשון?', sql: 'SELECT name FROM students ORDER BY average ASC;', options: ['שירה אברהם', 'איתי כהן', 'נועה לוי', 'יעל פרידמן'], answer: 1,
+        explain: 'ASC מהקטן לגדול, ולאיתי יש את הממוצע הנמוך ביותר (78).' },
+      { type: 'mc', q: 'מה הסדר הנכון של המילים בשאילתה?', code: true,
+        options: ['SELECT, WHERE, FROM, ORDER BY', 'SELECT, FROM, WHERE, ORDER BY', 'FROM, SELECT, ORDER BY, WHERE', 'ORDER BY, SELECT, FROM, WHERE'], answer: 1,
+        explain: 'מה להציג, מאיזו טבלה, איזה תנאי, ובסוף באיזה סדר.' },
+      { type: 'fill', q: 'מיינו מהממוצע הגבוה לנמוך:', before: 'SELECT name, average FROM students ORDER BY average', after: ';', answers: ['DESC'],
+        hint: 'מהגדול לקטן.', explain: 'DESC ממיינת מהגדול לקטן.' },
+      { type: 'write', q: 'הציגו את השם ואת הממוצע של כל התלמידים, מהממוצע הגבוה לנמוך.', solution: 'SELECT name, average FROM students ORDER BY average DESC;',
+        hint: 'בסוף השאילתה: ORDER BY average DESC.' },
+      { type: 'write', q: 'הציגו את השמות של התלמידים מתל אביב, מהממוצע הנמוך לגבוה.', solution: "SELECT name FROM students WHERE city = 'תל אביב' ORDER BY average ASC;",
+        hint: 'קודם WHERE, ואחריה ORDER BY average (ASC או בלי כלום).' }
+    ]
+  },
+  {
+    title: 'חזרה מסכמת', sub: 'הכול ביחד', showTable: true,
+    items: [
+      { type: 'learn', title: 'השלד של שאילתה',
+        html: '<table class="signs"><tr><td><code>SELECT</code></td><td>מה להציג</td><td>חובה</td></tr><tr><td><code>FROM</code></td><td>מאיזו טבלה</td><td>חובה</td></tr><tr><td><code>WHERE</code></td><td>אילו שורות (תנאי)</td><td>רשות</td></tr><tr><td><code>ORDER BY</code></td><td>באיזה סדר</td><td>רשות</td></tr></table><p>תמיד בסדר הזה.</p>' },
+      { type: 'mc', q: 'מערכת הציונים רוצה להציג למורה רק את התלמידים שקיבלו מתחת ל־55. איזה חלק בשאילתה בוחר רק אותם?', options: ['SELECT', 'FROM', 'WHERE', 'ORDER BY'], answer: 2, code: true,
+        explain: 'WHERE בוחרת אילו שורות יופיעו: WHERE average < 55.' },
+      { type: 'mc', q: 'התוצאה של שאילתת SELECT היא תמיד...', options: ['מספר אחד', 'טבלה', 'קובץ אקסל', 'גרף'], answer: 1,
+        explain: 'תמיד טבלה, גם אם יש בה רק שורה אחת ועמודה אחת.' },
+      { type: 'mc', q: 'האם SELECT משנה את הנתונים שבטבלה?', options: ['כן, היא מוחקת את השורות שלא נבחרו', 'לא, היא רק מציגה תוצאה', 'כן, היא ממיינת את הטבלה לתמיד', 'רק כשיש WHERE'], answer: 1,
+        explain: 'SELECT רק קוראת ומציגה. הטבלה עצמה לא משתנה.' },
+      { type: 'write', q: 'הציגו את השמות של התלמידים מחיפה, מהממוצע הגבוה לנמוך.', solution: "SELECT name FROM students WHERE city = 'חיפה' ORDER BY average DESC;",
+        hint: 'WHERE לתנאי על העיר, ואחריה ORDER BY average DESC.' },
+      { type: 'write', q: 'הציגו את השם ואת העיר של התלמידים שהממוצע שלהם בין 80 ל־90 (כולל).', solution: 'SELECT name, city FROM students WHERE average >= 80 AND average <= 90;',
+        hint: 'שני תנאים על average, מחוברים ב־AND: average >= 80 וגם average <= 90.' },
+      { type: 'write', q: 'אתגר: מי התלמיד/ה עם הממוצע הגבוה ביותר? הציגו רק את השם.', solution: 'SELECT name FROM students ORDER BY average DESC LIMIT 1;',
+        hint: 'מיינו מהגבוה לנמוך, וקחו שורה אחת עם LIMIT 1.' }
+    ]
+  }
+];
+if (typeof module !== 'undefined') module.exports = { DB: DB, LEVELS: LEVELS };
+
+
+(function () {
+  var KEY = 'sql-gradual-practice-v2';
+  var state; try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+  state.items = state.items || {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hl(sql) {
+    var KW = /^(SELECT|FROM|WHERE|ORDER|BY|ASC|DESC|LIMIT|AND|OR|NOT|LIKE|BETWEEN|IN|AS)$/i;
+    return sql.replace(/('[^']*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]+\b|[^'\w]+)/g, function (t) {
+      if (t[0] === "'") return '<span class="s">' + esc(t) + '</span>';
+      if (/^\d/.test(t)) return '<span class="n">' + esc(t) + '</span>';
+      if (KW.test(t)) return '<span class="k">' + esc(t) + '</span>';
+      return esc(t);
+    });
+  }
+  function fmt(v) { return v === null || v === undefined ? '' : esc(typeof v === 'number' ? String(Math.round(v * 100) / 100) : v); }
+  function tableHTML(res) {
+    var h = '<div class="scroll"><table class="data"><thead><tr>' + res.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    if (!res.rows.length) h += '<tr><td colspan="' + Math.max(1, res.columns.length) + '" dir="rtl" style="text-align:right;color:var(--muted)">אין שורות שמתאימות לתנאי</td></tr>';
+    res.rows.forEach(function (r) { h += '<tr>' + r.map(function (v) { return '<td>' + fmt(v) + '</td>'; }).join('') + '</tr>'; });
+    return h + '</tbody></table></div>';
+  }
+  var STUDENTS = { columns: DB.students.columns, rows: DB.students.rows };
+
+  // ids and totals
+  var QUESTIONS = [];
+  LEVELS.forEach(function (L, li) { L.items.forEach(function (it, ii) { it.id = li + '-' + ii; it.li = li; it.ii = ii; if (it.type !== 'learn') QUESTIONS.push(it); }); });
+  function st(it) { return state.items[it.id] || (state.items[it.id] = {}); }
+  function resolved(it) { return it.type === 'learn' ? !!(state.items[it.id] && state.items[it.id].seen) : !!(state.items[it.id] && state.items[it.id].status); }
+  function levelDone(L) { return L.items.every(resolved); }
+  function levelCount(L) { var q = L.items.filter(function (i) { return i.type !== 'learn'; }); return { done: q.filter(resolved).length, total: q.length, ok: q.filter(function (i) { return st(i).status === 'correct'; }).length }; }
+  function nextLevel() { for (var i = 0; i < LEVELS.length; i++) if (!levelDone(LEVELS[i])) return i; return -1; }
+
+  function updateBar() {
+    var ok = QUESTIONS.filter(function (q) { return st(q).status === 'correct'; }).length;
+    var done = QUESTIONS.filter(resolved).length;
+    $('#score').textContent = ok + ' / ' + QUESTIONS.length + ' נכונות';
+    var pct = Math.round(done / QUESTIONS.length * 100);
+    $('#pfill').style.width = pct + '%'; $('.progress').setAttribute('aria-valuenow', pct);
+  }
+
+  // ---------- home ----------
+  function showHome() {
+    state.view = 'home'; save();
+    var nx = nextLevel();
+    var h = '<p class="intro">התרגול מחולק ל־' + LEVELS.length + ' שלבים קצרים. כל שלב מתחיל בהסבר קצר ובדוגמה, ואחריו כמה שאלות. מתקדמים בקצב שלכם, שאלה אחת בכל פעם.</p>';
+    if (nx >= 0) h += '<div class="actions" style="margin:0 0 18px"><button type="button" class="btn primary" id="contBtn">' + (QUESTIONS.some(resolved) ? 'להמשיך מאיפה שעצרתי' : 'להתחיל') + ' ←</button></div>';
+    else h += '<div class="stage done-card" style="margin-bottom:18px"><div class="big">סיימתם את כל השלבים!</div><p>' + QUESTIONS.filter(function (q) { return st(q).status === 'correct'; }).length + ' תשובות נכונות מתוך ' + QUESTIONS.length + '.</p></div>';
+    h += '<div class="levels">' + LEVELS.map(function (L, i) {
+      var c = levelCount(L), done = levelDone(L);
+      return '<button type="button" class="lvl' + (done ? ' done' : '') + (i === nx ? ' next' : '') + '" data-l="' + i + '">' +
+        '<span class="num">' + (done ? '✓ ' : '') + (i + 1) + '</span><h3>' + esc(L.title) + '</h3><span class="sub">' + esc(L.sub) + '</span>' +
+        '<span class="meta"><span class="minibar"><div style="width:' + Math.round(c.done / Math.max(1, c.total) * 100) + '%"></div></span>' + c.done + '/' + c.total + '</span>' +
+        (i === nx ? '<span class="tag-next">השלב הבא</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    $('#main').innerHTML = h;
+    var cb = $('#contBtn');
+    if (cb) cb.addEventListener('click', function () { var L = LEVELS[nx]; var first = L.items.findIndex(function (i) { return !resolved(i); }); openItem(nx, first < 0 ? 0 : first); });
+    document.querySelectorAll('.lvl').forEach(function (b) { b.addEventListener('click', function () {
+      var li = +b.dataset.l, L = LEVELS[li], first = L.items.findIndex(function (i) { return !resolved(i); });
+      openItem(li, first < 0 ? 0 : first);
+    }); });
+    updateBar();
+  }
+
+  // ---------- level / item ----------
+  function openItem(li, ii) {
+    state.view = 'item'; state.li = li; state.ii = ii; save();
+    var L = LEVELS[li], it = L.items[ii];
+    if (it.type === 'learn') { st(it).seen = true; save(); }
+    var main = $('#main');
+    main.innerHTML = '<div class="lhead"><span class="lnum">שלב ' + (li + 1) + ' מתוך ' + LEVELS.length + '</span><h2>' + esc(L.title) + '</h2></div>' +
+      '<div class="dots" aria-label="הצעדים בשלב">' + L.items.map(function (x, j) {
+        var s = state.items[x.id] || {};
+        var cls = (x.type === 'learn' ? 'learn ' : '') + (s.status === 'correct' ? 'ok ' : s.status === 'revealed' ? 'rev ' : '') + (j === ii ? 'cur' : '');
+        return '<button type="button" class="' + cls + '" data-j="' + j + '" aria-label="צעד ' + (j + 1) + (x.type === 'learn' ? ', הסבר' : ', שאלה') + '"' + (j === ii ? ' aria-current="step"' : '') + '>' + (j + 1) + '</button>';
+      }).join('') + '</div><div class="stage" id="stage"></div>' +
+      (L.showTable && !it.table ? '<details class="tablebox"' + (it.type !== 'learn' ? ' open' : '') + '><summary>הטבלה students</summary>' + tableHTML(STUDENTS) + '</details>' : '') +
+      '<div class="nav"><button type="button" class="btn ghost" id="prevBtn">→ הקודם</button><span class="hint" id="navHint"></span><span class="spacer"></span><button type="button" class="btn primary" id="nextBtn">הבא ←</button></div>';
+    document.querySelectorAll('.dots button').forEach(function (b) { b.addEventListener('click', function () { openItem(li, +b.dataset.j); }); });
+    var stage = $('#stage');
+    if (it.type === 'learn') renderLearn(it, stage);
+    else if (it.type === 'mc') renderMC(it, stage);
+    else if (it.type === 'fill') renderFill(it, stage);
+    else renderWrite(it, stage);
+    $('#prevBtn').disabled = li === 0 && ii === 0;
+    $('#prevBtn').addEventListener('click', function () { if (ii > 0) openItem(li, ii - 1); else openItem(li - 1, LEVELS[li - 1].items.length - 1); });
+    $('#nextBtn').addEventListener('click', function () {
+      if (ii < L.items.length - 1) openItem(li, ii + 1); else showLevelDone(li);
+    });
+    refreshNav();
+    updateBar();
+    stage.focus && window.scrollTo(0, 0);
+  }
+  function refreshNav() {
+    var it = LEVELS[state.li].items[state.ii], ok = resolved(it), nb = $('#nextBtn');
+    if (!nb) return;
+    nb.disabled = !ok;
+    $('#navHint').textContent = ok ? '' : 'עונים על השאלה כדי להמשיך';
+    var dot = document.querySelector('.dots button[data-j="' + state.ii + '"]'), s = state.items[it.id] || {};
+    if (dot) { dot.classList.toggle('ok', s.status === 'correct'); dot.classList.toggle('rev', s.status === 'revealed'); }
+    updateBar();
+  }
+  function setStatus(it, status) { var s = st(it); if (s.status === 'correct') return; s.status = status; save(); refreshNav(); }
+  function fb(stage, kind, html) { var f = stage.querySelector('.feedback'); f.className = 'feedback show ' + kind; f.innerHTML = html; }
+
+  function renderLearn(it, stage) {
+    var h = '<span class="kind learn">הסבר</span><h3>' + esc(it.title) + '</h3>' + it.html;
+    if (it.table) h += '<div class="label">הטבלה students</div>' + tableHTML(STUDENTS);
+    if (it.sql) {
+      h += '<div class="label">דוגמה</div><pre class="sql">' + hl(it.sql) + '</pre>';
+      var res = MiniSQL.run(DB, it.sql);
+      h += '<div class="label">התוצאה</div>' + tableHTML(res);
+      if (it.note) h += '<p class="note" style="margin-top:10px">' + esc(it.note) + '</p>';
+    }
+    stage.innerHTML = h;
+  }
+
+  function renderMC(it, stage) {
+    var s = st(it); s.wrong = s.wrong || [];
+    stage.innerHTML = '<span class="kind q">שאלה</span><div class="qtext">' + esc(it.q) + '</div>' + (it.sql ? '<pre class="sql">' + hl(it.sql) + '</pre>' : '') +
+      '<div class="options"></div><div class="actions"><button type="button" class="btn ghost reveal" hidden>הצגת התשובה</button></div><div class="feedback"></div>';
+    var box = stage.querySelector('.options'), letters = ['א', 'ב', 'ג', 'ד'], reveal = stage.querySelector('.reveal');
+    function finish(kind, msg) { box.querySelectorAll('button').forEach(function (b, j) { b.disabled = true; if (j === it.answer) b.classList.add('right'); }); reveal.hidden = true; fb(stage, kind, msg); }
+    it.options.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; if (it.code) b.className = 'code-opt';
+      b.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + esc(o) + '</span>';
+      if (s.wrong.indexOf(i) >= 0) b.classList.add('wrong');
+      b.addEventListener('click', function () {
+        if (i === it.answer) { setStatus(it, 'correct'); finish('ok', '<b>' + (s.wrong.length ? 'נכון!' : 'נכון, כבר בניסיון הראשון!') + '</b> ' + esc(it.explain)); }
+        else {
+          b.classList.add('wrong'); if (s.wrong.indexOf(i) < 0) s.wrong.push(i); save();
+          fb(stage, 'bad', '<b>לא בדיוק.</b> נסו תשובה אחרת.');
+          if (s.wrong.length >= 2) reveal.hidden = false;
+        }
+      });
+      box.appendChild(b);
+    });
+    if (s.wrong.length >= 2 && !s.status) reveal.hidden = false;
+    reveal.addEventListener('click', function () { setStatus(it, 'revealed'); finish('info', '<b>התשובה: ' + esc(it.options[it.answer]) + '.</b> ' + esc(it.explain)); });
+    if (s.status) finish(s.status === 'correct' ? 'ok' : 'info', '<b>' + (s.status === 'correct' ? 'נכון!' : 'התשובה: ' + esc(it.options[it.answer]) + '.') + '</b> ' + esc(it.explain));
+  }
+
+  function renderFill(it, stage) {
+    var s = st(it); s.tries = s.tries || 0;
+    stage.innerHTML = '<span class="kind q">השלמה</span><div class="qtext">' + esc(it.q) + '</div><div class="fill-line"><span>' + hl(it.before) + '</span><input class="fill-input" type="text" autocomplete="off" spellcheck="false" aria-label="המילה החסרה" placeholder="____"><span>' + hl(it.after) + '</span></div>' +
+      '<div class="actions"><button type="button" class="btn primary check">בדיקה</button><button type="button" class="btn ghost reveal" hidden>הצגת התשובה</button></div><div class="feedback"></div>';
+    var inp = stage.querySelector('input'), check = stage.querySelector('.check'), reveal = stage.querySelector('.reveal');
+    if (s.value) inp.value = s.value;
+    function lock() { inp.disabled = true; check.disabled = true; reveal.hidden = true; }
+    function doCheck() {
+      var v = inp.value.trim().toUpperCase(); s.value = inp.value; save();
+      if (!v) { fb(stage, 'info', 'כתבו מילה במקום הקו.'); return; }
+      if (it.answers.indexOf(v) >= 0) { inp.classList.remove('wrong'); inp.classList.add('right'); lock(); setStatus(it, 'correct'); fb(stage, 'ok', '<b>נכון!</b> ' + esc(it.explain)); return; }
+      inp.classList.add('wrong'); s.tries++; save();
+      var msg = /[֐-׿]/.test(v) ? '<b>שימו לב:</b> ב־SQL כותבים באנגלית.' : '<b>לא בדיוק.</b>';
+      if (it.hint) msg += ' רמז: ' + esc(it.hint);
+      fb(stage, 'bad', msg);
+      if (s.tries >= 2) reveal.hidden = false;
+    }
+    check.addEventListener('click', doCheck);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doCheck(); });
+    reveal.addEventListener('click', function () { inp.value = it.answers[0]; lock(); setStatus(it, 'revealed'); fb(stage, 'info', '<b>התשובה: ' + esc(it.answers[0]) + '.</b> ' + esc(it.explain)); });
+    if (s.tries >= 2 && !s.status) reveal.hidden = false;
+    if (s.status === 'correct') { inp.classList.add('right'); lock(); fb(stage, 'ok', '<b>נכון!</b> ' + esc(it.explain)); }
+    if (s.status === 'revealed') { inp.value = it.answers[0]; lock(); fb(stage, 'info', '<b>התשובה: ' + esc(it.answers[0]) + '.</b> ' + esc(it.explain)); }
+    if (!s.status) setTimeout(function () { inp.focus(); }, 30);
+  }
+
+  function renderWrite(it, stage) {
+    var s = st(it); s.fails = s.fails || 0;
+    stage.innerHTML = '<span class="kind q">כתיבת שאילתה</span><div class="qtext">' + esc(it.q) + '</div>' +
+      '<textarea spellcheck="false" aria-label="כתבו כאן את השאילתה" placeholder="SELECT ..."></textarea>' +
+      '<div class="actions"><button type="button" class="btn dark run">▶ הרצה</button><button type="button" class="btn primary check">בדיקה</button><button type="button" class="btn ghost hint">רמז</button><button type="button" class="btn ghost sol" hidden>הצגת פתרון</button><span class="kbd">Ctrl+Enter להרצה</span></div>' +
+      '<div class="feedback"></div><div class="result"></div>';
+    var ta = stage.querySelector('textarea'), out = stage.querySelector('.result'), sol = stage.querySelector('.sol');
+    var want = MiniSQL.run(DB, it.solution);
+    ta.value = s.value || '';
+    ta.addEventListener('input', function () { s.value = ta.value; save(); });
+    function run() {
+      s.value = ta.value; save();
+      try { var r = MiniSQL.run(DB, ta.value); out.innerHTML = '<div class="meta2">התוצאה שלכם: ' + r.rows.length + (r.rows.length === 1 ? ' שורה' : ' שורות') + '</div>' + tableHTML(r); return r; }
+      catch (e) { out.innerHTML = '<div class="err"><b>שגיאה:</b> ' + esc(e.sql ? e.message : 'משהו השתבש בהרצה.') + '</div>'; return null; }
+    }
+    function check() {
+      var got = run();
+      if (!got) { fb(stage, 'bad', '<b>השאילתה לא רצה.</b> קראו את הודעת השגיאה למטה ותקנו.'); return; }
+      var c = MiniSQL.compare(got, want);
+      if (c.ok) { setStatus(it, 'correct'); sol.hidden = true; fb(stage, 'ok', '<b>מצוין, השאילתה נכונה!</b>'); return; }
+      s.fails++; save();
+      var m = '<b>עוד לא.</b> ';
+      if (c.reason === 'rows') m += 'חזרו ' + c.got + ' שורות, וצריך ' + c.want + '. בדקו את התנאי.';
+      else if (c.reason === 'cols') m += 'יש ' + c.got + (c.got === 1 ? ' עמודה' : ' עמודות') + ', וצריך ' + c.want + '. בדקו מה כתבתם אחרי SELECT.';
+      else if (c.reason === 'order') m += 'השורות נכונות, אבל הסדר לא. בדקו את ORDER BY.';
+      else m += 'מספר השורות והעמודות נכון, אבל הערכים שונים. בדקו את העמודות ואת התנאי.';
+      m += ' <button type="button" class="link exp">איך התוצאה הנכונה נראית?</button><div class="expected"></div>';
+      fb(stage, 'bad', m);
+      stage.querySelector('.exp').addEventListener('click', function () { stage.querySelector('.expected').innerHTML = '<div class="meta2">התוצאה הנכונה:</div>' + tableHTML(want); this.remove(); });
+      if (s.fails >= 2) sol.hidden = false;
+    }
+    stage.querySelector('.run').addEventListener('click', run);
+    stage.querySelector('.check').addEventListener('click', check);
+    stage.querySelector('.hint').addEventListener('click', function () { fb(stage, 'info', '<b>רמז:</b> ' + esc(it.hint)); });
+    sol.addEventListener('click', function () { setStatus(it, 'revealed'); fb(stage, 'info', '<b>פתרון אפשרי:</b><pre class="sql" style="margin:8px 0 0">' + hl(it.solution) + '</pre>'); });
+    ta.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); var p = ta.selectionStart; ta.value = ta.value.slice(0, p) + '  ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = p + 2; }
+    });
+    if (s.fails >= 2 && !s.status) sol.hidden = false;
+    if (s.status === 'correct') fb(stage, 'ok', '<b>פתרתם את השאלה הזו.</b> אפשר להמשיך להתנסות.');
+    if (s.status === 'revealed') fb(stage, 'info', '<b>פתרון אפשרי:</b><pre class="sql" style="margin:8px 0 0">' + hl(it.solution) + '</pre>');
+    if (s.value) run();
+    if (!s.status) setTimeout(function () { ta.focus(); }, 30);
+  }
+
+  function showLevelDone(li) {
+    state.view = 'done'; state.li = li; save();
+    var c = levelCount(LEVELS[li]), last = li === LEVELS.length - 1;
+    $('#main').innerHTML = '<div class="stage done-card"><div class="big">✓ סיימתם את שלב ' + (li + 1) + '</div><p style="font-size:21px">' + esc(LEVELS[li].title) + ': ' + c.ok + ' תשובות נכונות מתוך ' + c.total + '.</p>' +
+      (last ? '<p>זה היה השלב האחרון. כל הכבוד!</p>' : '<p>בשלב הבא: <b>' + esc(LEVELS[li + 1].title) + '</b> · ' + esc(LEVELS[li + 1].sub) + '</p>') +
+      '<div class="actions">' + (last ? '' : '<button type="button" class="btn primary" id="goNext">לשלב ' + (li + 2) + ' ←</button>') + '<button type="button" class="btn ghost" id="goHome">כל השלבים</button></div></div>';
+    if (!last) $('#goNext').addEventListener('click', function () { openItem(li + 1, 0); });
+    $('#goHome').addEventListener('click', showHome);
+    updateBar(); window.scrollTo(0, 0);
+  }
+
+  $('#homeBtn').addEventListener('click', showHome);
+  $('#resetBtn').addEventListener('click', function () { if (window.confirm('למחוק את כל ההתקדמות ולהתחיל מחדש?')) { state = { items: {} }; save(); showHome(); } });
+  if (state.view === 'item' && LEVELS[state.li] && LEVELS[state.li].items[state.ii]) openItem(state.li, state.ii);
+  else if (state.view === 'done' && LEVELS[state.li]) showLevelDone(state.li);
+  else showHome();
+})();
+</script>
+</body>
+</html>
