@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סוגי גרפים: הסבר, שאלות ובניית גרפים</title>
+<style>
+  :root {
+    --bg: #eef1f5; --paper: #ffffff; --ink: #1b2230; --muted: #5b6475;
+    --head: #12395c; --accent: #1f5f99; --soft: #e6eef7; --line: #c9d1dc;
+    --grid: #e3e7ee; --src: #fbf8ef; --srcline: #e5dcc0;
+    --good: #2e7d4f; --goodbg: #e3f4ea; --badbg: #fbe7e4; --bias: #c0392b;
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600;
+    --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161d; --paper: #1b2029; --ink: #e7eaf0; --muted: #a0a8b7;
+      --head: #9cc4ea; --accent: #8db9e6; --soft: #233142; --line: #3a4250;
+      --grid: #2a313c; --src: #24221c; --srcline: #4a4433;
+      --good: #6fd29a; --goodbg: #17301f; --badbg: #3a1d1a; --bias: #ef7b6c;
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05;
+      --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161d; --paper: #1b2029; --ink: #e7eaf0; --muted: #a0a8b7;
+    --head: #9cc4ea; --accent: #8db9e6; --soft: #233142; --line: #3a4250;
+    --grid: #2a313c; --src: #24221c; --srcline: #4a4433;
+    --good: #6fd29a; --goodbg: #17301f; --badbg: #3a1d1a; --bias: #ef7b6c;
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05;
+    --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Assistant", "Segoe UI", Arial, sans-serif; font-size: 17px; line-height: 1.65; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 16px 64px; }
+  .paper { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 28px 32px; margin-bottom: 28px; }
+  h1 { font-size: 1.55rem; color: var(--head); margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; color: var(--head); margin: 26px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 1.05rem; margin: 16px 0 4px; }
+  p { margin: 0 0 10px; }
+  .fict { color: var(--muted); font-style: italic; font-size: .85rem; }
+  .parthead { background: var(--soft); border-radius: 8px; padding: 10px 16px; margin-bottom: 18px; font-size: 1.05rem; }
+  .parthead b { color: var(--head); }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .term { font-weight: 800; color: var(--head); }
+  .key { background: var(--soft); border-inline-start: 5px solid var(--accent); border-radius: 8px; padding: 10px 16px; margin: 12px 0; }
+  .key p:last-child, .key ul:last-child { margin-bottom: 0; }
+  .key ul { margin: 4px 0 8px; padding-inline-start: 1.2em; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .two > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; border-top: 6px solid var(--accent); }
+  .two > div.q2 { border-top-color: var(--c2); }
+  .two h3 { margin: 0 0 4px; }
+  .two p { font-size: .94rem; margin: 0 0 4px; }
+  .two .eg { color: var(--muted); font-size: .88rem; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+
+  .gcard { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 18px 0; border-top: 6px solid var(--accent); }
+  .gcard h3 { font-size: 1.25rem; color: var(--head); margin: 0 0 8px; }
+  .gcard .gbody { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; align-items: start; }
+  .gcard .gtext p { font-size: .95rem; margin: 0 0 8px; }
+  .gcard .gtext b.w { color: var(--good); }
+  .gcard .gtext b.r { color: var(--accent); }
+  .gcard .gtext b.x { color: var(--bias); }
+  .gcard .gtext ul { margin: 0 0 6px; padding-inline-start: 1.2em; font-size: .93rem; }
+  @media (max-width: 760px) { .gcard .gbody { grid-template-columns: 1fr; } }
+  .gcard .dtype { display: inline-block; background: var(--soft); border-radius: 999px; padding: 2px 14px; font-size: .88rem; margin: -2px 0 10px; }
+  .vartable td, .vartable th { white-space: nowrap; }
+  .vartable tr.types td { background: var(--soft); padding: 4px 6px; }
+  .vt { display: inline-block; font-size: .78rem; font-weight: 800; padding: 1px 10px; border-radius: 999px; }
+  .vt.vqual { background: #e7e0f8; color: #4b2a8a; } .vt.vquant { background: #fde8d4; color: #8a3b0b; } .vt.vname { background: transparent; color: var(--muted); font-weight: 600; }
+  table.choose.withex td:nth-child(3) { font-weight: 400; color: inherit; white-space: normal; } table.choose.withex td:nth-child(4) { font-weight: 800; color: var(--head); }
+  table.withex tr.exrow td { background: var(--paper); padding: 8px 10px 14px; }
+  table.withex .exwrap { display: grid; grid-template-columns: minmax(0, 520px) 1fr; gap: 14px; align-items: center; }
+  table.withex .exwrap p { font-size: .9rem; margin: 0; text-align: right; white-space: normal; }
+  @media (max-width: 760px) { table.withex .exwrap { grid-template-columns: 1fr; } }
+  .tvsg { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin: 10px 0; }
+  .tvsg table.data td, .tvsg table.data th { padding: 2px 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+  .pair figure { margin: 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .pair figcaption { font-size: .9rem; } .pair figcaption b { display: block; }
+  b.bad { color: var(--bias); } b.good { color: var(--good); }
+  @media (max-width: 640px) { .tvsg, .pair { grid-template-columns: 1fr; } }
+
+  .targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 6px; }
+  .targets figure { margin: 0; text-align: center; }
+  .targets svg { width: 100%; max-width: 210px; display: block; margin: 0 auto; }
+  .targets figcaption { font-size: .9rem; }
+  .targets figcaption b { display: block; color: var(--head); }
+  @media (max-width: 560px) { .targets { grid-template-columns: 1fr; } }
+
+  .chart { width: 100%; display: block; color: var(--ink); max-width: 640px; margin: 0 auto; }
+  .demo { border: 2px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  .demo .chart { max-width: 520px; }
+  .demo label { font-weight: 700; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .demo input[type=range] { width: 260px; max-width: 70vw; direction: ltr; }
+  .demo .out { text-align: center; font-weight: 700; margin: 8px 0 0; }
+
+  .check { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+  .check p { margin: 0 0 8px; }
+  .check .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .check .fb { margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: .93rem; display: none; }
+  .check .fb.on { display: block; }
+  .check .fb.ok { background: var(--goodbg); } .check .fb.no { background: var(--badbg); }
+
+  button { font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; border: 0; border-radius: 7px;
+    padding: 7px 14px; background: var(--accent); color: var(--paper); }
+  button.ok { background: #2e8b57; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  button:disabled { opacity: .55; cursor: default; }
+
+  .tablewrap { overflow-x: auto; margin: 10px 0; }
+  table.data { border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  table.data th, table.data td { border: 1px solid var(--line); padding: 5px 10px; text-align: center; }
+  table.data th { background: var(--soft); }
+  table.data td.lbl { text-align: right; font-weight: 700; }
+  table.choose td { text-align: right; vertical-align: top; }
+  table.choose td:nth-child(3) { font-weight: 800; color: var(--head); white-space: nowrap; }
+  .hint { color: var(--muted); font-size: .88rem; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 0; }
+
+  details.src { background: var(--src); border: 2px solid var(--srcline); border-inline-start: 6px solid #d9a521; border-radius: 8px; margin: 16px 0; }
+  details.src summary { cursor: pointer; padding: 10px 16px; font-weight: 800; font-size: 1.05rem; color: var(--head); }
+  details.src .body { padding: 0 16px 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; direction: ltr; }
+  .chips.words { direction: rtl; }
+  .chips span { background: var(--paper); border: 1px solid var(--srcline); font-weight: 700; border-radius: 6px; min-width: 40px; text-align: center; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+
+  .q { margin: 28px 0; }
+  .q .num { font-weight: 800; color: var(--head); margin-inline-end: 6px; }
+  .q p { margin: 0 0 6px; }
+  .pts { color: var(--muted); font-size: .85rem; }
+  .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; margin-inline-end: 6px; background: #dbe9f8; color: #12395c; }
+  .tag.whatif { background: #fde8d4; color: #8a3b0b; } .tag.do { background: #e7e0f8; color: #4b2a8a; }
+  .tag.copy { background: #dff3e6; color: #1d5e36; } .tag.calc { background: #fde8d4; color: #8a3b0b; }
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  .way { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .way.copy { border-top: 5px solid #2e8b57; } .way.calc { border-top: 5px solid #e08a2e; }
+  .way h4 { margin: 0 0 6px; font-size: 1rem; } .way h4 .tag { display: block; width: fit-content; margin-bottom: 4px; }
+  .way p, .way li { font-size: .92rem; }
+  @media (max-width: 640px) { .ways { grid-template-columns: 1fr; } }
+  .task { border-top: 3px solid var(--soft); margin-top: 30px; padding-top: 6px; }
+  .task > h3 { font-size: 1.2rem; color: var(--head); margin: 10px 0 6px; }
+  textarea { width: 100%; min-height: 90px; font: inherit; font-size: .95rem; padding: 8px 10px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+
+  /* שאלות אמריקאיות */
+  .mc .opts { display: grid; gap: 6px; margin-top: 8px; }
+  .mc label.opt { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: .96rem; }
+  .mc label.opt:hover { background: var(--soft); }
+  .mc label.opt input { margin-top: 7px; flex: none; }
+  .mc label.opt .let { font-weight: 800; color: var(--head); flex: none; }
+  .mc .mcfig { margin: 8px 0; }
+  .mc .mcfig .chart { max-width: 560px; }
+  .mc .ex { display: none; margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--soft); font-size: .93rem; }
+  .mc.answered .ex { display: block; }
+  .mc.answered label.opt.right { background: var(--goodbg); border-color: var(--good); }
+  .mc.answered label.opt.wrong { background: var(--badbg); border-color: #c0392b; }
+  .mc.answered label.opt { cursor: default; }
+  .mc.answered label.opt:hover { background: transparent; }
+  .mc.answered label.opt.right:hover { background: var(--goodbg); } .mc.answered label.opt.wrong:hover { background: var(--badbg); }
+  body:not(.submitted) .mc.answered .mark { display: block; }
+  .mc .mark { font-size: .95rem; margin-top: 6px; }
+  .mcbar { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 8px 0 4px; margin-top: 20px; font-weight: 800; color: var(--head); }
+
+  /* כלי בניית הגרף */
+  .builder { border: 2px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  .btypes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .btypes .blbl { font-weight: 800; margin-inline-end: 4px; }
+  .btypes button { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .btypes button[aria-pressed="true"] { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  .bfields { display: grid; grid-template-columns: 2fr 1.3fr 1.3fr 1fr; gap: 8px; }
+  .bfields label, .f label { font-weight: 700; font-size: .85rem; display: flex; flex-direction: column; gap: 3px; }
+  .bfields input, .btable input { font: inherit; font-size: .92rem; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); width: 100%; }
+  .bmain { display: grid; grid-template-columns: 250px 1fr; gap: 14px; margin-top: 12px; align-items: start; }
+  .btable table { border-collapse: collapse; width: 100%; }
+  .btable th, .btable td { border: 1px solid var(--line); padding: 3px; text-align: center; font-size: .85rem; }
+  .btable th { background: var(--soft); }
+  .btable td.n { color: var(--muted); width: 26px; }
+  .btable input.v { direction: ltr; text-align: center; font-variant-numeric: tabular-nums; }
+  .btable button.x { background: transparent; color: var(--muted); padding: 2px 6px; font-size: .85rem; }
+  .brow { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .steps { margin: 4px 0 8px; padding-inline-start: 1.4em; } .steps li { margin-bottom: 3px; }
+  .copyrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .copyrow > span { font-size: .9rem; font-weight: 700; color: var(--head); }
+  button.copybtn { background: #217346; color: #fff; font-size: .95rem; padding: 8px 16px; }
+  .btable .pastehint { font-size: .8rem; color: var(--muted); margin: 4px 0 0; }
+  .btable input.first::placeholder { color: #217346; font-weight: 700; opacity: 1; }
+  .brow button, .bchart button { font-size: .85rem; padding: 5px 10px; }
+  .bwarn { list-style: none; padding: 0; margin: 8px 0; font-size: .88rem; }
+  .bwarn li { padding: 4px 10px; border-radius: 6px; margin-bottom: 4px; background: var(--src); }
+  .bwarn li.err { background: var(--badbg); }
+  .bwarn li.ok { background: var(--goodbg); }
+  .bchecks { list-style: none; padding: 0; margin: 10px 0 0; font-size: .9rem; font-weight: 700; }
+  .bchecks li.ok { color: var(--good); } .bchecks li.no { color: #c0392b; }
+  body:not(.submitted) .bchecks { display: none; }
+  @media (max-width: 760px) { .bmain { grid-template-columns: 1fr; } .bfields { grid-template-columns: 1fr 1fr; } }
+
+  input[type=text].nbox { font: inherit; font-size: .95rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink);
+    width: 100%; direction: ltr; text-align: center; font-variant-numeric: tabular-nums; background: #fff2cc; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) input.nbox { background: #3a3420; } }
+  :root[data-theme="dark"] input.nbox { background: #3a3420; }
+  .f { display: grid; gap: 10px; }
+  .f.c3 { grid-template-columns: repeat(3, 1fr); } .f.c5 { grid-template-columns: repeat(5, 1fr); } .f.c6 { grid-template-columns: repeat(6, 1fr); }
+  .f.c1 { grid-template-columns: minmax(0, 220px); }
+  @media (max-width: 640px) { .f.c5, .f.c6, .f.c3 { grid-template-columns: 1fr 1fr; } }
+  .mark { display: block; font-size: .78rem; font-weight: 700; min-height: 1em; margin-top: 2px; }
+  .mark.ok { color: var(--good); } .mark.no { color: #c0392b; }
+  input.okc { border-color: var(--good) !important; box-shadow: 0 0 0 2px var(--goodbg); }
+  input.noc { border-color: #c0392b !important; box-shadow: 0 0 0 2px var(--badbg); }
+  body:not(.submitted) .mark { display: none; }
+
+  details.ans { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
+  details.ans summary { cursor: pointer; padding: 6px 12px; font-weight: 700; font-size: .92rem; color: var(--accent); list-style: none; }
+  details.ans summary::-webkit-details-marker { display: none; }
+  details.ans summary::before { content: "◀ "; font-size: .75rem; }
+  details.ans[open] summary::before { content: "▼ "; }
+  details.ans summary .hide { display: none; }
+  details.ans[open] summary .hide { display: inline; }
+  details.ans[open] summary .show { display: none; }
+  details.ans .a { padding: 0 14px 10px; font-size: .95rem; }
+  details.ans .a p { margin: 0 0 6px; } details.ans .a ul { margin: 0 0 6px; padding-inline-start: 1.2em; }
+  body:not(.submitted) details.ans { display: none; }
+
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .who { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 14px; }
+  .who label { font-weight: 700; font-size: .95rem; display: flex; flex-direction: column; gap: 4px; }
+  .who input { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+  .who input.err { border-color: #c0392b; box-shadow: 0 0 0 2px #f5c6c0; }
+  @media (max-width: 520px) { .who { grid-template-columns: 1fr; } }
+  .submitbox h2 { margin-top: 0; }
+  .submitbox .note { color: var(--muted); font-size: .9rem; }
+  button.big { font-size: 1.05rem; padding: 10px 28px; }
+  .msg { font-weight: 700; min-height: 1.4em; margin: 12px 0 0; }
+  .msg.ok { color: #2e7d4f; } .msg.bad { color: #c0392b; } .msg.warn { color: #a05a00; }
+  .score { font-size: 1.05rem; font-weight: 800; color: var(--head); margin-top: 8px; }
+  @media (max-width: 640px) { .paper { padding: 18px 14px; } }
+  /* טאבים */
+  nav.tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; background: var(--bg); padding: 10px 0 0; margin: 0 0 0; border-bottom: 2px solid var(--accent); }
+  nav.tabs button { background: var(--paper); color: var(--accent); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 10px 22px; font-size: 1.05rem; font-weight: 800; }
+  nav.tabs button[aria-selected="true"] { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  .tabpane { display: none; padding-top: 18px; }
+  .tabpane.on { display: block; }
+  .nexttab { text-align: center; margin: 22px 0 4px; }
+  @media (max-width: 520px) { nav.tabs button { padding: 8px 12px; font-size: .95rem; flex: 1; } }
+  @media print {
+    nav.tabs, .nexttab { display: none; } .tabpane { display: block !important; }
+    body { background: #fff; } main { padding: 0; } .paper { border: 0; }
+    .tools, button, .brow, .btypes button:not([aria-pressed="true"]) { display: none; } details.ans { display: none; } textarea { border-color: #999; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<div class="paper">
+  <h1>סוגי גרפים: איזה גרף מתאים לאיזה נתונים?</h1>
+  <p>בדף יש שתי לשוניות:</p>
+  <ul>
+    <li><b>📖 הסברים ורקע:</b> למה משתמשים בגרפים, מה הקשר בין סוג הנתונים לסוג הגרף, ומתי משתמשים בכל אחד מארבעה סוגי גרפים, עם דוגמאות. קראו אותה קודם.</li>
+    <li><b>✏️ תרגול:</b> שאלות בדיקה קצרות, 10 שאלות אמריקאיות (חלק ב'), ומשימות שבהן בונים גרפים בעצמכם בכלי של טבלה וגרף (חלק ג'). בסוף הלשונית לוחצים פעם אחת על ״הגשה״, וכל התשובות נשלחות יחד.</li>
+  </ul>
+  <p>התשובות והגרפים נשמרים בדפדפן תוך כדי עבודה, כך שאפשר לסגור את הדף ולחזור אליו מאותו מחשב.</p>
+  <p class="fict">כל הנתונים, המקומות והדמויות בדויים ונבנו לצורכי לימוד.</p>
+  <div class="tools" style="margin-top:6px"><span class="hint">עובדים על מחשב משותף ורואים תשובות של מישהו אחר?</span><button type="button" class="ghost resetBtn">ניקוי כל התשובות</button></div>
+  <div class="who">
+    <label>שם מלא<input type="text" id="stName" autocomplete="name" placeholder="שם פרטי ושם משפחה"></label>
+    <label>כיתה<input type="text" id="stClass" placeholder="למשל י׳3"></label>
+  </div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="לשוניות הדף">
+  <button type="button" role="tab" id="tabBtn-learn" aria-controls="tab-learn" aria-selected="true" data-tab="learn">📖 הסברים ורקע</button>
+  <button type="button" role="tab" id="tabBtn-practice" aria-controls="tab-practice" aria-selected="false" data-tab="practice">✏️ תרגול</button>
+</nav>
+
+<!-- ===================== לשונית 1: הסברים ורקע ===================== -->
+<div class="tabpane on" id="tab-learn" role="tabpanel" aria-labelledby="tabBtn-learn">
+<!-- ===================== חלק א: הסבר ===================== -->
+<div class="paper">
+  <div class="parthead"><b>חלק א': סוגי גרפים, מתי משתמשים בכל אחד</b></div>
+
+  <h2>למה משתמשים בגרף?</h2>
+  <p>אפשר להציג נתונים בטבלה, ואז רואים כל מספר בדיוק. אבל כשיש הרבה מספרים, קשה לראות בטבלה את <b>התמונה הכללית</b>: צריך לקרוא כל מספר, לזכור אותו ולהשוות אותו לאחרים. גרף הופך את המספרים לצורות: גובה של עמודה, שיפוע של קו, גודל של גזרה או מיקום של נקודה. את הצורות האלה העין קולטת מהר מאוד, עוד לפני שקוראים מספר אחד.</p>
+  <div class="key">
+    <p><b>היתרון של גרף: הוא נותן מבט כולל, במבט אחד.</b> בשנייה אחת אפשר לראות:</p>
+    <ul>
+      <li><b>השוואה:</b> מי הכי גדול, מי הכי קטן, ובערך פי כמה.</li>
+      <li><b>מגמה:</b> האם משהו עולה, יורד או נשאר יציב לאורך זמן.</li>
+      <li><b>חלק משלם:</b> איזה חלק הוא ״יותר מחצי״, ״בערך רבע״ או ממש קטן.</li>
+      <li><b>קשר:</b> האם שני נתונים עולים יחד, או שאחד עולה והשני יורד.</li>
+      <li><b>חריגים:</b> ערך אחד שלא מתאים לשאר, למשל מקרה מיוחד או טעות הקלדה.</li>
+    </ul>
+  </div>
+  <p>נסו בעצמכם. אלה אותם נתונים, פעם בטבלה ופעם בגרף: <b>באילו חודשים מספר הכניסות לאתר ירד לעומת החודש הקודם?</b> איפה מצאתם את התשובה מהר יותר?</p>
+  <div class="tvsg">
+    <div class="tablewrap"><table class="data" id="tvsgTable"></table></div>
+    <svg class="chart" id="tvsgChart" role="img" aria-label="גרף קו: כניסות לאתר בית הספר בכל חודש"></svg>
+  </div>
+  <details class="ans" style="display:block"><summary><span class="show">הצגת התשובה</span><span class="hide">הסתרת התשובה</span></summary>
+    <div class="a"><p>בנובמבר, בפברואר ובאפריל. בטבלה צריך להשוות כל מספר למספר שלפניו, אחד אחרי השני. בגרף רואים מיד את שלושת הקטעים שבהם הקו יורד, ואפילו רואים שהירידה באפריל הכי חדה.</p></div>
+  </details>
+  <p style="margin-top:12px"><b>אז מתי עדיפה טבלה?</b> כשצריך את <b>המספר המדויק</b> (״כמה כניסות היו בדיוק במרץ?״), או כשיש רק מספר אחד או שניים. גרף נותן תמונה, וטבלה נותנת דיוק. לכן הרבה פעמים מציגים את שניהם יחד.</p>
+
+  <h2>נתונים איכותיים וכמותיים: מה הקשר לגרף?</h2>
+  <p>כל עמודה בטבלת נתונים היא <span class="term">משתנה</span>: תכונה שמשתנה מתלמיד לתלמיד (או מחודש לחודש, מעיר לעיר). יש שני סוגים של משתנים:</p>
+  <div class="two">
+    <div><h3>משתנה איכותי (קטגוריות)</h3>
+      <p>הערך הוא שם או סוג, לא מספר שמודדים.</p>
+      <p class="eg">חוג, עיר מגורים, דרך הגעה לבית הספר, ענף ספורט אהוב.</p>
+      <p>אי אפשר לחשב ממוצע של ״כדורסל״ ו״תיאטרון״, ובדרך כלל אין לקטגוריות סדר טבעי. מה שכן אפשר: <b>לספור</b> כמה פעמים כל קטגוריה מופיעה.</p></div>
+    <div class="q2"><h3>משתנה כמותי (מספרים)</h3>
+      <p>הערך הוא מספר שנמדד או נספר.</p>
+      <p class="eg">גובה בס״מ, ציון, זמן בדקות, טמפרטורה, שעות שינה.</p>
+      <p>למספרים יש סדר ומרחק: 8 גדול מ-6 ב-2. אפשר לחשב ממוצע. <b>זמן</b> הוא משתנה כמותי מיוחד: יש לו סדר, והוא עובר ברצף.</p></div>
+  </div>
+  <p><b>דוגמה:</b> זו טבלה מסקר שנערך בשכבת י׳. כל שורה היא תלמיד אחד, וכל עמודה היא משתנה. מתחת לשם של כל עמודה כתוב מאיזה סוג המשתנה:</p>
+  <div class="tablewrap"><table class="data vartable">
+    <tr><th>תלמיד</th><th>כיתה</th><th>דרך הגעה</th><th>ענף ספורט אהוב</th><th>גובה (ס״מ)</th><th>שעות שינה בלילה</th><th>ציון במתמטיקה</th></tr>
+    <tr class="types"><td><span class="vt vname">שם (לא משתנה)</span></td><td><span class="vt vqual">איכותי</span></td><td><span class="vt vqual">איכותי</span></td><td><span class="vt vqual">איכותי</span></td><td><span class="vt vquant">כמותי</span></td><td><span class="vt vquant">כמותי</span></td><td><span class="vt vquant">כמותי</span></td></tr>
+    <tr><td>נועה</td><td>י׳1</td><td>ברגל</td><td>שחייה</td><td>162</td><td>8</td><td>88</td></tr>
+    <tr><td>איתי</td><td>י׳2</td><td>אוטובוס</td><td>כדורגל</td><td>175</td><td>6.5</td><td>74</td></tr>
+    <tr><td>מאיה</td><td>י׳1</td><td>רכב</td><td>כדורסל</td><td>168</td><td>7</td><td>81</td></tr>
+    <tr><td>עומר</td><td>י׳3</td><td>ברגל</td><td>כדורגל</td><td>180</td><td>6</td><td>69</td></tr>
+    <tr><td>תמר</td><td>י׳2</td><td>אופניים</td><td>ריצה</td><td>158</td><td>8.5</td><td>92</td></tr>
+    <tr><td>יונתן</td><td>י׳3</td><td>אוטובוס</td><td>כדורגל</td><td>171</td><td>7.5</td><td>77</td></tr>
+  </table></div>
+  <ul class="hint" style="font-size:.92rem">
+    <li><b>כיתה</b> כתובה עם מספר (י׳1, י׳2), ובכל זאת היא משתנה <b>איכותי</b>: אלה שמות של קבוצות, ואין משמעות לממוצע של כיתות.</li>
+    <li>בעמודות הכמותיות אפשר לחשב: למשל הגובה הממוצע של ששת התלמידים, או ההפרש בין 8 ל-6 שעות שינה.</li>
+    <li>בעמודות האיכותיות אפשר רק <b>לספור</b>: למשל 3 מתוך 6 תלמידים אוהבים כדורגל.</li>
+  </ul>
+
+  <h3>סוג המשתנים קובע איזה גרף מתאים</h3>
+  <p>כל גרף ״מצפה״ לסוג מסוים של נתונים על כל ציר. בטבלה הבאה, מתחת לכל שורה יש גרף לדוגמה. כל הדוגמאות בנויות ממשתנים של הסקר שבטבלה למעלה, אחרי שנאספו התשובות של כל 120 תלמידי השכבה:</p>
+  <div class="tablewrap"><table class="data choose withex">
+    <tr><th>מה יש בנתונים?</th><th>על ציר x</th><th>על ציר y (או בגודל הגזרה)</th><th>הגרף</th></tr>
+    <tr><td>משתנה איכותי, ולכל קטגוריה מספר</td><td>הקטגוריות (איכותי)</td><td>כמה יש בכל קטגוריה (כמותי)</td><td>עמודות</td></tr>
+    <tr class="exrow"><td colspan="4"><div class="exwrap"><svg class="chart" id="vtBar" role="img" aria-label="דוגמה: גרף עמודות של ענף הספורט האהוב"></svg>
+      <p><b>ענף ספורט אהוב</b> הוא משתנה איכותי. סופרים כמה תלמידים בחרו בכל ענף: על ציר x הענפים, ועל ציר y מספר התלמידים.</p></div></td></tr>
+    <tr><td>משתנה איכותי, וכל הקטגוריות יחד הן השלם</td><td>אין צירים, כל קטגוריה היא גזרה</td><td>החלק מהשלם (כמותי)</td><td>עוגה</td></tr>
+    <tr class="exrow"><td colspan="4"><div class="exwrap"><svg class="chart" id="vtPie" role="img" aria-label="דוגמה: גרף עוגה של דרך ההגעה"></svg>
+      <p><b>דרך הגעה</b> היא משתנה איכותי. כל תלמיד מגיע בדרך אחת, ולכן כל הדרכים יחד הן כל השכבה (100%). כל גזרה היא החלק של דרך אחת מהשלם.</p></div></td></tr>
+    <tr><td>משתנה כמותי שנמדד שוב ושוב לאורך זמן</td><td>הזמן (כמותי, עם סדר)</td><td>הערך שנמדד (כמותי)</td><td>קו</td></tr>
+    <tr class="exrow"><td colspan="4"><div class="exwrap"><svg class="chart" id="vtLine" role="img" aria-label="דוגמה: גרף קו של ממוצע הציונים במבחנים לאורך השנה"></svg>
+      <p><b>ציון במתמטיקה</b> הוא משתנה כמותי. כשמודדים אותו שוב בכל מבחן לאורך השנה (ומחשבים את הממוצע של השכבה), על ציר x יש זמן, והקו מראה את המגמה.</p></div></td></tr>
+    <tr><td>שני משתנים כמותיים לכל פריט</td><td>משתנה כמותי אחד</td><td>משתנה כמותי שני</td><td>פיזור</td></tr>
+    <tr class="exrow"><td colspan="4"><div class="exwrap"><svg class="chart" id="vtScatter" role="img" aria-label="דוגמה: גרף פיזור של שעות שינה וציון"></svg>
+      <p><b>שעות שינה</b> ו<b>ציון במתמטיקה</b> הם שני משתנים כמותיים של אותו תלמיד. כל נקודה היא תלמיד אחד (כאן 15 תלמידים), ובודקים אם יש קשר.</p></div></td></tr>
+  </table></div>
+  <div class="key"><p><b>נתונים איכותיים הופכים למספרים כשסופרים אותם.</b> ״מה ענף הספורט האהוב עליך?״ היא שאלה איכותית. רשימה של תשובות כמו ״כדורגל, שחייה, כדורגל, ריצה...״ היא לא גרף. אבל אחרי שסופרים כמה תלמידים בחרו בכל ענף, לכל קטגוריה יש מספר, ואפשר לבנות גרף עמודות או עוגה. ציר אחד איכותי (הענפים), והציר השני כמותי (מספר התלמידים).</p></div>
+
+  <h2>ארבעת הגרפים</h2>
+
+  <div class="gcard">
+    <h3>1. גרף עמודות</h3>
+    <p class="dtype">ציר x: משתנה <b>איכותי</b> (קטגוריות) · ציר y: <b>כמותי</b> (כמה יש בכל קטגוריה)</p>
+    <div class="gbody">
+      <div class="gtext">
+        <p><b class="w">מתי משתמשים:</b> כשמשווים כמות או גודל בין <b>קטגוריות נפרדות</b>, כמו חוגים, ערים, מוצרים או כיתות.</p>
+        <p><b class="r">למה דווקא עמודות?</b> כל העמודות יוצאות מאותו קו בסיס, ולכן העין רק משווה גבהים, וזו ההשוואה שהעין עושה הכי טוב ובדיוק הכי גבוה. במבט אחד רואים מי הכי גדול, מי הכי קטן, ובערך פי כמה.</p>
+        <p><b class="r">שאלות שהגרף עונה עליהן:</b> באיזה חוג יש הכי הרבה תלמידים? בכמה רובוטיקה גדול ממוזיקה?</p>
+        <p><b class="x">מתי לא:</b> כשרוצים להראות קשר בין שני מספרים (אז פיזור), או מגמה לאורך הרבה נקודות זמן (אז קו).</p>
+        <p><b class="x">שימו לב:</b></p>
+        <ul>
+          <li>ציר y מתחיל ב-0. אחרת ההבדלים נראים גדולים מדי.</li>
+          <li>יש רווח בין העמודות, כי הקטגוריות נפרדות.</li>
+          <li>כדאי לסדר את העמודות מהגבוהה לנמוכה.</li>
+        </ul>
+      </div>
+      <svg class="chart" id="exBar" role="img" aria-label="גרף עמודות: מספר התלמידים בכל חוג"></svg>
+    </div>
+  </div>
+
+  <div class="gcard">
+    <h3>2. גרף קו</h3>
+    <p class="dtype">ציר x: <b>זמן</b> (כמותי, עם סדר ורצף) · ציר y: <b>כמותי</b> (הערך שנמדד)</p>
+    <div class="gbody">
+      <div class="gtext">
+        <p><b class="w">מתי משתמשים:</b> כשמראים איך ערך <b>משתנה לאורך זמן</b>: ימים, חודשים או שנים.</p>
+        <p><b class="r">למה דווקא קו?</b> הקו מחבר את הנקודות לפי סדר הזמן, ולכן <b>השיפוע</b> שלו מראה את קצב השינוי: קטע תלול הוא שינוי מהיר, וקטע שטוח הוא יציבות. במבט אחד רואים את המגמה הכללית, שיא ושפל, ודפוס שחוזר (למשל חם בקיץ וקר בחורף), גם כשיש עשרות נקודות זמן.</p>
+        <p><b class="r">שאלות שהגרף עונה עליהן:</b> מתי היה הכי חם? בין אילו חודשים הייתה העלייה החדה ביותר? האם המגמה עולה?</p>
+        <p><b class="x">מתי לא:</b> כשעל ציר x יש קטגוריות בלי סדר, כמו חוגים או ערים.</p>
+        <p><b class="x">שימו לב:</b></p>
+        <ul>
+          <li>על ציר x הזמן, לפי הסדר ובמרווחים שווים.</li>
+          <li>אפשר לשים כמה קווים בגרף אחד כדי להשוות מגמות, ואז צריך מקרא.</li>
+        </ul>
+      </div>
+      <svg class="chart" id="exLine" role="img" aria-label="גרף קו: טמפרטורה ממוצעת בכל חודש"></svg>
+    </div>
+  </div>
+
+  <div class="gcard">
+    <h3>3. גרף עוגה</h3>
+    <p class="dtype">משתנה <b>איכותי</b> אחד (כל קטגוריה היא גזרה) · גודל הגזרה: <b>כמותי</b> (החלק מהשלם)</p>
+    <div class="gbody">
+      <div class="gtext">
+        <p><b class="w">מתי משתמשים:</b> כשמראים איך <b>שלם אחד מתחלק לחלקים</b>. כל החלקים יחד הם 100%.</p>
+        <p><b class="r">למה דווקא עוגה?</b> זה הגרף היחיד שמראה את <b>השלם כולו</b>, והקורא רואה כל חלק ביחס אליו. במבט אחד רואים אם חלק הוא יותר מחצי, בערך רבע, או ממש קטן.</p>
+        <p><b class="r">איך קוראים:</b> העוגה כולה היא 360°, ולכן <b>זווית הגזרה = אחוז × 3.6°</b>. גזרה של 90° היא רבע (25%).</p>
+        <p><b class="r">שאלות שהגרף עונה עליהן:</b> האם רוב התלמידים מגיעים ברגל? איזה חלק מגיע ברכב?</p>
+        <p><b class="x">מתי לא:</b></p>
+        <ul>
+          <li>כשהחלקים לא מרכיבים שלם אחד, למשל ממוצעים של כיתות.</li>
+          <li>כשיש יותר מ-5 או 6 קטגוריות.</li>
+          <li>כשצריך להשוות בדיוק בין שתי גזרות דומות. העין פחות טובה בהשוואת זוויות, ואז עדיף עמודות.</li>
+          <li>לא משתמשים בעוגה תלת-ממדית, כי היא מעוותת את הגדלים.</li>
+        </ul>
+      </div>
+      <svg class="chart" id="exPie" role="img" aria-label="גרף עוגה: איך תלמידים מגיעים לבית הספר"></svg>
+    </div>
+  </div>
+
+  <div class="gcard">
+    <h3>4. גרף פיזור</h3>
+    <p class="dtype">ציר x: משתנה <b>כמותי</b> · ציר y: משתנה <b>כמותי</b> אחר, של אותם פריטים</p>
+    <div class="gbody">
+      <div class="gtext">
+        <p><b class="w">מתי משתמשים:</b> כשבודקים אם יש <b>קשר בין שני נתונים כמותיים</b> של אותם פריטים, כמו שעות למידה וציון, או גובה ומשקל.</p>
+        <p><b class="r">למה דווקא פיזור?</b> כל פריט מופיע כנקודה נפרדת, ולכן רואים את <b>צורת הענן</b>: האם יש קשר, כמה הוא חזק (נקודות צפופות סביב קו דמיוני הן קשר חזק), ואיזה פריט חורג מהשאר. בטבלה עם שתי עמודות של מספרים כמעט אי אפשר לראות קשר כזה.</p>
+        <p><b class="r">איך קוראים:</b> אם הנקודות עולות, הקשר חיובי. אם הן יורדות, הקשר שלילי. אם הן ענן בלי כיוון, אין קשר.</p>
+        <p><b class="x">מתי לא:</b> כשיש רק משתנה אחד, או כשאחד המשתנים איכותי.</p>
+        <p><b class="x">שימו לב:</b></p>
+        <ul>
+          <li>לא מחברים את הנקודות בקו, כי כל נקודה היא פריט נפרד.</li>
+          <li><b>קשר הוא לא הוכחה לסיבה.</b> העובדה ששני דברים עולים יחד לא אומרת שאחד גורם לשני.</li>
+        </ul>
+      </div>
+      <svg class="chart" id="exScatter" role="img" aria-label="גרף פיזור: שעות למידה וציון"></svg>
+    </div>
+  </div>
+  <div class="targets" id="corr"></div>
+
+  <h2>איזה גרף לבחור? טבלת סיכום</h2>
+  <div class="tablewrap"><table class="data choose">
+    <tr><th>מה רוצים להראות?</th><th>סוג הנתונים</th><th>הגרף</th><th>מה רואים במבט אחד</th></tr>
+    <tr><td>השוואה בין קבוצות</td><td>איכותי + כמותי</td><td>עמודות</td><td>מי הכי גדול ומי הכי קטן</td></tr>
+    <tr><td>שינוי לאורך זמן</td><td>זמן + כמותי</td><td>קו</td><td>מגמה, שיא ושפל, שינוי חד</td></tr>
+    <tr><td>חלק משלם</td><td>איכותי, והקטגוריות יחד הן השלם</td><td>עוגה</td><td>איזה חלק גדול ואיזה קטן ביחס לשלם</td></tr>
+    <tr><td>קשר בין שני נתונים</td><td>כמותי + כמותי</td><td>פיזור</td><td>האם יש קשר, באיזה כיוון, ומי חורג</td></tr>
+  </table></div>
+
+<h2>מה צריך להיות בכל גרף?</h2>
+  <div class="key"><ul>
+    <li><b>כותרת</b> שאומרת מה רואים בגרף.</li>
+    <li><b>כותרות לצירים, עם יחידות</b>, למשל ״זמן (דקות)״ או ״טמפרטורה (°C)״.</li>
+    <li><b>סקאלה במרווחים שווים</b>. בגרף עמודות הציר מתחיל ב-0.</li>
+    <li><b>מקרא</b> כשיש יותר מסדרת נתונים אחת, ובגרף עוגה.</li>
+    <li><b>מקור הנתונים</b>: מי אסף אותם ומתי.</li>
+  </ul></div>
+
+  <h2>גרפים מטעים</h2>
+  <p>אפשר להציג נתונים נכונים בגרף שמשאיר רושם לא נכון. הטריק הנפוץ ביותר הוא <b>ציר y שלא מתחיל ב-0</b>. גררו את המחוון ותראו מה קורה לאותם נתונים בדיוק:</p>
+  <div class="demo">
+    <svg class="chart" id="demoSvg" role="img" aria-label="גרף עמודות: נרשמים לחוג הרובוטיקה, עם ציר y שמשתנה"></svg>
+    <label>ציר y מתחיל ב-<input type="range" id="demoRange" min="0" max="78" value="0" step="1"><span class="ltr" id="demoVal">0</span></label>
+    <p class="out" id="demoTxt"></p>
+  </div>
+  <h3>דוגמה נוספת: מראים רק חלק מהזמן</h3>
+  <p>מנהלת מועדון השחמט רוצה לשכנע שהמועדון מצליח, ומציגה רק את שלושת החודשים האחרונים. הנתונים נכונים, אבל הם לא כל הסיפור:</p>
+  <div class="pair">
+    <figure><svg class="chart" id="misCut" role="img" aria-label="גרף מטעה: רק אפריל עד יוני"></svg>
+      <figcaption><b class="bad">✘ רק אפריל עד יוני</b>נראה שהמועדון גדל בהתמדה, ושהכול הולך טוב. (וגם הציר מתחיל ב-95, כך שהעלייה נראית חדה.)</figcaption></figure>
+    <figure><svg class="chart" id="misFull" role="img" aria-label="הגרף המלא: ספטמבר עד יוני"></svg>
+      <figcaption><b class="good">✔ כל השנה</b>מספטמבר עד מרץ המועדון איבד כמעט שליש מהחברים. העלייה בסוף השנה קטנה, ועדיין יש פחות חברים מבתחילת השנה.</figcaption></figure>
+  </div>
+  <p><b>איך מזהים?</b> שואלים: <b>למה הגרף מתחיל דווקא כאן?</b> מה היה לפני? אם מישהו בחר טווח זמן קצר, כדאי לבקש את הנתונים לתקופה ארוכה יותר.</p>
+
+  <h3>דוגמה נוספת: מרווחים לא שווים בציר הזמן</h3>
+  <p>בגרף הזה כתובות השנים 2000, 2010, 2020, 2024, 2025, 2026, והן מופיעות במרחקים שווים. אבל בין 2000 ל-2010 עברו 10 שנים, ובין 2025 ל-2026 עברה שנה אחת בלבד:</p>
+  <div class="pair">
+    <figure><svg class="chart" id="misGap" role="img" aria-label="גרף מטעה: שנים במרחקים שווים למרות שהפערים שונים"></svg>
+      <figcaption><b class="bad">✘ כל השנים באותו מרחק</b>נראה כאילו מספר התלמידים עלה בקצב די קבוע לאורך כל התקופה.</figcaption></figure>
+    <figure><svg class="chart" id="misGapOk" role="img" aria-label="הגרף הנכון: ציר זמן במרווחים שווים"></svg>
+      <figcaption><b class="good">✔ ציר זמן אמיתי</b>במשך 20 שנה המספר כמעט לא השתנה, והעלייה החדה התחילה רק אחרי 2020.</figcaption></figure>
+  </div>
+  <p><b>איך מזהים?</b> קוראים את המספרים על ציר x ובודקים שההפרש בין כל שתי שנתות זהה. אם לא, שיפוע הקו לא מראה את הקצב האמיתי.</p>
+
+  <p>ועוד שתי דרכים נפוצות להטעות:</p>
+  <ul>
+    <li><b>עוגה תלת-ממדית:</b> הגזרות שקרובות לקורא נראות גדולות יותר.</li>
+    <li><b>בלי כותרות ויחידות:</b> לא ברור מה בכלל מודדים, ואפשר ״לקרוא״ את הגרף איך שרוצים.</li>
+  </ul>
+
+  <div class="nexttab"><button type="button" class="big" data-goto="practice">סיימתם לקרוא? עברו לתרגול ←</button></div>
+</div>
+</div>
+
+<!-- ===================== לשונית 2: תרגול ===================== -->
+<div class="tabpane" id="tab-practice" role="tabpanel" aria-labelledby="tabBtn-practice">
+<div class="paper">
+  <div class="parthead"><b>חימום: בדקו את עצמכם</b></div>
+  <p>לכל מקרה, בחרו את הגרף המתאים ביותר. השאלות האלה לא נשלחות למורה. אם משהו לא ברור, חזרו ללשונית <a href="#learn" data-goto="learn">📖 הסברים ורקע</a>.</p>
+  <div id="checks"></div>
+</div>
+
+<!-- ===================== חלק ב: אמריקאיות ===================== -->
+<div class="paper">
+  <div class="parthead"><b>חלק ב': 10 שאלות אמריקאיות</b></div>
+  <p>בכל שאלה בחרו תשובה אחת. <b>מיד אחרי הבחירה</b> תראו אם צדקתם ותקבלו הסבר. אפשר לבחור רק פעם אחת, אז חשבו לפני שאתם לוחצים.</p>
+  <div id="mcBox"></div>
+  <p class="mcbar" id="mcBar" aria-live="polite"></p>
+</div>
+
+<!-- ===================== חלק ג: בניית גרפים ===================== -->
+<div class="paper">
+  <div class="parthead"><b>חלק ג': בונים גרפים</b></div>
+  <p>בכל משימה יש <b>כלי לבניית גרף</b>: בוחרים סוג גרף, כותבים כותרות, ומקלידים את הנתונים בטבלה. הגרף מתעדכן תוך כדי הקלדה, ומתחתיו מופיעות הערות שעוזרות לשפר אותו.</p>
+  <div class="key">
+    <p><b>איך מכניסים נתונים לכלי הגרף?</b> לפני שמתחילים, שואלים: <b>האם הנתונים שהגרף צריך כבר כתובים בטבלת המקור, או שצריך קודם לחשב אותם?</b></p>
+    <div class="ways">
+      <div class="way copy"><h4><span class="tag copy">📋 מעתיקים</span>הנתונים כבר מוכנים בטבלת המקור</h4>
+        <p>למשל משקל הבקבוקים בכל חודש. אין מה לחשב, ולכן מעבירים את הטבלה כמו שהיא:</p>
+        <ol class="steps">
+          <li>מתחת לטבלת המקור לוחצים על <b>״📋 העתקת הטבלה לכלי הגרף״</b>.</li>
+          <li>לוחצים על <b>התא הראשון</b> בטבלה של הכלי (שכתוב בו ״הדביקו כאן״).</li>
+          <li>מדביקים: <b><span class="ltr">Ctrl+V</span></b> (במק: <span class="ltr">Cmd+V</span>). כל השורות עוברות בבת אחת, ושורת הכותרות מדלגת לבד.</li>
+        </ol></div>
+      <div class="way calc"><h4><span class="tag calc">🧮 מחשבים ואז מזינים</span>הגרף צריך נתונים שעוד לא כתובים</h4>
+        <p>לפעמים הגרף לא מציג את הנתונים הגולמיים אלא <b>תוצאה של חישוב</b>: אחוזים, ספירה של כמה פעמים כל תשובה מופיעה, ממוצע או הפרש. אז קודם מחשבים, ומכניסים לכלי את <b>תוצאות החישוב</b>, לא את טבלת המקור.</p>
+        <ul class="steps">
+          <li>מקלידים את התוצאות בטבלה של הכלי, או</li>
+          <li>אם חישבתם ב-Excel, מסמנים שם את עמודת השמות ואת עמודת התוצאות, מעתיקים, ומדביקים בתא הראשון של הכלי.</li>
+          <li>אפשר גם להעתיק את טבלת המקור, ואז להחליף בכלי את המספרים בתוצאות החישוב.</li>
+        </ul></div>
+    </div>
+    <p>בכל משימה מסומן איזו דרך מתאימה. אחרי שהנתונים בכלי, נשאר לבחור את סוג הגרף ולכתוב כותרות. בגרף פיזור כל שורה היא נקודה: x בעמודה הראשונה ו-y בשנייה. הגרף שבניתם נשלח למורה יחד עם התשובות, ואפשר גם לשמור אותו כתמונה.</p>
+  </div>
+
+  <!-- משימה 1 -->
+  <div class="task">
+    <h3>משימה 1: בקבוקים למחזור</h3>
+    <p>ועדת הסביבה של בית הספר שוקלת בכל חודש את בקבוקי הפלסטיק שנאספו למחזור.</p>
+    <details class="src" open>
+      <summary>מקור: משקל הבקבוקים שנאספו בכל חודש</summary>
+      <div class="body">
+        <div class="tablewrap"><table class="data" id="src1"></table></div>
+        <div class="copyrow"><button type="button" class="copybtn" data-copy="src1">📋 העתקת הטבלה לכלי הגרף</button><span>ואז: לחצו על התא הראשון בטבלה של הכלי והדביקו (<span class="ltr">Ctrl+V</span>)</span></div>
+      </div>
+    </details>
+    <div class="q" data-a="c1_1">
+      <p><span class="num">1.</span><span class="tag copy">📋 מעתיקים</span>בנו בכלי גרף שמתאים לנתונים: בחרו את סוג הגרף המתאים ביותר, <b>העתיקו את טבלת המקור לכלי</b> (כאן אין מה לחשב, הנתונים מוכנים), וכתבו כותרת לגרף וכותרות לשני הצירים (עם יחידות).</p>
+      <div id="b1"></div>
+    </div>
+    <div class="q" data-a="c1_2">
+      <p><span class="num">2.</span>למה בחרתם בסוג הגרף הזה? תארו במשפט או שניים את המגמה שרואים בגרף.</p>
+      <textarea data-k="c1_2" data-col="ג1.2 למה הגרף הזה ומה המגמה"></textarea>
+    </div>
+  </div>
+
+  <!-- משימה 2 -->
+  <div class="task">
+    <h3>משימה 2: איך מגיעים לבית הספר?</h3>
+    <p>שאלו את כל 200 תלמידי השכבה איך הם מגיעים בדרך כלל לבית הספר. כל תלמיד בחר תשובה אחת.</p>
+    <details class="src" open>
+      <summary>מקור: תוצאות הסקר</summary>
+      <div class="body">
+        <div class="tablewrap"><table class="data" id="src2"></table></div>
+        <div class="copyrow"><button type="button" class="copybtn" data-copy="src2">📋 העתקת הטבלה לכלי הגרף</button><span>ואז: לחצו על התא הראשון בטבלה של הכלי והדביקו (<span class="ltr">Ctrl+V</span>)</span></div>
+      </div>
+    </details>
+    <div class="q" data-a="c2_1">
+      <p><span class="num">1.</span><span class="tag copy">📋 מעתיקים</span>בנו בכלי גרף שמראה <b>איזה חלק מכלל התלמידים</b> מגיע בכל דרך. בחרו את סוג הגרף המתאים, <b>העתיקו את טבלת המקור לכלי</b> (כאן אין מה לחשב: הכלי, כמו Excel, מחשב לבד את האחוזים), וכתבו כותרת לגרף.</p>
+      <div id="b2"></div>
+    </div>
+    <div class="q" data-a="c2_2">
+      <p><span class="num">2.</span>קראו מהגרף שבניתם: כמה אחוזים מהתלמידים מגיעים בכל דרך?</p>
+      <div class="f c5" id="pctBoxes"></div>
+    </div>
+    <div class="q" data-a="c2_3">
+      <p><span class="num">3.</span>מה הזווית (במעלות) של הגזרה ״ברגל״ בגרף העוגה? <span class="hint">את זה הגרף לא מראה, צריך לחשב.</span></p>
+      <div class="f c1"><label>זווית במעלות<input type="text" class="nbox" data-col="ג2.3 זווית ברגל" data-ans="126" data-tol="0.5"></label></div>
+    </div>
+    <div class="q" data-a="c2_4">
+      <p><span class="num">4.</span>רוצים להשוות בדיוק בין מספר התלמידים שמגיעים באוטובוס לבין מספר התלמידים שמגיעים ברכב. איזה סוג גרף אחר היה עושה את זה קל יותר, ולמה?</p>
+      <textarea data-k="c2_4" data-col="ג2.4 גרף אחר להשוואה"></textarea>
+    </div>
+  </div>
+
+  <!-- משימה 3 -->
+  <div class="task">
+    <h3>משימה 3: ענף הספורט האהוב</h3>
+    <p>30 תלמידים ענו על השאלה ״מה ענף הספורט האהוב עליך?״. אלה התשובות, בסדר שבו הן נאספו:</p>
+    <details class="src" open>
+      <summary>מקור: 30 התשובות לסקר</summary>
+      <div class="body">
+        <div class="chips words" id="spChips"></div>
+        <button type="button" class="ghost" data-copytext="sp">העתקת התשובות (למשל ל-Excel)</button>
+      </div>
+    </details>
+    <div class="q" data-a="c3_1">
+      <p><span class="num">1.</span>האם ״ענף ספורט אהוב״ הוא משתנה איכותי או כמותי? כדי לבנות ממנו גרף צריך קודם לספור: כמה תלמידים בחרו בכל ענף?</p>
+      <div class="f c1"><label>סוג המשתנה<input type="text" class="nbox" style="direction:rtl" data-col="ג3.1 סוג המשתנה" placeholder="איכותי / כמותי"></label></div>
+      <div class="f c5" id="freqBoxes" style="margin-top:10px"></div>
+    </div>
+    <div class="q" data-a="c3_2">
+      <p><span class="num">2.</span>בנו בכלי גרף שמשווה בין הענפים. בחרו את סוג הגרף המתאים, <b>סדרו את הענפים מהגבוה לנמוך</b>, וכתבו כותרת וכותרות לצירים.</p>
+      <p><span class="tag calc">🧮 מחשבים ואז מזינים</span>כאן אין טבלה להעתיק: הגרף צריך את <b>הספירה</b> שעשיתם בסעיף 1. מקלידים בטבלה של הכלי את שמות הענפים ואת מספר התלמידים שספרתם לכל ענף (או מעתיקים מ-Excel, אם ספרתם שם).</p>
+      <div id="b3"></div>
+    </div>
+    <div class="q" data-a="c3_3">
+      <p><span class="num">3.</span>למה גרף עמודות מתאים לנתונים האלה, ולמה גרף קו לא מתאים? ומה רואים בגרף <b>במבט אחד</b> שקשה לראות ברשימה של 30 התשובות?</p>
+      <textarea data-k="c3_3" data-col="ג3.3 למה עמודות ומה רואים במבט אחד"></textarea>
+    </div>
+  </div>
+
+  <!-- משימה 4 -->
+  <div class="task">
+    <h3>משימה 4: קריאה והבנת הנקרא</h3>
+    <p>עשרה תלמידים דיווחו כמה שעות בשבוע הם קוראים ספרים, וגם מה הציון שלהם במבחן בהבנת הנקרא.</p>
+    <details class="src" open>
+      <summary>מקור: שעות קריאה וציון של 10 תלמידים</summary>
+      <div class="body">
+        <div class="tablewrap"><table class="data" id="src4"></table></div>
+        <div class="copyrow"><button type="button" class="copybtn" data-copy="src4">📋 העתקת הטבלה לכלי הגרף</button><span>ואז: לחצו על התא הראשון בטבלה של הכלי והדביקו (<span class="ltr">Ctrl+V</span>)</span></div>
+      </div>
+    </details>
+    <div class="q" data-a="c4_1">
+      <p><span class="num">1.</span><span class="tag copy">📋 מעתיקים</span>בנו בכלי גרף שמתאים לבדיקה אם יש קשר בין שעות הקריאה לבין הציון. <b>העתיקו את טבלת המקור לכלי</b> (כל שורה היא תלמיד: x ו-y), וכתבו כותרת וכותרות לצירים.</p>
+      <div id="b4"></div>
+    </div>
+    <div class="q" data-a="c4_2">
+      <p><span class="num">2.</span>איזה קשר יש בין שעות הקריאה לבין הציון? האם הגרף מוכיח שקריאה גורמת לציון גבוה יותר? נמקו.</p>
+      <textarea data-k="c4_2" data-col="ג4.2 סוג הקשר והאם זו סיבה"></textarea>
+    </div>
+  </div>
+
+  <!-- משימה 5 -->
+  <div class="task">
+    <h3>משימה 5: מה יקרה אם...? גרף מטעה</h3>
+    <p>בבחירות למועצת התלמידים קיבל מועמד א' 48 קולות, ומועמד ב' קיבל 52 קולות. הגרף בכלי כבר בנוי, וציר y שלו מתחיל ב-0. רואים שההבדל בין המועמדים קטן.</p>
+    <div class="q" data-a="c5_1">
+      <p><span class="num">1.</span><span class="tag whatif">מה יקרה אם</span>ציר y יתחיל ב-<b>45</b> במקום ב-0? לפני שאתם משנים משהו בכלי, כתבו מה לדעתכם יקרה לעמודות.</p>
+      <textarea data-k="c5_1" data-col="ג5.1 מה יקרה אם (השערה)"></textarea>
+    </div>
+    <div class="q" data-a="c5_2">
+      <p><span class="num">2.</span><span class="tag do">בצעו</span>עכשיו כתבו <b>45</b> בתיבה ״ציר y מתחיל ב-״ שבכלי, והסתכלו על הגרף. מה השתנה? האם צדקתם? איזה רושם הגרף החדש נותן על תוצאות הבחירות?</p>
+      <div id="b5"></div>
+      <textarea data-k="c5_2" data-col="ג5.2 מה קרה בגרף"></textarea>
+    </div>
+    <div class="q" data-a="c5_3">
+      <p><span class="num">3.</span>המספרים בגרף החדש נכונים. אז למה הוא מטעה? איך קורא זהיר יכול לזהות את זה?</p>
+      <textarea data-k="c5_3" data-col="ג5.3 למה הגרף מטעה"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="paper submitbox">
+  <h2>הגשה</h2>
+  <p>בדקו שמילאתם שם וכיתה, שעניתם על כל השאלות האמריקאיות, ושבניתם את הגרפים בחלק ג'. אחר כך לחצו על ״הגשה״, וכל התשובות יישלחו למורה.</p>
+  <p class="note">הגרפים נשלחים כתיאור: סוג הגרף, הכותרות והנתונים שבטבלה. אחרי ההגשה יופיע ✔ או ✘ ליד כל תשובה מספרית ובכל גרף, ומתחת לכל סעיף יופיע כפתור ״הצגת תשובה״.</p>
+  <div class="tools">
+    <button type="button" id="submitBtn" class="big">הגשה</button>
+    <button type="button" class="ghost" onclick="window.print()">הדפסה / שמירה כ-PDF</button>
+    <button type="button" class="ghost resetBtn">ניקוי כל התשובות והתחלה מחדש</button>
+  </div>
+  <p id="submitMsg" class="msg" role="status" aria-live="polite"></p>
+  <p id="score" class="score"></p>
+</div>
+</div>
+</main>
+
+<script>
+(function () {
+  var TAB_KEY = "graphs-tab";
+  function showTab(t, scroll) {
+    if (t !== "learn" && t !== "practice") t = "learn";
+    Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function (b) { b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"); });
+    document.getElementById("tab-learn").classList.toggle("on", t === "learn");
+    document.getElementById("tab-practice").classList.toggle("on", t === "practice");
+    try { localStorage.setItem(TAB_KEY, t); } catch (e) {}
+    try { history.replaceState(null, "", "#" + t); } catch (e) {}
+    if (scroll) { var nav = document.querySelector("nav.tabs"); window.scrollTo({ top: nav.offsetTop - 4 }); }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tab],[data-goto]"); if (!b) return;
+    e.preventDefault(); showTab(b.dataset.tab || b.dataset.goto, true);
+  });
+  var start = (location.hash || "").slice(1);
+  if (start !== "learn" && start !== "practice") { try { start = localStorage.getItem(TAB_KEY); } catch (e) {} }
+  showTab(start || "learn", false);
+})();
+</script>
+<script>
+(function () {
+  // אם לא רוצים שהתלמידים יראו תשובות אחרי ההגשה, משנים ל-false
+  var SHOW_ANSWERS_AFTER_SUBMIT = true;
+  var NS = "http://www.w3.org/2000/svg";
+  var FONT = "Assistant, Segoe UI, Arial, sans-serif";
+  var HEB = /[֐-׿]/;
+  function el(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) { e.textContent = text; if (tag === "text" && HEB.test(String(text))) e.setAttribute("direction", "rtl"); }
+    parent.appendChild(e); return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function fmt(x) { return String(r2(x)); }
+  function ltr(s) { return '<span class="ltr">' + s + "</span>"; }
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function toNum(s) {
+    if (typeof s === "number") return s;
+    s = String(s == null ? "" : s).trim().replace(/\s/g, "").replace(",", ".").replace("%", "").replace("°", "").replace("−", "-");
+    return s === "" || isNaN(+s) ? null : +s;
+  }
+
+  // =====================================================================
+  // ציור גרפים
+  // =====================================================================
+  var CAT = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return "var(--c" + i + ")"; });
+  var TYPES = { bar: "גרף עמודות", line: "גרף קו", pie: "גרף עוגה", scatter: "גרף פיזור" };
+  function niceStep(span, n) {
+    var raw = span / n, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  }
+  function parseSpec(spec) {
+    var out = { items: [], pts: [], errors: [], warnings: [] }, sc = spec.type === "scatter";
+    (spec.rows || []).forEach(function (r, i) {
+      var a = String(r[0] == null ? "" : r[0]).trim(), b = String(r[1] == null ? "" : r[1]).trim();
+      if (!a && !b) return;
+      var vb = toNum(b);
+      if (sc) {
+        var va = toNum(a);
+        if (va == null || vb == null) { out.errors.push("שורה " + (i + 1) + ": בגרף פיזור גם x וגם y צריכים להיות מספרים."); return; }
+        out.pts.push({ x: va, y: vb });
+      } else {
+        if (!b) { out.warnings.push("בשורה " + (i + 1) + " חסר ערך, ולכן היא לא מופיעה בגרף."); return; }
+        if (vb == null) { out.errors.push("שורה " + (i + 1) + ": הערך ״" + b + "״ הוא לא מספר."); return; }
+        out.items.push({ l: a || String(i + 1), v: vb });
+      }
+    });
+    if (spec.type === "pie") {
+      if (out.items.some(function (d) { return d.v < 0; })) out.errors.push("בגרף עוגה אין ערכים שליליים: כל גזרה היא חלק מהשלם.");
+      if (out.items.length > 8) out.errors.push("יש יותר מ-8 גזרות, ועוגה כזו כמעט אי אפשר לקרוא. אחדו קטגוריות קטנות ל״אחר״, או בחרו גרף עמודות.");
+      else if (out.items.length > 6) out.warnings.push("יש הרבה גזרות. עוגה נוחה לקריאה עד 5 או 6 גזרות.");
+    }
+    return out;
+  }
+  function barPath(x, y, w, h, r) {
+    if (h <= 0) return "M" + x + "," + y + "h" + w;
+    r = Math.min(r, h, w / 2);
+    return "M" + x + "," + (y + h) + "V" + (y + r) + "Q" + x + "," + y + " " + (x + r) + "," + y + "H" + (x + w - r) +
+      "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) + "V" + (y + h) + "Z";
+  }
+  function clip(s, room, fs) {
+    s = String(s); var max = Math.max(2, Math.floor(room / (fs * 0.56)));
+    return s.length > max ? s.slice(0, max - 1) + "…" : s;
+  }
+  function renderChart(svg, spec, o) {
+    o = o || {};
+    var W = o.W || 600, H = o.H || 380;
+    clear(svg); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var P = parseSpec(spec), g = el(svg, "g", { "font-family": FONT, fill: "currentColor", direction: "ltr" });
+    var title = String(spec.title || "").trim(), top = title ? 46 : 16;
+    if (title) el(g, "text", { x: W / 2, y: 26, "text-anchor": "middle", "font-size": 17, "font-weight": 800 }, clip(title, W - 20, 17));
+    var n = spec.type === "scatter" ? P.pts.length : P.items.length;
+    function msg(t) { el(g, "text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 15, fill: "var(--muted)" }, t); }
+    if (P.errors.length) { msg("יש בעיה בנתונים. ההסבר מופיע מתחת לגרף."); return P; }
+    if (!n) { msg("הקלידו נתונים בטבלה, והגרף יופיע כאן."); return P; }
+    if (spec.type === "pie") drawPie(g, P.items, W, H, top, o);
+    else if (spec.type === "scatter") drawScatter(g, P.pts, spec, W, H, top);
+    else { var e = drawCartesian(g, P.items, spec, W, H, top); if (e) { P.errors.push(e); msg("ציר y מתחיל גבוה מדי. ההסבר מופיע מתחת לגרף."); } }
+    return P;
+  }
+  function axisTitles(g, spec, m, iw, ih, H) {
+    var xt = String(spec.xt || "").trim(), yt = String(spec.yt || "").trim();
+    if (xt) el(g, "text", { x: m.l + iw / 2, y: H - 10, "text-anchor": "middle", "font-size": 13.5, "font-weight": 700 }, clip(xt, iw, 13.5));
+    if (yt) el(g, "text", { "text-anchor": "middle", "font-size": 13.5, "font-weight": 700, transform: "translate(17," + (m.t + ih / 2) + ") rotate(-90)" }, clip(yt, ih, 13.5));
+  }
+  function drawCartesian(g, items, spec, W, H, top) {
+    var type = spec.type, vals = items.map(function (d) { return d.v; });
+    var maxV = Math.max.apply(null, vals), minV = Math.min.apply(null, vals), ysN = toNum(spec.ys);
+    var lo, step, hi;
+    if (ysN != null) {
+      lo = ysN;
+      if (maxV <= lo) return "ציר y מתחיל ב-" + fmt(lo) + ", אבל כל הנתונים קטנים מזה או שווים לזה. הקטינו את המספר שבו הציר מתחיל.";
+      step = niceStep(maxV - lo, 5);
+    } else {
+      lo = Math.min(0, minV); step = niceStep((maxV > lo ? maxV : lo + 1) - lo, 5);
+      if (lo < 0) lo = Math.floor(lo / step) * step;
+    }
+    hi = lo + Math.max(1, Math.ceil(((maxV > lo ? maxV : lo + step) - lo) / step - 1e-9)) * step;
+    var m = { l: 66, r: 18, t: top + 18, b: 60 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var y = function (v) { return m.t + ih - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * ih; };
+    for (var k = 0; lo + k * step <= hi + step * 1e-6; k++) {
+      var tv = lo + k * step;
+      el(g, "line", { x1: m.l, x2: m.l + iw, y1: y(tv), y2: y(tv), stroke: "var(--grid)" });
+      el(g, "text", { x: m.l - 8, y: y(tv) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, fmt(tv));
+    }
+    var nI = items.length, band = iw / nI, base = m.t + ih, showVals = nI <= 14, fs = band < 36 ? 10.5 : 12.5;
+    var zeroY = y(Math.max(lo, Math.min(hi, 0)));
+    if (type === "line") {
+      var pts = items.map(function (d, i) { return [m.l + band * (i + .5), y(d.v)]; });
+      el(g, "path", { d: "M" + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("L"), fill: "none", stroke: "var(--c1)", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      items.forEach(function (d, i) {
+        var c = el(g, "circle", { cx: pts[i][0], cy: pts[i][1], r: 5, fill: "var(--c1)", stroke: "var(--paper)", "stroke-width": 2 });
+        el(c, "title", {}, d.l + ": " + fmt(d.v));
+        if (showVals) el(g, "text", { x: pts[i][0], y: pts[i][1] - 11, "text-anchor": "middle", "font-size": 12, "font-weight": 700 }, fmt(d.v));
+      });
+    } else {
+      var bw = Math.min(band * .62, 72);
+      items.forEach(function (d, i) {
+        var cx = m.l + band * (i + .5), yv = y(d.v), p;
+        if (d.v >= 0 || lo > 0) p = el(g, "path", { d: barPath(cx - bw / 2, Math.min(yv, zeroY), bw, Math.abs(zeroY - yv), 4), fill: "var(--c1)" });
+        else p = el(g, "rect", { x: cx - bw / 2, y: zeroY, width: bw, height: yv - zeroY, fill: "var(--c1)" });
+        el(p, "title", {}, d.l + ": " + fmt(d.v));
+        if (showVals) el(g, "text", { x: cx, y: (d.v >= 0 || lo > 0) ? Math.min(yv, zeroY) - 6 : yv + 15, "text-anchor": "middle", "font-size": 12, "font-weight": 700 }, fmt(d.v));
+      });
+    }
+    el(g, "line", { x1: m.l, x2: m.l + iw, y1: zeroY, y2: zeroY, stroke: "currentColor", "stroke-width": 1.5 });
+    el(g, "line", { x1: m.l, x2: m.l, y1: m.t - 6, y2: base, stroke: "currentColor", "stroke-width": 1.5 });
+    items.forEach(function (d, i) {
+      el(g, "text", { x: m.l + band * (i + .5), y: base + 19, "text-anchor": "middle", "font-size": fs }, clip(d.l, band - 2, fs));
+    });
+    axisTitles(g, spec, m, iw, ih, H);
+    return null;
+  }
+  function pctText(f) { return String(Math.round(f * 1000) / 10) + "%"; }
+  function drawPie(g, items, W, H, top, o) {
+    var tot = items.reduce(function (s, d) { return s + d.v; }, 0);
+    if (tot <= 0) { el(g, "text", { x: W / 2, y: H / 2, "text-anchor": "middle", "font-size": 15, fill: "var(--muted)" }, "סכום הערכים הוא 0, ואין מה לחלק."); return; }
+    var avail = H - top - 10, r = Math.min(avail / 2 - 24, W * 0.26), cx = W * 0.33, cy = top + avail / 2;
+    var a0 = -Math.PI / 2, P = function (a, rr) { return (cx + rr * Math.cos(a)).toFixed(2) + "," + (cy + rr * Math.sin(a)).toFixed(2); };
+    items.forEach(function (d, i) {
+      var frac = d.v / tot, a1 = a0 + frac * 2 * Math.PI, node = null;
+      if (frac >= 0.99999) node = el(g, "circle", { cx: cx, cy: cy, r: r, fill: CAT[i] });
+      else if (frac > 0) node = el(g, "path", { d: "M" + cx + "," + cy + "L" + P(a0, r) + "A" + r + "," + r + " 0 " + (frac > .5 ? 1 : 0) + " 1 " + P(a1, r) + "Z",
+        fill: CAT[i], stroke: "var(--paper)", "stroke-width": 2, "stroke-linejoin": "round" });
+      if (node) el(node, "title", {}, d.l + ": " + fmt(d.v) + (o.rawVals ? "" : " (" + pctText(frac) + ")"));
+      if (!o.noPct && frac > 0.015) {
+        var am = (a0 + a1) / 2;
+        el(g, "text", { x: cx + (r + 20) * Math.cos(am), y: cy + (r + 20) * Math.sin(am) + 4, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700 }, o.rawVals ? fmt(d.v) : pctText(frac));
+      }
+      a0 = a1;
+    });
+    if (o.rightAngle) { // סימון זווית ישרה בגזרה הראשונה (מ-12 עד 3)
+      var q = Math.min(22, r * 0.18);
+      el(g, "path", { d: "M" + cx + "," + (cy - q) + "H" + (cx + q) + "V" + cy, fill: "none", stroke: "#ffffff", "stroke-width": 2.5 });
+      el(g, "text", { x: cx + r * 0.42, y: cy - r * 0.36, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: "#ffffff" }, "90°");
+    }
+    var lx = W - 16, ly0 = cy - (items.length - 1) * 13;
+    items.forEach(function (d, i) {
+      var ly = ly0 + i * 26;
+      el(g, "rect", { x: lx - 14, y: ly - 10, width: 14, height: 14, rx: 3, fill: CAT[i] });
+      el(g, "text", { x: lx - 22, y: ly + 2, "text-anchor": "start", "font-size": 13.5, direction: "rtl" }, clip(d.l, W - cx - r - 70, 13.5) + (o.noPct ? "" : " · " + (o.rawVals ? fmt(d.v) : pctText(d.v / tot))));
+    });
+  }
+  function axisRange(mn, mx) {
+    if (mn === mx) { mn -= 1; mx += 1; }
+    var lo = (mn >= 0 && mn <= (mx - mn) * 0.6) ? 0 : mn, step = niceStep(mx - lo, 5);
+    lo = Math.floor(lo / step + 1e-9) * step;
+    var hi = Math.ceil(mx / step - 1e-9) * step; if (hi <= lo) hi = lo + step;
+    return { lo: lo, hi: hi, step: step };
+  }
+  function drawScatter(g, pts, spec, W, H, top) {
+    var X = axisRange(Math.min.apply(null, pts.map(function (p) { return p.x; })), Math.max.apply(null, pts.map(function (p) { return p.x; })));
+    var Y = axisRange(Math.min.apply(null, pts.map(function (p) { return p.y; })), Math.max.apply(null, pts.map(function (p) { return p.y; })));
+    var m = { l: 66, r: 22, t: top + 14, b: 60 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var x = function (v) { return m.l + (v - X.lo) / (X.hi - X.lo) * iw; }, y = function (v) { return m.t + ih - (v - Y.lo) / (Y.hi - Y.lo) * ih; };
+    var k, v;
+    for (k = 0; (v = Y.lo + k * Y.step) <= Y.hi + Y.step * 1e-6; k++) {
+      el(g, "line", { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: "var(--grid)" });
+      el(g, "text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, fmt(v));
+    }
+    for (k = 0; (v = X.lo + k * X.step) <= X.hi + X.step * 1e-6; k++) {
+      el(g, "line", { x1: x(v), x2: x(v), y1: m.t, y2: m.t + ih, stroke: "var(--grid)" });
+      el(g, "text", { x: x(v), y: m.t + ih + 19, "text-anchor": "middle", "font-size": 12 }, fmt(v));
+    }
+    el(g, "line", { x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih, stroke: "currentColor", "stroke-width": 1.5 });
+    el(g, "line", { x1: m.l, x2: m.l, y1: m.t - 6, y2: m.t + ih, stroke: "currentColor", "stroke-width": 1.5 });
+    if (spec.connect) {
+      var sp = pts.slice().sort(function (a, b) { return a.x - b.x; });
+      el(g, "path", { d: "M" + sp.map(function (p) { return x(p.x).toFixed(1) + "," + y(p.y).toFixed(1); }).join("L"), fill: "none", stroke: "var(--c1)", "stroke-width": 2.5, "stroke-linejoin": "round" });
+    }
+    pts.forEach(function (p) {
+      var c = el(g, "circle", { cx: x(p.x), cy: y(p.y), r: 5.5, fill: "var(--c1)", "fill-opacity": .85, stroke: "var(--paper)", "stroke-width": 1.5 });
+      el(c, "title", {}, "(" + fmt(p.x) + ", " + fmt(p.y) + ")");
+    });
+    axisTitles(g, spec, m, iw, ih, H);
+  }
+
+  // =====================================================================
+  // חלק א: דוגמאות
+  // =====================================================================
+  var CARD = { W: 480, H: 330 };
+  renderChart(document.getElementById("exBar"), { type: "bar", title: "מספר התלמידים בכל חוג", xt: "חוג", yt: "מספר תלמידים",
+    rows: [["כדורסל", 34], ["רובוטיקה", 28], ["תיאטרון", 21], ["מוזיקה", 17], ["אמנות", 12]] }, CARD);
+  renderChart(document.getElementById("exLine"), { type: "line", title: "טמפרטורה ממוצעת בעין הדר", xt: "חודש", yt: "טמפרטורה (°C)",
+    rows: [["ינו׳", 12], ["פבר׳", 13], ["מרץ", 15], ["אפר׳", 19], ["מאי", 23], ["יוני", 26], ["יולי", 28], ["אוג׳", 28], ["ספט׳", 26], ["אוק׳", 23], ["נוב׳", 18], ["דצמ׳", 14]] }, CARD);
+  renderChart(document.getElementById("exPie"), { type: "pie", title: "איך תלמידי השכבה מגיעים לבית הספר",
+    rows: [["ברגל", 35], ["אוטובוס", 30], ["רכב", 20], ["אופניים", 10], ["אחר", 5]] }, CARD);
+  (function () {
+    var VIS = [["ספט׳", 320], ["אוק׳", 410], ["נוב׳", 390], ["דצמ׳", 450], ["ינו׳", 520], ["פבר׳", 480], ["מרץ", 560], ["אפר׳", 300], ["מאי", 610], ["יוני", 640]];
+    document.getElementById("tvsgTable").innerHTML = "<tr><th>חודש</th><th>כניסות</th></tr>" + VIS.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+    renderChart(document.getElementById("tvsgChart"), { type: "line", title: "כניסות לאתר בית הספר בכל חודש", xt: "חודש", yt: "מספר כניסות", rows: VIS }, { W: 520, H: 330 });
+    var EX = { W: 520, H: 300 };
+    renderChart(document.getElementById("vtBar"), { type: "bar", title: "ענף הספורט האהוב (120 תלמידים)", xt: "ענף ספורט", yt: "מספר תלמידים",
+      rows: [["כדורגל", 38], ["כדורסל", 29], ["שחייה", 21], ["ריצה", 18], ["טניס", 14]] }, EX);
+    renderChart(document.getElementById("vtPie"), { type: "pie", title: "דרך ההגעה לבית הספר (120 תלמידים)",
+      rows: [["ברגל", 42], ["אוטובוס", 36], ["רכב", 30], ["אופניים", 12]] }, EX);
+    renderChart(document.getElementById("vtLine"), { type: "line", title: "ממוצע השכבה במבחני מתמטיקה", xt: "מבחן (חודש)", yt: "ציון ממוצע",
+      rows: [["ספט׳", 71], ["נוב׳", 74], ["ינו׳", 72], ["מרץ", 78], ["מאי", 81]] }, EX);
+    renderChart(document.getElementById("vtScatter"), { type: "scatter", title: "שעות שינה וציון במתמטיקה", xt: "שעות שינה בלילה", yt: "ציון",
+      rows: [[5.5, 62], [6, 66], [6, 72], [6.5, 70], [6.5, 64], [7, 75], [7, 79], [7, 71], [7.5, 80], [7.5, 76], [8, 84], [8, 78], [8.5, 86], [8.5, 90], [9, 88]] }, EX);
+  })();
+  renderChart(document.getElementById("exScatter"), { type: "scatter", title: "שעות למידה למבחן והציון (12 תלמידים)", xt: "שעות למידה", yt: "ציון",
+    rows: [[0.5, 52], [1, 60], [1.5, 58], [2, 67], [2.5, 64], [3, 72], [3.5, 75], [4, 71], [4.5, 82], [5, 80], [6, 88], [7, 91]] }, CARD);
+
+  (function () {
+    var box = document.getElementById("corr"), rnd = mulberry(5);
+    [["קשר חיובי", "כש-x גדל, גם y בדרך כלל גדל.", 1], ["קשר שלילי", "כש-x גדל, y בדרך כלל קטן.", -1], ["אין קשר", "הנקודות מפוזרות בלי כיוון.", 0]].forEach(function (t) {
+      var fig = document.createElement("figure"), svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 200 150"); svg.setAttribute("aria-hidden", "true");
+      el(svg, "line", { x1: 18, x2: 192, y1: 136, y2: 136, stroke: "var(--ink)", "stroke-width": 1.5 });
+      el(svg, "line", { x1: 18, x2: 18, y1: 8, y2: 136, stroke: "var(--ink)", "stroke-width": 1.5 });
+      el(svg, "text", { x: 190, y: 148, "font-size": 11, "text-anchor": "end", fill: "var(--muted)", "font-family": FONT }, "x");
+      el(svg, "text", { x: 8, y: 16, "font-size": 11, fill: "var(--muted)", "font-family": FONT }, "y");
+      for (var i = 0; i < 22; i++) {
+        var u = rnd(), b = t[2] === 0 ? rnd() : (t[2] > 0 ? u : 1 - u) * 0.8 + 0.1 + (rnd() - 0.5) * 0.28;
+        el(svg, "circle", { cx: 26 + u * 158, cy: 128 - Math.max(0, Math.min(1, b)) * 112, r: 4, fill: "var(--c1)", "fill-opacity": .85 });
+      }
+      fig.appendChild(svg);
+      var cap = document.createElement("figcaption"); cap.innerHTML = "<b>" + t[0] + "</b>" + t[1]; fig.appendChild(cap);
+      box.appendChild(fig);
+    });
+  })();
+
+  (function () {
+    var svg = document.getElementById("demoSvg"), rg = document.getElementById("demoRange"), out = document.getElementById("demoTxt"), val = document.getElementById("demoVal");
+    function go() {
+      var s = +rg.value; val.textContent = s;
+      renderChart(svg, { type: "bar", title: "נרשמים לחוג הרובוטיקה", xt: "שנה", yt: "מספר נרשמים", ys: s, rows: [["2025", 80], ["2026", 86]] }, { W: 520, H: 320 });
+      var seen = (86 - s) / (80 - s);
+      out.innerHTML = s === 0 ? "הציר מתחיל ב-0: רואים שבשנת 2026 נרשמו קצת יותר, פי 1.075 בלבד."
+        : "בגרף נראה שבשנת 2026 נרשמו פי " + ltr(fmt(seen)) + " יותר. במציאות: 86 מול 80, פי 1.075 בלבד.";
+    }
+    rg.addEventListener("input", go); go();
+
+    var HALF = { W: 400, H: 300 };
+    var CLUB = [["ספט׳", 140], ["אוק׳", 132], ["נוב׳", 125], ["דצמ׳", 118], ["ינו׳", 109], ["פבר׳", 101], ["מרץ", 96], ["אפר׳", 98], ["מאי", 101], ["יוני", 104]];
+    renderChart(document.getElementById("misCut"), { type: "line", title: "חברים במועדון השחמט", xt: "חודש", yt: "מספר חברים", ys: 95, rows: CLUB.slice(7) }, HALF);
+    renderChart(document.getElementById("misFull"), { type: "line", title: "חברים במועדון השחמט", xt: "חודש", yt: "מספר חברים", rows: CLUB }, HALF);
+    var POPY = [[2000, 400], [2010, 430], [2020, 460], [2024, 580], [2025, 640], [2026, 700]];
+    renderChart(document.getElementById("misGap"), { type: "line", title: "מספר התלמידים בבית הספר", xt: "שנה", yt: "מספר תלמידים", ys: 400,
+      rows: POPY.map(function (r) { return [String(r[0]), r[1]]; }) }, HALF);
+    renderChart(document.getElementById("misGapOk"), { type: "scatter", connect: true, title: "מספר התלמידים בבית הספר", xt: "שנה", yt: "מספר תלמידים", rows: POPY }, HALF);
+  })();
+
+  (function () {
+    var opts = [["bar", "עמודות"], ["line", "קו"], ["pie", "עוגה"], ["scatter", "פיזור"]];
+    var items = [
+      ["מספר הספרים שהושאלו מהספרייה בכל ז׳אנר: מתח, פנטזיה, מדע בדיוני, רומן וקומיקס.", "bar",
+       "<b>עמודות</b>: משווים כמות בין קטגוריות נפרדות (ז׳אנרים)."],
+      ["המשקל של תינוק בכל חודש בשנה הראשונה שלו.", "line",
+       "<b>קו</b>: אותו נתון נמדד שוב ושוב לאורך זמן, ורוצים לראות את המגמה."],
+      ["איך מתחלק כל התקציב של מועצת התלמידים: טיולים, מסיבות, ציוד ותרומות.", "pie",
+       "<b>עוגה</b>: שלם אחד (כל התקציב) שמתחלק לארבעה חלקים."],
+      ["מספר התושבים בכל אחת משש הערים במחוז.", "bar",
+       "<b>עמודות</b>: ״עיר״ הוא משתנה איכותי, ולכל עיר יש מספר. הערים לא מרכיבות ״שלם״ שמעניין אותנו, ואין ביניהן סדר של זמן."],
+      ["האם יש קשר בין הגובה של תלמיד לבין מידת הנעליים שלו?", "scatter",
+       "<b>פיזור</b>: לכל תלמיד יש שני מספרים, ובודקים אם יש קשר ביניהם."]
+    ];
+    var box = document.getElementById("checks");
+    items.forEach(function (it, i) {
+      var d = document.createElement("div"); d.className = "check";
+      d.innerHTML = "<p><b>" + (i + 1) + ".</b> " + it[0] + '</p><div class="opts">' +
+        opts.map(function (o) { return '<button type="button" class="ghost" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + '</div><div class="fb"></div>';
+      var fb = d.querySelector(".fb");
+      Array.prototype.forEach.call(d.querySelectorAll("button"), function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.dataset.v === it[1];
+          fb.className = "fb on " + (ok ? "ok" : "no");
+          fb.innerHTML = (ok ? "✔ נכון. " : "✘ לא בדיוק. התשובה: ") + it[2];
+        });
+      });
+      box.appendChild(d);
+    });
+  })();
+
+  // =====================================================================
+  // שמירה בדפדפן
+  // =====================================================================
+  // גרסת הדף: משנים את המספר בכל פעם שמחלקים גרסה חדשה, וכל התשובות מגרסאות קודמות נמחקות
+  var VER = "v5";
+  var KEY = "graphs-answers-" + VER, SENT_KEY = "graphs-submitted-" + VER, saved = {};
+  // מוחק תשובות שנשמרו בגרסאות קודמות של הדף
+  try {
+    for (var li = localStorage.length - 1; li >= 0; li--) {
+      var lk = localStorage.key(li);
+      if (/^graphs-(answers|submitted)/.test(lk) && lk !== KEY && lk !== SENT_KEY) localStorage.removeItem(lk);
+    }
+  } catch (e) {}
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+  var submitted = false;
+
+  // =====================================================================
+  // חלק ב: שאלות אמריקאיות
+  // =====================================================================
+  var LET = ["א", "ב", "ג", "ד"];
+  var MC = [
+    { q: "הנהלת בית הספר רוצה להראות איך השתנה, חודש אחרי חודש, מספר התלמידים שמגיעים לבית הספר באופניים במהלך השנה. איזה גרף הכי מתאים?",
+      o: ["גרף עוגה", "גרף קו", "גרף פיזור", "אף גרף, מספיקה טבלה"], a: 1,
+      ex: "הנתון משתנה לאורך זמן (חודשים ברצף), ולכן <b>גרף קו</b>: רואים בו בקלות עליות, ירידות ומגמה. עוגה מתאימה לחלקים של שלם, ולא לשינוי בזמן." },
+    { q: "בסקר שאלו 400 תלמידים באיזו רשת חברתית הם משתמשים הכי הרבה, וכל תלמיד בחר תשובה אחת. רוצים להראות איזה <b>חלק מכלל התלמידים</b> בחר בכל רשת. איזה גרף הכי מתאים?",
+      o: ["גרף קו", "גרף פיזור", "גרף עוגה", "אף גרף, מספיקה טבלה"], a: 2,
+      ex: "״רשת חברתית״ היא משתנה איכותי, וכל תלמיד בחר תשובה אחת, ולכן כל התשובות יחד הן השלם (100%). כדי להראות חלק משלם, עם מעט קטגוריות, מתאים <b>גרף עוגה</b>. גם גרף עמודות אפשרי, אבל היא לא בין התשובות." },
+    { q: "רוצים לבדוק אם יש קשר בין מספר השעות שתלמיד ישן בלילה לבין הציון שלו במבחן למחרת. לכל תלמיד יש שני מספרים. איזה גרף הכי מתאים?",
+      o: ["גרף עמודות", "גרף עוגה", "גרף קו", "גרף פיזור"], a: 3,
+      ex: "כשבודקים קשר בין שני נתונים כמותיים, כל תלמיד הוא נקודה אחת (x הוא שעות השינה, y הוא הציון). הצורה של ענן הנקודות ב<b>גרף פיזור</b> מראה אם יש קשר." },
+    { q: "בשאלון לתלמידים יש ארבע שאלות. איזו מהן אוספת נתון <b>איכותי</b>?",
+      o: ["מהו ענף הספורט האהוב עליך?", "מה הגובה שלך בס״מ?", "כמה אחים ואחיות יש לך?", "כמה דקות לוקח לך להגיע לבית הספר?"], a: 0,
+      ex: "התשובה ל״ענף ספורט אהוב״ היא שם של קטגוריה (כדורגל, שחייה...), ולא מספר, ולכן זה משתנה <b>איכותי</b>. גובה, מספר אחים וזמן הם מספרים, ולכן הם משתנים כמותיים. כדי להציג נתון איכותי בגרף, סופרים כמה בחרו בכל קטגוריה ובונים גרף עמודות או עוגה." },
+    { q: "בגרף נראה שקנטינה ב' מכרה בערך פי 4 יותר כריכים מקנטינה א'. מה נכון?",
+      fig: { type: "bar", title: "כריכים שנמכרו בשבוע", xt: "קנטינה", yt: "מספר כריכים", ys: 100, rows: [["קנטינה א׳", 102], ["קנטינה ב׳", 108]] },
+      o: ["הגרף נכון: קנטינה ב' באמת מכרה פי 4 יותר", "הבעיה היא שחסר בגרף מקרא", "ציר y מתחיל ב-100 ולא ב-0, ולכן ההבדל נראה הרבה יותר גדול ממה שהוא באמת", "הבעיה היא שהיה צריך להשתמש בגרף קו"], a: 2,
+      ex: "קנטינה א' מכרה 102 כריכים, וקנטינה ב' מכרה 108. היחס האמיתי הוא " + ltr("108 ÷ 102 ≈ 1.06") + ", כלומר רק כ-6% יותר. בגלל שציר y מתחיל ב-100, רואים רק את ״הקצה״ של העמודות: 2 מול 8." },
+    { q: "יואב הציג את מספר התלמידים בכל חוג (כדורסל, תיאטרון, רובוטיקה, מוזיקה) בגרף קו. למה זו בחירה לא טובה?",
+      o: ["כי גרף קו מתאים רק לאחוזים", "כי בגרף קו אסור שיהיו יותר משלוש נקודות", "כי חוג הוא משתנה כמותי",
+          "כי חוג הוא משתנה איכותי: אין ״ערכים באמצע״ בין שני חוגים, והסדר שלהם שרירותי, ולכן לקו אין משמעות"], a: 3,
+      ex: "הקו בגרף קו מראה רצף ושינוי, ולכן מתאים כשעל ציר x יש זמן. חוגים הם קטגוריות (משתנה <b>איכותי</b>): אין משהו ״בין״ כדורסל לתיאטרון, ואם מחליפים את הסדר שלהם ה״מגמה״ משתנה. לנתונים כאלה מתאים <b>גרף עמודות</b>." },
+    { q: "בגרף העוגה, לגזרה ״אוטובוס״ יש זווית של 90°. איזה אחוז מהתלמידים מגיעים באוטובוס?",
+      fig: { type: "pie", title: "דרך ההגעה לבית הספר", rows: [["אוטובוס", 25], ["ברגל", 40], ["רכב", 20], ["אופניים", 15]] }, figO: { noPct: true, rightAngle: true },
+      o: ["9%", "25%", "50%", "90%"], a: 1,
+      ex: "העוגה כולה היא 360°, שהם 100%. לכן " + ltr("90 ÷ 360 = 0.25") + ", כלומר 25%. אפשר גם לזכור שכל 1% הוא 3.6°." },
+    { q: "מה אפשר להסיק מגרף הפיזור?",
+      fig: { type: "scatter", title: "שעות מסך ושעות שינה (14 תלמידים)", xt: "שעות מסך ביום", yt: "שעות שינה בלילה",
+        rows: [[1, 8.8], [1.5, 8.5], [2, 8.6], [2.5, 8], [3, 8.2], [3.5, 7.6], [4, 7.5], [4.5, 7.8], [5, 7], [5.5, 6.8], [6, 6.9], [6.5, 6.3], [7, 6.1], [8, 5.8]] },
+      o: ["יש קשר שלילי: ככל שיש יותר שעות מסך, בדרך כלל ישנים פחות", "יש קשר חיובי: ככל שיש יותר שעות מסך, ישנים יותר", "אין שום קשר בין שעות המסך לשעות השינה", "הגרף מוכיח ששעות המסך הן הסיבה לכך שהתלמידים ישנים פחות"], a: 0,
+      ex: "הנקודות יורדות משמאל לימין, ולכן הקשר <b>שלילי</b>. אבל קשר הוא לא הוכחה לסיבה: אולי תלמידים שהולכים לישון מאוחר פשוט נשארים יותר זמן מול מסך, או שיש סיבה שלישית, כמו עומס שיעורי בית." },
+    { q: "לפי הגרף, בין אילו שני חודשים הייתה <b>העלייה</b> הגדולה ביותר במספר המבקרים?",
+      fig: { type: "line", title: "מבקרים בספריית בית הספר בכל חודש", xt: "חודש", yt: "מספר מבקרים",
+        rows: [["ספט׳", 120], ["אוק׳", 150], ["נוב׳", 140], ["דצמ׳", 210], ["ינו׳", 200], ["פבר׳", 180], ["מרץ", 260], ["אפר׳", 230], ["מאי", 190], ["יוני", 90]] },
+      o: ["ספטמבר ואוקטובר", "נובמבר ודצמבר", "פברואר ומרץ", "מאי ויוני"], a: 2,
+      ex: "העלייה הגדולה ביותר היא בקטע הכי תלול שעולה: מ-180 בפברואר ל-260 במרץ, עלייה של 80. בין נובמבר לדצמבר העלייה היא 70, ובין מאי ליוני יש בכלל ירידה (הירידה הגדולה ביותר, 100)." },
+    { q: "נועה רוצה להציג את ממוצע הציונים במתמטיקה בכל אחת מחמש כיתות י', והיא בחרה בגרף עוגה. מה הבעיה?",
+      o: ["אין בעיה, עוגה מתאימה לכל סוג של נתונים", "עוגה מתאימה רק לנתונים שנאספו לאורך זמן", "חמש קטגוריות הן יותר מדי לעוגה",
+          "הממוצעים של הכיתות הם לא חלקים של שלם אחד, ולסכום שלהם אין משמעות. עדיף גרף עמודות"], a: 3,
+      ex: "בעוגה כל גזרה היא חלק מהשלם, והחלקים יחד הם 100%. ממוצעים של כיתות לא מרכיבים שלם: לסכום של חמישה ממוצעים אין משמעות. כדי להשוות בין כיתות משתמשים ב<b>גרף עמודות</b>. חמש קטגוריות דווקא בסדר לעוגה." }
+  ];
+  (function () {
+    var box = document.getElementById("mcBox");
+    MC.forEach(function (q, i) {
+      var d = document.createElement("div"); d.className = "q mc"; d.dataset.col = "אמריקאית " + (i + 1); d.dataset.i = i;
+      var h = '<p><span class="num">' + (i + 1) + ".</span>" + q.q + "</p>";
+      if (q.fig) h += '<div class="mcfig"><svg class="chart" role="img" aria-label="הגרף של שאלה ' + (i + 1) + '"></svg></div>';
+      h += '<div class="opts">' + q.o.map(function (t, j) {
+        return '<label class="opt"><input type="radio" name="mc' + i + '" value="' + j + '"><span class="let">' + LET[j] + ".</span><span>" + t + "</span></label>"; }).join("") + "</div>";
+      h += '<span class="mark"></span><div class="ex">' + q.ex + "</div>";
+      d.innerHTML = h; box.appendChild(d);
+      if (q.fig) renderChart(d.querySelector("svg"), q.fig, Object.assign({ W: 560, H: 320 }, q.figO || {}));
+      if (saved["mc" + i] != null) { var r = d.querySelector('input[value="' + saved["mc" + i] + '"]'); if (r) r.checked = true; }
+      if (saved["mc" + i] != null) markMC(d);
+      d.addEventListener("change", function (e) {
+        if (e.target.name !== "mc" + i || d.classList.contains("answered")) return;
+        saved["mc" + i] = e.target.value; persist(); markMC(d); mcProgress();
+      });
+    });
+    mcProgress();
+  })();
+  // משוב מיידי: מסמן את התשובה הנכונה ואת הבחירה, ונועל את השאלה
+  function markMC(d) {
+    var q = MC[+d.dataset.i], ch = d.querySelector("input:checked"), v = ch ? +ch.value : -1;
+    d.classList.add("answered");
+    Array.prototype.forEach.call(d.querySelectorAll("label.opt"), function (l, j) {
+      l.classList.toggle("right", j === q.a); l.classList.toggle("wrong", j === v && v !== q.a);
+      l.querySelector("input").disabled = true;
+    });
+    var m = d.querySelector(".mark");
+    m.className = "mark " + (v === q.a ? "ok" : "no");
+    m.textContent = v === q.a ? "✔ נכון!" : (v < 0 ? "✘ לא נבחרה תשובה. " : "✘ לא נכון. ") + "התשובה הנכונה היא " + LET[q.a] + ".";
+  }
+  function mcProgress() {
+    var done = 0, ok = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(".mc"), function (d) {
+      var ch = d.querySelector("input:checked"); if (!ch) return; done++; if (+ch.value === MC[+d.dataset.i].a) ok++;
+    });
+    document.getElementById("mcBar").textContent = done ? "עניתם על " + done + " מתוך 10 שאלות. תשובות נכונות: " + ok + "." : "עוד לא עניתם על אף שאלה.";
+  }
+
+  // =====================================================================
+  // חלק ג: נתוני המשימות
+  // =====================================================================
+  var RECYCLE = [["ספט׳", 42], ["אוק׳", 48], ["נוב׳", 55], ["דצמ׳", 51], ["ינו׳", 63], ["פבר׳", 70], ["מרץ", 76], ["אפר׳", 68]];
+  var TRAVEL = [["ברגל", 70], ["אוטובוס", 60], ["רכב", 40], ["אופניים וקורקינט", 20], ["אחר", 10]];
+  var SP = ["כדורגל", "שחייה", "כדורסל", "כדורגל", "ריצה", "כדורסל", "כדורגל", "טניס", "שחייה", "כדורגל", "כדורסל", "ריצה", "כדורגל", "כדורסל", "שחייה",
+            "כדורגל", "כדורגל", "ריצה", "כדורסל", "טניס", "כדורגל", "שחייה", "כדורסל", "כדורגל", "ריצה", "כדורסל", "שחייה", "כדורגל", "כדורסל", "כדורגל"];
+  var SPORTS = ["כדורגל", "כדורסל", "שחייה", "ריצה", "טניס"];
+  var FREQ = SPORTS.map(function (s) { return SP.filter(function (v) { return v === s; }).length; });
+  var READ = [[1, 58], [2, 62], [2, 70], [3, 65], [4, 75], [5, 72], [5, 84], [6, 80], [7, 88], [8, 85]];
+  var TSV = {};
+  function fillTable(id, head, rows) {
+    var t = document.getElementById(id), h = "<tr>" + head.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>";
+    rows.forEach(function (r) { h += "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; });
+    t.innerHTML = h; TSV[id] = [head].concat(rows).map(function (r) { return r.join("\t"); }).join("\r\n");
+  }
+  fillTable("src1", ["חודש", "משקל (ק״ג)"], RECYCLE);
+  fillTable("src2", ["דרך הגעה", "מספר תלמידים"], TRAVEL.concat([["סה״כ", 200]]));
+  TSV.src2 = [["דרך הגעה", "מספר תלמידים"]].concat(TRAVEL).map(function (r) { return r.join("\t"); }).join("\r\n");
+  fillTable("src4", ["שעות קריאה בשבוע (x)", "ציון בהבנת הנקרא (y)"], READ);
+  document.getElementById("spChips").innerHTML = SP.map(function (v) { return "<span>" + v + "</span>"; }).join("");
+  TSV.sp = ["ענף"].concat(SP).join("\r\n");
+
+  (function () {
+    var box = document.getElementById("pctBoxes");
+    box.innerHTML = TRAVEL.map(function (r) {
+      return "<label>" + r[0] + ' (%)<input type="text" class="nbox" data-col="ג2.2 אחוז ' + r[0] + '" data-ans="' + (r[1] / 2) + '" data-tol="0.05"></label>'; }).join("");
+    box = document.getElementById("freqBoxes");
+    box.innerHTML = SPORTS.map(function (s, i) {
+      return "<label>" + s + '<input type="text" class="nbox" data-col="ג3.1 מספר תלמידים ' + s + '" data-ans="' + FREQ[i] + '" data-tol="0"></label>'; }).join("");
+    var kind = document.querySelector('input[data-col="ג3.1 סוג המשתנה"]'); kind.dataset.anstext = "איכותי";
+  })();
+
+  function copyText(btn, tsv) {
+    var label = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    function done(ok) { btn.textContent = ok ? "✔ הועתק! עכשיו לחצו על התא הראשון והדביקו (Ctrl+V)" : "ההעתקה נכשלה. סמנו את הנתונים והעתיקו ידנית"; btn.classList.toggle("ok", ok);
+      setTimeout(function () { btn.textContent = label; btn.classList.remove("ok"); }, 2800); }
+    function fallback() { var ta = document.createElement("textarea"); ta.value = tsv; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); done(ok); }
+    try { if (navigator.clipboard) navigator.clipboard.writeText(tsv).then(function () { done(true); }, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy],[data-copytext]"), function (b) {
+    b.addEventListener("click", function () { copyText(b, TSV[b.dataset.copy || b.dataset.copytext]); });
+  });
+
+  // =====================================================================
+  // כלי בניית הגרף
+  // =====================================================================
+  var COLHEAD = { bar: ["קטגוריה", "ערך"], line: ["זמן", "ערך"], pie: ["קטגוריה", "ערך או אחוז"], scatter: ["x", "y"] };
+  var BUILDERS = [];
+  function emptyRows(n) { var r = []; for (var i = 0; i < n; i++) r.push(["", ""]); return r; }
+  function summary(st, P) {
+    var data = st.type === "scatter" ? P.pts.map(function (p) { return "(" + p.x + ", " + p.y + ")"; }) : P.items.map(function (d) { return d.l + "=" + d.v; });
+    if (!data.length) return "";
+    var parts = ["סוג: " + TYPES[st.type], "כותרת: " + (String(st.title || "").trim() || "אין")];
+    if (st.type !== "pie") { parts.push("ציר x: " + (String(st.xt || "").trim() || "אין")); parts.push("ציר y: " + (String(st.yt || "").trim() || "אין")); }
+    if (st.type === "bar" || st.type === "line") parts.push("ציר y מתחיל ב-" + (toNum(st.ys) != null ? toNum(st.ys) : 0));
+    parts.push("נתונים: " + data.join("; "));
+    return parts.join(" | ");
+  }
+  function savePng(svg, name) {
+    try {
+      var cs = getComputedStyle(document.documentElement), vb = svg.viewBox.baseVal, sc = 2;
+      var s = new XMLSerializer().serializeToString(svg);
+      s = s.replace(/var\((--[\w-]+)\)/g, function (_, v) { return cs.getPropertyValue(v).trim() || "#000"; }).replace(/currentColor/g, cs.getPropertyValue("--ink").trim());
+      if (!/xmlns=/.test(s)) s = s.replace("<svg", '<svg xmlns="' + NS + '"');
+      s = s.replace(/<svg([^>]*)>/, '<svg$1 width="' + vb.width + '" height="' + vb.height + '"><rect width="100%" height="100%" fill="' + cs.getPropertyValue("--paper").trim() + '"/>');
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"); c.width = vb.width * sc; c.height = vb.height * sc;
+        var ctx = c.getContext("2d"); ctx.scale(sc, sc); ctx.drawImage(img, 0, 0);
+        var a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+    } catch (e) { alert("לא הצלחתי לשמור תמונה. אפשר לצלם את המסך."); }
+  }
+
+  function makeBuilder(root, cfg) {
+    var st = null;
+    try { if (saved["b:" + cfg.id]) st = JSON.parse(JSON.stringify(saved["b:" + cfg.id])); } catch (e) { st = null; }
+    if (!st || !Array.isArray(st.rows) || !TYPES[st.type]) st = JSON.parse(JSON.stringify(cfg.init));
+    if (!st.rows.length) st.rows.push(["", ""]);
+    root.classList.add("builder");
+    root.innerHTML =
+      '<div class="btypes" role="group" aria-label="סוג הגרף"><span class="blbl">סוג הגרף:</span>' +
+        Object.keys(TYPES).map(function (t) { return '<button type="button" data-t="' + t + '" aria-pressed="false">' + TYPES[t] + "</button>"; }).join("") + "</div>" +
+      '<div class="bfields">' +
+        '<label>כותרת הגרף<input type="text" data-f="title" placeholder="מה רואים בגרף?"></label>' +
+        '<label data-hide="pie">כותרת ציר x<input type="text" data-f="xt" placeholder="מה יש על ציר x?"></label>' +
+        '<label data-hide="pie">כותרת ציר y<input type="text" data-f="yt" placeholder="כולל יחידות"></label>' +
+        '<label data-hide="pie scatter">ציר y מתחיל ב-<input type="text" data-f="ys" class="nbox" placeholder="0"></label>' +
+      "</div>" +
+      '<div class="bmain"><div class="btable"><table><thead></thead><tbody></tbody></table>' +
+        '<p class="pastehint">📋 העתקתם טבלה? לחצו על התא הראשון ״הדביקו כאן״ והקישו <span class="ltr">Ctrl+V</span>.</p>' +
+        '<div class="brow"><button type="button" class="ghost" data-act="add">+ שורה</button><button type="button" class="ghost" data-act="clear">ניקוי הטבלה</button></div></div>' +
+        '<div class="bchart"><svg class="chart" role="img" aria-label="הגרף שבניתם"></svg><ul class="bwarn" aria-live="polite"></ul>' +
+        '<button type="button" class="ghost" data-act="png">שמירת הגרף כתמונה</button></div></div>' +
+      '<ul class="bchecks"></ul>';
+    var thead = root.querySelector("thead"), tbody = root.querySelector("tbody"), svg = root.querySelector("svg"),
+        warn = root.querySelector(".bwarn"), checks = root.querySelector(".bchecks");
+    var typeOut = document.createElement("input"), graphOut = document.createElement("input");
+    typeOut.type = graphOut.type = "hidden";
+    typeOut.dataset.col = cfg.label + " סוג הגרף"; graphOut.dataset.col = cfg.label + " הגרף שנבנה";
+    root.appendChild(typeOut); root.appendChild(graphOut);
+    var api = { cfg: cfg, checks: checks, svg: svg, P: null, st: function () { return st; } };
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-f]"), function (inp) {
+      inp.value = st[inp.dataset.f] == null ? "" : st[inp.dataset.f];
+      inp.addEventListener("input", function () { st[inp.dataset.f] = inp.value; update(); });
+    });
+    function setType() {
+      Array.prototype.forEach.call(root.querySelectorAll(".btypes button"), function (b) { b.setAttribute("aria-pressed", b.dataset.t === st.type ? "true" : "false"); });
+      Array.prototype.forEach.call(root.querySelectorAll("[data-hide]"), function (l) { l.style.display = l.dataset.hide.split(" ").indexOf(st.type) >= 0 ? "none" : ""; });
+    }
+    root.querySelector(".btypes").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-t]"); if (!b) return;
+      st.type = b.dataset.t; setType(); buildTable(); update();
+    });
+    function buildTable() {
+      var h = COLHEAD[st.type];
+      thead.innerHTML = "<tr><th>#</th><th>" + h[0] + "</th><th>" + h[1] + "</th><th></th></tr>";
+      clear(tbody);
+      st.rows.forEach(function (r, i) {
+        var tr = document.createElement("tr"), td0 = document.createElement("td");
+        td0.className = "n"; td0.textContent = i + 1; tr.appendChild(td0);
+        [0, 1].forEach(function (c) {
+          var td = document.createElement("td"), inp = document.createElement("input");
+          inp.type = "text"; inp.value = r[c] == null ? "" : r[c]; inp.dataset.r = i; inp.dataset.c = c;
+          if (c === 1 || st.type === "scatter") inp.className = "v";
+          inp.setAttribute("aria-label", "שורה " + (i + 1) + ", " + h[c]);
+          if (i === 0 && c === 0) { inp.classList.add("first"); inp.placeholder = "הדביקו כאן"; }
+          td.appendChild(inp); tr.appendChild(td);
+        });
+        var tdx = document.createElement("td"), bx = document.createElement("button");
+        bx.type = "button"; bx.className = "x"; bx.textContent = "✕"; bx.title = "מחיקת השורה"; bx.dataset.del = i;
+        tdx.appendChild(bx); tr.appendChild(tdx); tbody.appendChild(tr);
+      });
+    }
+    tbody.addEventListener("input", function (e) {
+      var t = e.target; if (t.dataset.r == null) return;
+      st.rows[+t.dataset.r][+t.dataset.c] = t.value; update();
+    });
+    tbody.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-del]"); if (!b) return;
+      st.rows.splice(+b.dataset.del, 1); if (!st.rows.length) st.rows.push(["", ""]); buildTable(); update();
+    });
+    tbody.addEventListener("paste", function (e) {
+      var t = e.target; if (t.dataset.r == null) return;
+      var txt = (e.clipboardData || window.clipboardData).getData("text");
+      if (!/[\t\n]/.test(txt)) return;
+      e.preventDefault();
+      var lines = txt.replace(/\r/g, "").split("\n");
+      while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+      var r0 = +t.dataset.r, c0 = +t.dataset.c;
+      if (lines.length > 1) {
+        var first = lines[0].split("\t"), probe = c0 === 0 ? first[1] : first[0];
+        if (probe != null && toNum(probe) == null && (c0 === 1 || st.type === "scatter" || first.length > 1)) lines.shift();
+      }
+      lines.forEach(function (ln, k) {
+        var cells = ln.split("\t"), r = r0 + k;
+        while (st.rows.length <= r) st.rows.push(["", ""]);
+        cells.slice(0, 2 - c0).forEach(function (v, j) { st.rows[r][c0 + j] = v.trim(); });
+      });
+      buildTable(); update();
+    });
+    var armed = null;
+    root.querySelector(".bmain").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b) return;
+      if (b.dataset.act === "add") {
+        st.rows.push(["", ""]); buildTable(); update();
+        var ins = tbody.querySelectorAll("input"); ins[ins.length - 2].focus();
+      } else if (b.dataset.act === "clear") {
+        if (armed) { clearTimeout(armed); armed = null; b.textContent = "ניקוי הטבלה"; st.rows = emptyRows(3); buildTable(); update(); }
+        else { b.textContent = "לחצו שוב כדי לנקות"; armed = setTimeout(function () { armed = null; b.textContent = "ניקוי הטבלה"; }, 3000); }
+      } else if (b.dataset.act === "png") savePng(svg, "גרף-" + cfg.label + ".png");
+    });
+
+    function update(noSave) {
+      var P = api.P = renderChart(svg, st), list = [];
+      var has = (st.type === "scatter" ? P.pts.length : P.items.length) > 0 && !P.errors.length;
+      P.errors.forEach(function (t) { list.push(["err", t]); });
+      P.warnings.forEach(function (t) { list.push(["", t]); });
+      if (has) {
+        if (!String(st.title || "").trim()) list.push(["", "לגרף חסרה כותרת."]);
+        if (st.type !== "pie" && (!String(st.xt || "").trim() || !String(st.yt || "").trim())) list.push(["", "חסרה כותרת לאחד הצירים. כתבו גם יחידות, למשל ״זמן (דקות)״."]);
+        var ys = toNum(st.ys);
+        if (st.type === "bar" && ys != null && ys !== 0) list.push(["", "שימו לב: ציר y לא מתחיל ב-0. כך ההבדלים בין העמודות נראים גדולים יותר ממה שהם באמת."]);
+        if (st.type === "line" && P.items.length < 3) list.push(["", "בגרף קו בדרך כלל יש לפחות 3 נקודות זמן."]);
+        if (!list.length) list.push(["ok", "✔ לגרף יש כותרת, כותרות לצירים ונתונים."]);
+      }
+      warn.innerHTML = list.map(function (w) { return '<li class="' + w[0] + '"></li>'; }).join("");
+      Array.prototype.forEach.call(warn.children, function (li, i) { li.textContent = list[i][1]; });
+      typeOut.value = has ? TYPES[st.type] : "";
+      graphOut.value = has ? summary(st, P) : "";
+      if (!noSave) { saved["b:" + cfg.id] = st; persist(); }
+      if (submitted) grade(true);
+    }
+    setType(); buildTable(); update(true);
+    BUILDERS.push(api);
+    return api;
+  }
+
+  function vals(P) { return P.items.map(function (d) { return d.v; }); }
+  function seqEq(a, b, tol) { return a.length === b.length && a.every(function (v, i) { return Math.abs(v - b[i]) <= (tol || 1e-9); }); }
+  function hasTitles(st, axes) { var t = function (k) { return !!String(st[k] || "").trim(); }; return t("title") && (!axes || (t("xt") && t("yt"))); }
+  function chk(ok, t) { return { ok: !!ok, t: t }; }
+
+  makeBuilder(document.getElementById("b1"), { id: "t1", label: "ג1.1",
+    init: { type: "bar", rows: emptyRows(3), title: "", xt: "", yt: "", ys: "" },
+    check: function (st, P) { return [
+      chk(st.type === "line", "סוג הגרף: גרף קו, כי הנתונים משתנים לאורך זמן"),
+      chk(seqEq(vals(P), RECYCLE.map(function (r) { return r[1]; })), "הנתונים בטבלה תואמים למקור: 8 חודשים, לפי הסדר"),
+      chk(hasTitles(st, true), "יש כותרת לגרף וכותרות לשני הצירים")]; } });
+
+  makeBuilder(document.getElementById("b2"), { id: "t2", label: "ג2.1",
+    init: { type: "bar", rows: emptyRows(3), title: "", xt: "", yt: "", ys: "" },
+    check: function (st, P) {
+      var v = vals(P).slice().sort(function (a, b) { return b - a; }), want = [70, 60, 40, 20, 10], tv = v.reduce(function (s, x) { return s + x; }, 0);
+      var ok = v.length === 5 && tv > 0 && v.every(function (x, i) { return Math.abs(x / tv - want[i] / 200) < 0.004; });
+      return [chk(st.type === "pie", "סוג הגרף: גרף עוגה, כי מראים חלק משלם"),
+        chk(ok, "הנתונים: 5 דרכי הגעה, כמו בטבלת המקור"),
+        chk(hasTitles(st, false), "יש כותרת לגרף")]; } });
+
+  makeBuilder(document.getElementById("b3"), { id: "t3", label: "ג3.2",
+    init: { type: "bar", rows: emptyRows(3), title: "", xt: "", yt: "", ys: "" },
+    check: function (st, P) {
+      var v = vals(P), want = FREQ.slice().sort(function (a, b) { return b - a; });
+      var desc = v.length > 1 && v.every(function (x, i) { return i === 0 || x <= v[i - 1]; });
+      return [chk(st.type === "bar", "סוג הגרף: גרף עמודות, כי ״ענף״ הוא משתנה איכותי"),
+        chk(seqEq(v.slice().sort(function (a, b) { return b - a; }), want), "מספר התלמידים בכל ענף נכון (5 ענפים)"),
+        chk(desc, "העמודות מסודרות מהגבוהה לנמוכה"),
+        chk(hasTitles(st, true), "יש כותרת לגרף וכותרות לשני הצירים")]; } });
+
+  makeBuilder(document.getElementById("b4"), { id: "t4", label: "ג4.1",
+    init: { type: "bar", rows: emptyRows(3), title: "", xt: "", yt: "", ys: "" },
+    check: function (st, P) {
+      var key = function (p) { return p[0] + ":" + p[1]; };
+      var got = P.pts.map(function (p) { return key([p.x, p.y]); }).sort().join("|"), want = READ.map(key).sort().join("|");
+      return [chk(st.type === "scatter", "סוג הגרף: גרף פיזור, כי בודקים קשר בין שני נתונים כמותיים"),
+        chk(st.type === "scatter" && got === want, "10 הנקודות תואמות למקור (x = שעות קריאה, y = ציון)"),
+        chk(hasTitles(st, true), "יש כותרת לגרף וכותרות לשני הצירים")]; } });
+
+  makeBuilder(document.getElementById("b5"), { id: "t5", label: "ג5.2",
+    init: { type: "bar", rows: [["מועמד א׳", "48"], ["מועמד ב׳", "52"]], title: "תוצאות הבחירות למועצת התלמידים", xt: "מועמד", yt: "מספר קולות", ys: "0" },
+    check: function (st, P) { var ys = toNum(st.ys); return [
+      chk(st.type === "bar", "סוג הגרף: גרף עמודות"),
+      chk(seqEq(vals(P), [48, 52]), "הנתונים לא שונו: 48 ו-52 קולות"),
+      chk(st.type === "bar" && ys != null && Math.abs(ys - 45) <= 0.5, "ציר y מתחיל ב-45, כמו שהתבקשתם")]; } });
+
+  // ---------- שמירת שדות טקסט ומספרים ----------
+  [["stName", "_name"], ["stClass", "_cls"]].forEach(function (p) {
+    var inp = document.getElementById(p[0]); if (saved[p[1]]) inp.value = saved[p[1]];
+    inp.addEventListener("input", function () { saved[p[1]] = inp.value; persist(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("textarea[data-k]"), function (t) {
+    if (saved[t.dataset.k]) t.value = saved[t.dataset.k];
+    t.addEventListener("input", function () { saved[t.dataset.k] = t.value; persist(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("input.nbox[data-col]"), function (t) {
+    var k = "c:" + t.dataset.col; if (saved[k] != null) t.value = saved[k];
+    t.addEventListener("input", function () { saved[k] = t.value; persist(); if (submitted) grade(true); });
+  });
+
+  // =====================================================================
+  // בדיקה אוטומטית
+  // =====================================================================
+  function grade(show) {
+    var mc = 0, auto = 0, autoTot = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(".mc"), function (d) {
+      var q = MC[+d.dataset.i], ch = d.querySelector("input:checked"), v = ch ? +ch.value : -1;
+      if (v === q.a) mc++;
+      if (show) markMC(d);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("input[data-ans],input[data-anstext]"), function (inp) {
+      var good, want;
+      if (inp.dataset.anstext) { want = inp.dataset.anstext; good = inp.value.trim().indexOf(want.slice(0, 4)) >= 0; }
+      else { want = +inp.dataset.ans; var tol = inp.dataset.tol != null ? +inp.dataset.tol : 0.015, got = toNum(inp.value); good = got != null && Math.abs(got - want) <= tol + 1e-9; }
+      autoTot++; if (good) auto++;
+      if (!show) return;
+      inp.classList.toggle("okc", good); inp.classList.toggle("noc", !good);
+      var m = inp.parentNode.querySelector(".mark");
+      if (!m) { m = document.createElement("span"); inp.parentNode.appendChild(m); }
+      m.className = "mark " + (good ? "ok" : "no"); m.innerHTML = good ? "✔" : "✘ התשובה: " + ltr(String(want));
+    });
+    BUILDERS.forEach(function (b) {
+      var res = b.cfg.check(b.st(), b.P), hasData = (b.P.items.length || b.P.pts.length) && !b.P.errors.length;
+      if (!hasData) res = res.map(function (r) { return { ok: false, t: r.t }; }); // גרף ריק לא מקבל ניקוד
+      res.forEach(function (r) { autoTot++; if (r.ok) auto++; });
+      if (!show) return;
+      b.checks.innerHTML = res.map(function (r) { return '<li class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "✔ " : "✘ ") + r.t + "</li>"; }).join("");
+    });
+    if (show) document.getElementById("score").textContent = "שאלות אמריקאיות: " + mc + " נכונות מתוך 10. בדיקות אוטומטיות בחלק ג': " + auto + " מתוך " + autoTot + ". התשובות המילוליות ייבדקו על ידי המורה.";
+    return { mc: mc, auto: auto, autoTot: autoTot };
+  }
+
+  // =====================================================================
+  // תשובות (מוצגות אחרי ההגשה)
+  // =====================================================================
+  var ANSWERS = {
+    c1_1: "<p>המתאים ביותר הוא <b>גרף קו</b>, כי זו מדידה שחוזרת כל חודש, לפי סדר הזמן. על ציר x החודשים לפי הסדר, ועל ציר y המשקל בק״ג.</p><p>כותרות לדוגמה: ״בקבוקי פלסטיק שנאספו למחזור בכל חודש״, ציר x: ״חודש״, ציר y: ״משקל (ק״ג)״.</p>",
+    c1_2: "<p>גרף קו מראה שינוי לאורך זמן, ורואים בו בקלות את המגמה. <b>המגמה:</b> עלייה כללית, מ-42 ק״ג בספטמבר ל-76 ק״ג במרץ, כמעט פי 2. היו שתי ירידות קטנות: בדצמבר (מ-55 ל-51) ובאפריל (מ-76 ל-68). העלייה הגדולה ביותר הייתה בין דצמבר לינואר: 12 ק״ג.</p>",
+    c2_1: "<p><b>גרף עוגה</b>, כי רוצים להראות איזה חלק מכלל 200 התלמידים מגיע בכל דרך, וכל החלקים יחד הם השלם. מעתיקים לכלי את טבלת המקור (מספרי התלמידים: 70, 60, 40, 20, 10), והכלי מחשב לבד את האחוז של כל גזרה. כותרת לדוגמה: ״איך תלמידי השכבה מגיעים לבית הספר״.</p>",
+    c2_2: "<p>קוראים את האחוזים ליד הגזרות או במקרא: ברגל 35%, אוטובוס 30%, רכב 20%, אופניים וקורקינט 10%, אחר 5%. ביחד 100%.</p><p>כך הכלי (וגם Excel) מחשב אותם: מחלקים כל מספר ב-200 וכופלים ב-100. למשל ברגל: " + ltr("70 ÷ 200 × 100 = 35%") + ".</p>",
+    c2_3: "<p>" + ltr("35 × 3.6 = 126°") + ". אפשר גם כך: " + ltr("70 ÷ 200 × 360 = 126°") + ".</p>",
+    c2_4: "<p><b>גרף עמודות.</b> בעמודות משווים גובה מול גובה מאותו קו בסיס, ולכן רואים מיד ש-60 גדול מ-40, ובכמה. בעוגה צריך להשוות זוויות ושטחים, וקשה לראות בדיוק את ההבדל בין שתי גזרות.</p>",
+    c3_1: "<p>״ענף ספורט אהוב״ הוא משתנה <b>איכותי</b>: התשובות הן שמות של קטגוריות, ולא מספרים. כדי לבנות גרף סופרים כמה פעמים מופיע כל ענף:</p><table class='data'><tr>" +
+      SPORTS.map(function (s) { return "<th>" + s + "</th>"; }).join("") + "<th>סה״כ</th></tr><tr>" + FREQ.map(function (f) { return "<td>" + f + "</td>"; }).join("") +
+      "<td>30</td></tr></table><p style='margin-top:6px'>בדיקה: הסכום הוא 30, כמספר התלמידים שענו.</p>",
+    c3_2: "<p><b>גרף עמודות</b>: על ציר x הענפים (איכותי), ועל ציר y מספר התלמידים (כמותי). מסודר מהגבוה לנמוך: כדורגל 11, כדורסל 8, שחייה 5, ריצה 4, טניס 2. כותרת לדוגמה: ״ענף הספורט האהוב על התלמידים (30 תלמידים)״, ציר x: ״ענף ספורט״, ציר y: ״מספר תלמידים״.</p>",
+    c3_3: "<p><b>למה עמודות:</b> ״ענף״ הוא משתנה איכותי, והענפים הם קטגוריות נפרדות. עמודות משוות ביניהם מאותו קו בסיס. גרף קו לא מתאים, כי אין ״ערכים באמצע״ בין כדורגל לכדורסל, ואין סדר של זמן: אם נשנה את סדר הענפים, ה״מגמה״ בקו תשתנה, ולכן אין לה משמעות.</p><p><b>מה רואים במבט אחד:</b> שכדורגל הוא הענף האהוב בפער גדול (11 מתוך 30, יותר משליש), שכדורגל וכדורסל יחד הם יותר מחצי מהתלמידים, ושטניס הכי פחות פופולרי. ברשימה של 30 מילים צריך לספור כל ענף כדי לגלות את זה.</p>",
+    c4_1: "<p><b>גרף פיזור</b>: בכל שורה בטבלה x הוא שעות הקריאה ו-y הוא הציון. כל תלמיד הוא נקודה אחת, ולא מחברים את הנקודות בקו. ציר x: ״שעות קריאה בשבוע״, ציר y: ״ציון בהבנת הנקרא״.</p>",
+    c4_2: "<p>יש <b>קשר חיובי</b>: הנקודות עולות משמאל לימין, כלומר מי שקורא יותר שעות מקבל בדרך כלל ציון גבוה יותר. הקשר לא מושלם: למשל שני תלמידים שקוראים 5 שעות קיבלו 72 ו-84.</p><p>הגרף <b>לא מוכיח</b> שהקריאה גורמת לציון גבוה. קשר הוא לא סיבה: אולי לתלמידים שאוהבים לקרוא יש עוד משהו משותף, כמו יותר זמן פנוי או יותר עזרה בבית. כדי לבדוק סיבה צריך ניסוי. ובנוסף, 10 תלמידים הם מדגם קטן.</p>",
+    c5_1: "<p>השערה טובה: העמודות יתקצרו, כי עכשיו רואים רק את החלק שמעל 45. ההבדל ביניהן ייראה הרבה יותר גדול, כי ההפרש של 4 קולות נשאר אותו הפרש, אבל העמודות עצמן קצרות בהרבה.</p>",
+    c5_2: "<p>העמודה של א' נראית עכשיו בגובה 3 (מ-45 עד 48), והעמודה של ב' בגובה 7 (מ-45 עד 52). העמודה של ב' נראית <b>יותר מפי 2</b> מהעמודה של א'. הרושם הוא שמועמד ב' ניצח בפער ענק, למרות שהתוצאות היו כמעט שוות: 52 מול 48.</p>",
+    c5_3: "<p>העין משווה את <b>הגובה</b> של העמודות. כשהציר מתחיל ב-45, רואים רק את הקצה העליון של כל עמודה, ולכן הפער נראה ענק, למרות שבפועל ההפרש הוא 4 קולות מתוך 100.</p><p>קורא זהיר <b>מסתכל על המספרים שעל ציר y</b> ובודק אם הציר מתחיל ב-0, וקורא את הערכים עצמם (48 ו-52) במקום לסמוך על גובה העמודות. בגרף עמודות הציר צריך להתחיל ב-0.</p>",
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".q[data-a]"), function (q) {
+    var html = ANSWERS[q.dataset.a]; if (!html) return;
+    var d = document.createElement("details"); d.className = "ans";
+    d.innerHTML = '<summary><span class="show">הצגת תשובה (נסו קודם לבד)</span><span class="hide">הסתרת התשובה</span></summary><div class="a">' + html + "</div>";
+    q.appendChild(d);
+  });
+  function reveal() { if (!SHOW_ANSWERS_AFTER_SUBMIT) return; submitted = true; document.body.classList.add("submitted"); grade(true); }
+
+  // =====================================================================
+  // הגשה
+  // =====================================================================
+  var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzrJave6Aq3qf_kRFaUYVBTds_nRSeUYSlrct2G2n2OlKq0ZUDIKsxF6qBKJhbdYsXG1w/exec";
+  var QUIZ_NAME = "סוגי גרפים";
+  Array.prototype.forEach.call(document.querySelectorAll(".resetBtn"), function (rb) {
+    var label = rb.textContent, armed = null;
+    rb.addEventListener("click", function () {
+      if (!armed) {
+        rb.textContent = "בטוחים? לחצו שוב כדי למחוק את כל התשובות";
+        armed = setTimeout(function () { armed = null; rb.textContent = label; }, 4000);
+        return;
+      }
+      clearTimeout(armed);
+      try { localStorage.removeItem(KEY); localStorage.removeItem(SENT_KEY); } catch (e) {}
+      location.reload();
+    });
+  });
+  var btn = document.getElementById("submitBtn"), msg = document.getElementById("submitMsg");
+  var nameEl = document.getElementById("stName"), clsEl = document.getElementById("stClass");
+  var confirmEmpty = false, confirmAgain = false;
+  function say(text, cls) { msg.textContent = text; msg.className = "msg " + (cls || ""); }
+  try { if (localStorage.getItem(SENT_KEY)) { reveal(); say("כבר הגשתם מהמחשב הזה ב-" + localStorage.getItem(SENT_KEY) + ". אפשר להגיש שוב, וההגשה תישמר כשורה נוספת.", "warn"); } } catch (e) {}
+  btn.addEventListener("click", function () {
+    var name = nameEl.value.trim(), cls = clsEl.value.trim();
+    nameEl.classList.toggle("err", !name); clsEl.classList.toggle("err", !cls);
+    if (!name || !cls) { say("כתבו שם מלא וכיתה בראש הדף לפני ההגשה.", "bad"); (name ? clsEl : nameEl).focus(); return; }
+    var sc = grade(false), answers = {}, empty = 0, noMc = 0;
+    answers["ציון אמריקאיות (אוטומטי)"] = sc.mc + "/10";
+    answers["בדיקות אוטומטיות בחלק ג'"] = sc.auto + "/" + sc.autoTot;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-col]"), function (t) {
+      var v;
+      if (t.classList.contains("mc")) {
+        var ch = t.querySelector("input:checked");
+        v = ch ? LET[+ch.value] + ". " + MC[+t.dataset.i].o[+ch.value] : "";
+        if (!v) noMc++;
+      } else v = t.value.trim();
+      answers[t.dataset.col] = v; if (!v) empty++;
+    });
+    if (empty && !confirmEmpty) {
+      confirmEmpty = true;
+      say("יש " + empty + " תשובות ריקות" + (noMc ? " (מתוכן " + noMc + " שאלות אמריקאיות בלי תשובה)" : "") + ". כדי להגיש בכל זאת, לחצו שוב על ״הגשה״.", "warn");
+      return;
+    }
+    var already = false; try { already = !!localStorage.getItem(SENT_KEY); } catch (e) {}
+    if (already && !confirmAgain) { confirmAgain = true; say("כבר הגשתם. כדי להגיש שוב, לחצו שוב על ״הגשה״.", "warn"); return; }
+    btn.disabled = true; say("שולח...", "");
+    fetch(SUBMIT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ quiz: QUIZ_NAME, name: name, cls: cls, answers: answers }) })
+      .then(function () {
+        var when = new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+        try { localStorage.setItem(SENT_KEY, when); } catch (e) {}
+        reveal();
+        say("התשובות נשלחו בהצלחה (" + when + ")." + (SHOW_ANSWERS_AFTER_SUBMIT ? " עכשיו אפשר לפתוח את ״הצגת תשובה״ מתחת לכל סעיף." : ""), "ok");
+        confirmEmpty = false; confirmAgain = false; btn.disabled = false;
+      })
+      .catch(function () { btn.disabled = false; say("השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. אם זה חוזר, הדפיסו את הדף ושמרו כ-PDF.", "bad"); });
+  });
+})();
+</script>
+</body>
+</html>
