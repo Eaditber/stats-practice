@@ -44,6 +44,12 @@
   iframe.app{display:block;width:100%;border:1px solid var(--line);border-radius:0 8px 8px 8px;background:#fff;height:80vh}
   .apphead{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:0 8px 0 0;padding:8px 16px;font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
   .apphead b{color:var(--navy)}
+  .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin:10px 0 4px}
+  .dl .doc{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#fbfcfc;display:flex;flex-direction:column;gap:6px}
+  .dl .doc h4{margin:0;font-size:17.5px;color:var(--navy)}
+  .dl .doc p{margin:0;font-size:15px;color:var(--muted)}
+  .dl .doc .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
   @media (max-width:700px){header.top{padding:10px 14px}.panel{padding:16px}}
 </style>
 </head>
@@ -80,6 +86,18 @@
         <p>מאגר הבחינות של מטח במידע ונתונים: בחינות בגרות והדמיות. פותרים כמו במבחן אמיתי.</p>
         <div class="row"><button class="btn" data-go="bagrut">למאגר הבגרויות</button><label class="chk"><input type="checkbox" data-k="bagrut">סיימתי</label></div></div>
     </div>
+    <h3>📄 חומרי עזר להורדה</h3>
+    <p style="margin:0">הנושאים למבחן ודפי העזר הוויזואליים – אפשר להדפיס או לשמור במחשב.</p>
+    <div class="dl">
+      <div class="doc"><h4>📋 הנושאים למבחן</h4><p>רשימת כל הנושאים שבמבחן, ואיך מתרגלים. 2 עמודים.</p>
+        <div class="row"><a class="btn" href="https://eaditber.github.io/stats-practice/%D7%A0%D7%95%D7%A9%D7%90%D7%99%D7%9D%20%D7%9E%D7%91%D7%97%D7%9F%20%D7%9E%D7%92%D7%9E%D7%AA%20%D7%9E%D7%99%D7%93%D7%A2%20%D7%95%D7%A0%D7%AA%D7%95%D7%A0%D7%99%D7%9D%2031-12-2026.pdf" download target="_blank" rel="noopener">⬇️ הורדה (PDF)</a><a class="btn ghost" href="https://eaditber.github.io/stats-practice/%D7%A0%D7%95%D7%A9%D7%90%D7%99%D7%9D%20%D7%9E%D7%91%D7%97%D7%9F%20%D7%9E%D7%92%D7%9E%D7%AA%20%D7%9E%D7%99%D7%93%D7%A2%20%D7%95%D7%A0%D7%AA%D7%95%D7%A0%D7%99%D7%9D%2031-12-2026.pdf" target="_blank" rel="noopener">פתיחה בלשונית חדשה ↗</a></div></div>
+      <div class="doc"><h4>📘 דפי עזר – יסודות הדאטה והמידע וסטטיסטיקה</h4><p>סולמות מדידה, סוגי מידע, גרפים, מדדי מרכז ופיזור, סטיית תקן, ציון תקן ומדגמים. 19 עמודים.</p>
+        <div class="row"><a class="btn" href="https://eaditber.github.io/stats-practice/%D7%93%D7%A4%D7%99_%D7%A2%D7%96%D7%A8_%D7%95%D7%99%D7%96%D7%95%D7%90%D7%9C%D7%99%D7%99%D7%9D_%D7%99%D7%A1%D7%95%D7%93%D7%95%D7%AA_%D7%94%D7%93%D7%90%D7%98%D7%94_%D7%95%D7%94%D7%9E%D7%99%D7%93%D7%A2.pdf" download target="_blank" rel="noopener">⬇️ הורדה (PDF)</a><a class="btn ghost" href="https://eaditber.github.io/stats-practice/%D7%93%D7%A4%D7%99_%D7%A2%D7%96%D7%A8_%D7%95%D7%99%D7%96%D7%95%D7%90%D7%9C%D7%99%D7%99%D7%9D_%D7%99%D7%A1%D7%95%D7%93%D7%95%D7%AA_%D7%94%D7%93%D7%90%D7%98%D7%94_%D7%95%D7%94%D7%9E%D7%99%D7%93%D7%A2.pdf" target="_blank" rel="noopener">פתיחה בלשונית חדשה ↗</a></div></div>
+      <div class="doc"><h4>📗 דפי עזר – Excel</h4><p>פונקציות, פונקציות סטטיסטיות, מיון וסינון, עיצוב מותנה, VLOOKUP, טיוב נתונים, Pivot וגרפים. 24 עמודים.</p>
+        <div class="row"><a class="btn" href="https://eaditber.github.io/stats-practice/%D7%93%D7%A4%D7%99%20%D7%A2%D7%96%D7%A8%20%D7%95%D7%99%D7%96%D7%95%D7%90%D7%9C%D7%99%D7%99%D7%9D%20%E2%80%93%20Excel.pdf" download target="_blank" rel="noopener">⬇️ הורדה (PDF)</a><a class="btn ghost" href="https://eaditber.github.io/stats-practice/%D7%93%D7%A4%D7%99%20%D7%A2%D7%96%D7%A8%20%D7%95%D7%99%D7%96%D7%95%D7%90%D7%9C%D7%99%D7%99%D7%9D%20%E2%80%93%20Excel.pdf" target="_blank" rel="noopener">פתיחה בלשונית חדשה ↗</a></div></div>
+      <div class="doc"><h4>📝 איך ניגשים לשאלת יישומון</h4><p>שלבי העבודה ודוגמה פתורה: טבלה, גרף, חישוב והמלצה מנומקת. 2 עמודים.</p>
+        <div class="row"><a class="btn" href="https://eaditber.github.io/stats-practice/%D7%90%D7%99%D7%9A%20%D7%A0%D7%99%D7%92%D7%A9%D7%99%D7%9D%20%D7%9C%D7%A9%D7%90%D7%9C%D7%AA%20%D7%99%D7%99%D7%A9%D7%95%D7%9E%D7%95%D7%9F.pdf" download target="_blank" rel="noopener">⬇️ הורדה (PDF)</a><a class="btn ghost" href="https://eaditber.github.io/stats-practice/%D7%90%D7%99%D7%9A%20%D7%A0%D7%99%D7%92%D7%A9%D7%99%D7%9D%20%D7%9C%D7%A9%D7%90%D7%9C%D7%AA%20%D7%99%D7%99%D7%A9%D7%95%D7%9E%D7%95%D7%9F.pdf" target="_blank" rel="noopener">פתיחה בלשונית חדשה ↗</a></div></div>
+    </div>
     <h3>✍️ איך מתרגלים נכון</h3>
     <ul>
       <li><b>פתרו בעצמכם</b>, בלי להציץ בפתרונות של חברים. הטעויות שתגלו עכשיו הן אלה שלא תעשו במבחן.</li>
@@ -97,6 +115,7 @@
     <p>בקובץ נתונים על תוכנית תגבור מקוונת: <b>1,231 מפגשי תגבור</b>, פרטי <b>16 מתרגלים</b> ו־<b>8 מקצועות</b>. השאלות כתובות בגיליון <b>"השאלות"</b> בתוך הקובץ, וכל שאלה מחולקת ל<b>כמה סעיפים קצרים</b>.</p>
     <p style="margin:12px 0"><button class="btn big lime" id="dlx">⬇️ הורדת קובץ האקסל</button> <button class="btn big" id="dlsol">📗 הורדת קובץ הפתרון</button></p>
     <p style="margin:-4px 0 12px;font-size:14.5px;color:#555">💡 קודם פתרו לבד, ורק אחר כך פתחו את קובץ הפתרון ובדקו את עצמכם.</p>
+    <p style="margin:-6px 0 12px;font-size:15px">📗 צריכים תזכורת לפונקציה או ל־Pivot? <a href="https://eaditber.github.io/stats-practice/%D7%93%D7%A4%D7%99%20%D7%A2%D7%96%D7%A8%20%D7%95%D7%99%D7%96%D7%95%D7%90%D7%9C%D7%99%D7%99%D7%9D%20%E2%80%93%20Excel.pdf" target="_blank" rel="noopener">דפי העזר ב־Excel (PDF)</a></p>
     <h3>מה עושים?</h3>
     <ol>
       <li>הורידו את הקובץ ופתחו אותו ב<b>אקסל</b> (עדיף אקסל במחשב ולא Google Sheets – שמות התפריטים שונים שם).</li>
@@ -123,7 +142,7 @@
 </section>
 
 <section class="pane" id="yish">
-  <div class="apphead"><b>📝 תרגול יישומון</b><span>קראו קודם את הלשונית "איך ניגשים לשאלת יישומון". את הטבלה והגרף בונים בכלי שמתחת לכל שאלה.</span><label class="chk"><input type="checkbox" data-k="yish">סיימתי</label></div>
+  <div class="apphead"><b>📝 תרגול יישומון</b><span>קראו קודם את הלשונית "איך ניגשים לשאלת יישומון". את הטבלה והגרף בונים בכלי שמתחת לכל שאלה.</span><a href="https://eaditber.github.io/stats-practice/%D7%90%D7%99%D7%9A%20%D7%A0%D7%99%D7%92%D7%A9%D7%99%D7%9D%20%D7%9C%D7%A9%D7%90%D7%9C%D7%AA%20%D7%99%D7%99%D7%A9%D7%95%D7%9E%D7%95%D7%9F.pdf" target="_blank" rel="noopener">📝 דף העזר ליישומון (PDF)</a><label class="chk"><input type="checkbox" data-k="yish">סיימתי</label></div>
   <iframe class="app" data-app="yish" title="תרגול יישומון"></iframe>
 </section>
 
