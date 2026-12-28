@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>עבודת סיכום ב־SQL – מגמת מידע ונתונים</title>
+<style>
+  :root{--bg:#f1f3f2;--card:#fff;--ink:#222;--muted:#666;--line:#d6d9d8;--accent:#2f6f8f;--pill:#c9d66b;--green:#16825d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Arial","Assistant",sans-serif;font-size:17px;line-height:1.75;padding-bottom:80px}
+
+  /* ---------- כותרת, פרטי תלמיד, לשוניות ---------- */
+  header.top{background:#1f3b57;color:#fff;padding:14px 28px}
+  header.top h1{margin:0;font-size:24px}
+  header.top p{margin:2px 0 0;font-size:15px;opacity:.9}
+  header.top p.choose{display:inline-block;margin:8px 0 2px;font-size:19px;font-weight:bold;opacity:1;background:#c9d66b;color:#1f3b57;padding:3px 14px;border-radius:6px}
+  .student{max-width:1400px;margin:16px auto 0;padding:0 16px}
+  .student .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+  .student label{font-weight:bold;display:flex;align-items:center;gap:8px}
+  .student input{font-family:inherit;font-size:16px;padding:5px 10px;border:1px solid #999;border-radius:4px;width:230px}
+  .student input.small{width:110px}
+  .student .note{font-size:14px;color:var(--muted)}
+  nav.tabs{max-width:1400px;margin:14px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap}
+  nav.tabs button{font-family:inherit;font-size:16px;padding:8px 20px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:#e4e8ea;cursor:pointer}
+  nav.tabs button.on{background:var(--card);font-weight:bold;color:var(--accent)}
+  section.qsec{display:none;max-width:1400px;margin:0 auto;padding:0 16px}
+  section.qsec.on{display:block}
+  .qhead{background:var(--card);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:12px 22px;margin-bottom:16px}
+  .qhead h2{margin:0;font-size:22px}
+  .qhead p{margin:4px 0 0}
+
+  /* ---------- רכיבים משותפים ---------- */
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 24px}
+  .sticky{position:sticky;top:10px;max-height:calc(100vh - 100px);overflow-y:auto}
+  .lbl{font-weight:bold;font-style:italic;margin-left:6px}
+  .pts{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+  .qhint{margin:8px 0 2px;padding:6px 10px;background:#fff7e0;border-right:3px solid #e2a93b;border-radius:4px;font-size:14.5px}
+  .toolhint{margin:4px 0 10px;padding:8px 12px;background:#eef4fb;border-radius:6px;font-size:14.5px}
+  .guide{font-size:16.5px;line-height:1.75;max-width:1050px}
+  .guide h3{margin:14px 0 4px;color:var(--accent);font-size:19px}
+  .guide h3:first-child{margin-top:0}
+  .guide ul{margin:0;padding-right:24px}
+  .guide .muted{color:var(--muted)} .guide .small{font-size:14px}
+  .fname{direction:rtl;unicode-bidi:isolate;background:#eef2f6;border:1px solid #d3dbe4;border-radius:4px;padding:0 6px;font-family:inherit;white-space:nowrap}
+  .xl{border:1px solid #b7c4bb;border-radius:6px;overflow:hidden;font-size:13.5px;line-height:1.4;max-width:980px}
+  .xl .xlbar{background:#1d6f42;color:#fff;padding:5px 12px;font-weight:bold}
+  .xl table{border-collapse:collapse;width:100%;background:#fff}
+  .xl td{border:1px solid #d6dcd8;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+  .xl tr.cols td,.xl td.rn{background:#eef1ef;color:#666;text-align:center;font-size:12px;width:28px}
+  .xl tr.hd td:not(.rn){background:#dfe8f3;font-weight:bold}
+  .xl tr.ok td:not(.rn){color:#8a8a8a}
+  .lblpts{font-size:14px;font-weight:normal;font-style:normal;color:var(--muted);margin-right:4px}
+  .subpts{color:var(--muted);font-size:13px;font-weight:normal;white-space:nowrap}
+  .qpts{font-size:15px;font-weight:normal;color:var(--muted);margin-right:8px}
+  textarea{width:100%;min-height:90px;margin-top:6px;border:1px solid #aaa;border-radius:3px;padding:8px;font-family:inherit;font-size:16px;resize:vertical;background:#fcfcfc}
+  input.ans{display:block;border:1px solid #999;border-radius:3px;padding:4px 8px;font-family:inherit;font-size:15.5px;width:260px;margin-top:4px;background:#fcfcfc}
+  input.ans.wide{width:100%;max-width:820px}
+  .item{margin-bottom:24px}
+  .mc{margin:10px 0 4px;padding:8px 14px;border:1px solid #ccd;border-radius:6px;background:#fbfbfd}
+  .mc .mcq{font-weight:bold;margin-bottom:4px}
+  .mc label{display:block;cursor:pointer;padding:1px 0}
+  .mc input{margin-left:6px;accent-color:var(--accent)}
+  .sub{margin:12px 0 0}
+  .part{margin:4px 0 16px;padding:4px 14px;background:#e4e8f3;border-radius:4px;font-weight:bold;font-size:18px}
+  .infobox{background:#f7f7f2;border-right:4px solid var(--pill);padding:8px 14px;margin:10px 0;font-size:16px}
+  .sources h3{margin:0 0 10px;font-size:21px;color:#2a5d6b}
+  .sources p{margin:0 0 15px}
+  .sources .lead{font-weight:bold}
+  .credit{border-top:1px solid #aaa;padding-top:8px;font-size:14px;color:#555;margin-bottom:24px}
+  ul.steps{margin:8px 0;padding-right:22px;list-style:"–  "}
+  .graph2{width:100%;max-width:560px;display:block;margin:6px auto 0;cursor:zoom-in}
+  .fig{font-weight:bold;margin:16px 0 2px;font-size:17px;color:#2a5d6b}
+  svg.figsvg{width:100%;display:block;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:zoom-in}
+  /* ---------- סרגל שמירה ---------- */
+  .savebar{position:fixed;bottom:0;left:0;right:0;background:#1f3b57;color:#fff;padding:10px 24px;display:flex;align-items:center;gap:18px;z-index:50;box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+  .savebar button{font-family:inherit;font-size:16px;font-weight:bold;padding:8px 22px;border:0;border-radius:8px;background:#c9d66b;color:#1f3b57;cursor:pointer}
+  .savebar .st{font-size:14.5px;flex:1;min-width:0;line-height:1.5}
+  .savebar .st.err{color:#ffb4b4;font-weight:bold}
+  .savebar .up{display:block;font-weight:bold}
+  .savebar .up.ok{color:#c9f2b4}
+  .savebar .up.err{color:#ffb4b4}
+  @media (max-width:1050px){.layout{grid-template-columns:1fr}.sticky{position:static;max-height:none}}
+  /* ---------- טבלאות ושאילתות SQL ---------- */
+  .part:first-child{margin-top:0}
+  .small{font-size:14.5px;color:var(--muted);font-weight:normal}
+  code{font-family:Consolas,"Courier New",monospace;font-size:.95em;background:#eef2f6;border-radius:4px;padding:1px 6px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+  pre.sql{direction:ltr;text-align:left;unicode-bidi:plaintext;white-space:pre-wrap;background:#f3f6f9;border:1px solid #d3dbe4;border-left:4px solid var(--accent);border-radius:4px;padding:8px 12px;margin:8px 0;font-family:Consolas,"Courier New",monospace;font-size:16px;line-height:1.5;font-weight:normal}
+  .k{color:#1f5f80;font-weight:bold}.s{color:#16825d}.n{color:#9a4a00}
+  .mc code{background:none;padding:0;white-space:normal}
+  .mc label.codeopt{display:flex;align-items:flex-start;gap:8px;padding:4px 0}
+  .mc label.codeopt input{margin:8px 0 0}
+  .mc label.codeopt bdi{flex:1;direction:ltr;text-align:left}
+  .qname{font-weight:bold;margin-top:8px}
+  .sub>b:first-child{margin-left:4px}
+  table.dbt{direction:ltr;border-collapse:collapse;background:#fff;font-size:15.5px;line-height:1.4}
+  table.dbt th{background:#e6eef2;border:1px solid #bbb;padding:5px 12px;font-family:Consolas,"Courier New",monospace;text-align:left}
+  table.dbt td{border:1px solid #ccc;padding:3px 12px;text-align:left;unicode-bidi:plaintext;white-space:nowrap}
+  .tname{font-weight:bold;font-size:21px;color:#2a5d6b;margin:0 0 6px}
+  .colsg{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:14.5px;line-height:1.6;margin-top:4px}
+  .sources h4{margin:10px 0 0;font-size:16px}
+  textarea.sqlans,textarea.draft{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:Consolas,"Courier New",monospace;font-size:16.5px;line-height:1.5;min-height:76px}
+  textarea.short{min-height:46px}
+  .runbar{display:flex;align-items:center;gap:12px;margin-top:4px}
+  .runbar button{font-family:inherit;font-size:15px;font-weight:bold;padding:4px 16px;border:0;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer}
+  .runbar span{font-size:13.5px;color:var(--muted)}
+  .res{margin-top:8px}
+  .res .rc{font-size:14px;color:var(--muted);margin-bottom:3px}
+  .res .rerr{background:#fdeceb;border-right:4px solid #b00020;border-radius:4px;padding:6px 12px;color:#7a0016;font-size:15px}
+  table.xlp{border-collapse:collapse;background:#fff;font-size:15.5px;margin:4px 0 10px;font-weight:normal}
+  table.xlp th{background:#E2EFDA;border:1px solid #A9C99A;padding:4px 14px;text-align:right}
+  table.xlp td{border:1px solid #D4D4D4;padding:4px 14px}
+  table.xlp tr.total td{font-weight:bold;border-top:2px solid #8DB57A}
+  .draftbox{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  @media (max-width:700px){body{padding-bottom:190px}.savebar{flex-direction:column;align-items:stretch;gap:6px;padding:8px 12px}.savebar .st{flex:none;font-size:12.5px;line-height:1.4;max-height:7em;overflow-y:auto}.qhead,.panel{padding:14px}}
+  button:focus-visible,summary:focus-visible{outline:3px solid #e2a93b;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>עבודת סיכום ב־SQL – מגמת מידע ונתונים</h1>
+  <p class="choose">יש לענות על <u>כל 4 השאלות</u> שבעבודה. לכל שאלה <u>25 נקודות</u> (סה״כ 100).</p>
+  <p>בסיום לחצו על "שמירת התשובות לקובץ Excel" בתחתית המסך – הקובץ יישמר במחשב וגם יישלח אוטומטית למורה. <b>בנוסף, הגישו את הקובץ במטלה בקלאסרום.</b></p>
+</header>
+
+<div class="student"><div class="box">
+  <label>שם התלמיד/ה: <input id="stName" autocomplete="off"></label>
+  <label>כיתה: <input id="stClass" class="small" autocomplete="off"></label>
+  <span class="note">התשובות נשמרות אוטומטית בדפדפן בזמן העבודה, אבל מגיעות למורה רק בלחיצה על "שמירת התשובות". את הקובץ שנוצר יש להגיש גם בקלאסרום.</span>
+</div></div>
+
+<nav class="tabs" id="tabs">
+  <button data-t="guide" class="on">📋 הנחיות</button>
+  <button data-t="q1">שאלה 1 – ספריית בית הספר</button>
+  <button data-t="q2">שאלה 2 – מסלולי טיול</button>
+  <button data-t="q3">שאלה 3 – הקפיטריה</button>
+  <button data-t="q4">שאלה 4 – התנדבות נוער</button>
+</nav>
+
+<!-- ===================================================================== הנחיות -->
+<section class="qsec on" id="guide">
+  <div class="qhead"><h2>הנחיות לעבודה</h2><p>קראו את ההנחיות לפני שאתם מתחילים, ועברו עליהן שוב לפני ההגשה.</p></div>
+  <div class="panel guide">
+    <h3>✍️ איך עונים</h3>
+    <ul>
+      <li>יש לענות על <b>כל 4 השאלות</b>. לכל שאלה 25 נקודות. עברו בין השאלות בעזרת הלשוניות למעלה.</li>
+      <li><b>תנו הסבר ונימוק מפורט</b> – לא רק תשובה קצרה. כתבו <b>למה</b> זו התשובה, ולא רק <b>מה</b> התשובה.</li>
+      <li><b>כשאתם מנמקים על סמך נתונים</b> – ציינו גם <b>ערכים מהטבלה או מתוצאת השאילתה</b>. למשל: לא רק "המסלול הזה ארוך יותר", אלא "אורך המסלול הזה 16 ק״מ, לעומת 9 ק״מ במסלול השני".</li>
+    </ul>
+    <h3>▶ כתיבה והרצה של שאילתות</h3>
+    <ul>
+      <li>בשאלות 2, 3 ו־4 כותבים שאילתות SQL. לחיצה על <b>"▶ הרצה"</b> מציגה מה השאילתה מחזירה.</li>
+      <li>ההרצה <b>לא אומרת אם התשובה נכונה</b>. קראו שוב את הבקשה, ובדקו שהתוצאה מתאימה לה.</li>
+      <li>אם יש שגיאה בשאילתה תופיע הודעה באדום. אפשר לתקן ולהריץ שוב כמה פעמים שרוצים.</li>
+      <li>למורה נשלחת <b>השאילתה שכתובה בתיבת התשובה</b> בזמן השמירה, גם אם לא הרצתם אותה.</li>
+      <li>בצד השמאלי של המסך, מתחת לטבלה, יש <b>תיבת טיוטה</b> לניסיונות. היא לא נשמרת ולא נשלחת.</li>
+      <li>בשאלה 1 אין הרצה: קוראים את השאילתות וכותבים מה הן יחזירו.</li>
+    </ul>
+    <h3>💾 שמירה והגשה</h3>
+    <ul>
+      <li>כתבו את <b>השם והכיתה</b> בראש הדף.</li>
+      <li>לחיצה על <b>"שמירת התשובות לקובץ Excel"</b> בתחתית המסך עושה שני דברים: <b>יוצרת קובץ Excel במחשב שלכם</b>, <b>וגם שולחת אותו אוטומטית למורה</b>.</li>
+      <li>אחרי השליחה תופיע בתחתית המסך ההודעה <b>"✓ הקובץ נשלח למורה"</b>.</li>
+      <li><b>איפה נשמר הקובץ?</b> בתיקיית <b>"הורדות" (Downloads)</b> של המחשב – אלא אם הדפדפן שואל אתכם איפה לשמור. אפשר לפתוח אותה גם מתפריט ההורדות של הדפדפן (Ctrl+J).</li>
+      <li><b>שם הקובץ:</b> <span class="fname"><bdi>עבודת_סיכום_SQL_שם_כיתה</bdi><bdi dir="ltr" style="margin-right:3px;color:#555">.xlsx</bdi></span> – לפי השם והכיתה שכתבתם, כשרווחים מוחלפים בקו תחתון. לדוגמה: <span class="fname"><bdi>עבודת_סיכום_SQL_ישראל_ישראלי_יב2</bdi><bdi dir="ltr" style="margin-right:3px;color:#555">.xlsx</bdi></span>. לכן חשוב למלא שם וכיתה <b>לפני</b> השמירה.</li>
+      <li>אם מופיעה ההודעה <b>"⚠ השליחה למורה נכשלה"</b> – לחצו שוב על השמירה. אם זה חוזר, פנו למורה.</li>
+      <li>התשובות נשמרות אוטומטית בדפדפן בזמן העבודה, אבל מגיעות למורה <b>רק</b> בלחיצה על השמירה.</li>
+    </ul>
+    <h3>✅ בדיקה לפני שמסיימים</h3>
+    <ul>
+      <li><b>בדקו שעניתם על כל הסעיפים</b> בכל 4 השאלות – כולל כל תת־סעיף (1, 2, 3…).</li>
+      <li>אחרי השמירה <b>פתחו את הקובץ שנוצר ועברו עליו</b>: ודאו שבכל סעיף שעניתם עליו, התשובה מופיעה בעמודה "תשובה".</li>
+      <li><b>פספסתם סעיף?</b> חזרו לעבודה, השלימו אותו ולחצו <b>שוב</b> על השמירה – הגרסה החדשה תישלח למורה.</li>
+      <li>אפשר לשמור ולשלוח כמה פעמים שצריך – <b>המורה מתייחס/ת לגרסה האחרונה שנשלחה</b>. בכל שמירה נוצר במחשב קובץ חדש, והדפדפן מוסיף לשמו מספר, למשל <span class="fname"><bdi>עבודת_סיכום_SQL_ישראל_ישראלי_יב2 (1)</bdi><bdi dir="ltr" style="margin-right:3px;color:#555">.xlsx</bdi></span> – זה תקין.</li>
+    </ul>
+    <h3>📤 הגשה בקלאסרום</h3>
+    <ul>
+      <li><b>בנוסף לשליחה האוטומטית, יש להגיש את הקובץ גם בקלאסרום.</b></li>
+      <li>פתחו את המטלה של העבודה בקלאסרום, צרפו את קובץ ה־Excel <b>האחרון</b> שנשמר במחשב (מתיקיית "הורדות", עם המספר הגבוה ביותר בשם אם שמרתם כמה פעמים) ולחצו <b>"הגשה"</b>.</li>
+      <li><b>שמרתם שוב אחרי שהגשתם בקלאסרום?</b> בקלאסרום לחצו <b>"ביטול ההגשה"</b>, הסירו את הקובץ הישן, צרפו את הקובץ החדש ולחצו שוב <b>"הגשה"</b>.</li>
+    </ul>
+    <h3>📄 כך ייראה הקובץ שנשמר ונשלח</h3>
+    <p class="muted" style="margin:0 0 6px">שורה לכל סעיף. ודאו שלא מופיע "(לא נענה)" באף שורה.</p>
+    <div class="xl">
+      <div class="xlbar"><span>עבודת_סיכום_SQL_ישראל_ישראלי_יב2.xlsx</span></div>
+      <table>
+        <tr class="cols"><td></td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr>
+        <tr><td class="rn">1</td><td colspan="6"><b>עבודת סיכום ב־SQL – מגמת מידע ונתונים</b></td></tr>
+        <tr><td class="rn">2</td><td>שם התלמיד/ה</td><td colspan="5">ישראל ישראלי</td></tr>
+        <tr><td class="rn">3</td><td>כיתה</td><td colspan="5">יב2</td></tr>
+        <tr><td class="rn">4</td><td>תאריך ושעת שמירה</td><td colspan="5"><span dir="ltr">DD/MM/YYYY 11:47</span></td></tr>
+        <tr><td class="rn">5</td><td colspan="6"></td></tr>
+        <tr class="hd"><td class="rn">6</td><td>שאלה</td><td>סעיף</td><td>תשובה</td><td>ניקוד מרבי</td><td>ניקוד</td><td>הערות המורה</td></tr>
+        <tr><td class="rn">7</td><td>שאלה 1</td><td>א</td><td>כאן תופיע התשובה שכתבתם לסעיף א של שאלה 1…</td><td>3</td><td></td><td></td></tr>
+        <tr><td class="rn">8</td><td>שאלה 1</td><td>ב1</td><td>כאן תופיע התשובה שכתבתם לסעיף ב1 של שאלה 1…</td><td>1</td><td></td><td></td></tr>
+        <tr class="ok"><td class="rn">9</td><td>שאלה 2</td><td>א</td><td>(לא נענה)</td><td>3</td><td></td><td></td></tr>
+        <tr><td class="rn">10</td><td>…</td><td>…</td><td>…</td><td>…</td><td></td><td></td></tr>
+      </table>
+    </div>
+    <p class="muted small" style="margin:6px 0 0">בדוגמה התלמיד שכח לענות על סעיף א של שאלה 2, ולכן מופיע שם "(לא נענה)". במקרה כזה חוזרים לעבודה, משלימים את הסעיף ושומרים שוב.</p>
+  </div>
+</section>
+
+<!-- ===================================================================== שאלה 1 – ספריית בית הספר -->
+<section class="qsec" id="q1">
+  <div class="qhead"><h2>שאלה 1 – מושגי יסוד וקריאת שאילתות <span class="qpts">(25 נקודות)</span></h2><p>ספריית בית הספר שומרת את הנתונים על הספרים במסד נתונים. הטבלה <code>books</code>, שמוצגת בצד השמאלי של המסך, היא אחת מהטבלאות שבו. <b>בשאלה זו קוראים שאילתות ולא מריצים אותן</b>: עוברים על הטבלה ומגלים מה השאילתה תחזיר.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="part">נתונים, מידע ומסד נתונים</div>
+      <div class="item">
+        <span class="lbl">א. <span class="lblpts">(3 נקודות)</span></span> תנו <b>דוגמה אחת לנתון</b> ו<b>דוגמה אחת למידע</b> מתוך הספרייה, והסבירו מה ההבדל ביניהם. <textarea data-q="שאלה 1" data-s="א" aria-label="שאלה 1, סעיף א"></textarea>
+      </div>
+      <div class="item">
+        <span class="lbl">ב. <span class="lblpts">(4 נקודות)</span></span> התבוננו בטבלה <code>books</code>.
+        <div class="sub"><b>1.</b> כמה <b>רשומות</b> וכמה <b>שדות</b> יש בטבלה? <span class="subpts">(1 נק׳)</span><input class="ans wide" data-q="שאלה 1" data-s="ב1" aria-label="שאלה 1, סעיף ב1" autocomplete="off"></div>
+        <div class="sub"><b>2.</b> איזה שדה מתאים להיות <b>מפתח ראשי</b>? הסבירו למה הוא מתאים, ולמה השדה <code>genre</code> לא מתאים. <span class="subpts">(3 נק׳)</span><textarea data-q="שאלה 1" data-s="ב2" aria-label="שאלה 1, סעיף ב2"></textarea></div>
+      </div>
+      <div class="part">קריאת שאילתות</div>
+      <div class="item">
+        <span class="lbl">ג. <span class="lblpts">(8 נקודות)</span></span> מה תחזיר כל אחת מהשאילתות? כתבו <b>את כל הערכים</b> שיופיעו בתוצאה.
+        <div class="sub"><b>1.</b>  <span class="subpts">(2 נק׳)</span><pre class="sql"><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">WHERE</span> genre = <span class="s">'מתח'</span> <span class="k">AND</span> pages &gt; <span class="n">300</span>;</pre><input class="ans wide" data-q="שאלה 1" data-s="ג1" aria-label="שאלה 1, סעיף ג1" autocomplete="off"></div>
+        <div class="sub"><b>2.</b>  <span class="subpts">(2 נק׳)</span><pre class="sql"><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">WHERE</span> pages &lt; <span class="n">200</span> <span class="k">OR</span> copies &gt;= <span class="n">5</span>;</pre><input class="ans wide" data-q="שאלה 1" data-s="ג2" aria-label="שאלה 1, סעיף ג2" autocomplete="off"></div>
+        <div class="sub"><b>3.</b>  <span class="subpts">(2 נק׳)</span><pre class="sql"><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">ORDER</span> <span class="k">BY</span> pages <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span>;</pre> <span class="small">כתבו את הערכים לפי סדר הופעתם.</span><input class="ans wide" data-q="שאלה 1" data-s="ג3" aria-label="שאלה 1, סעיף ג3" autocomplete="off"></div>
+        <div class="sub"><b>4.</b>  <span class="subpts">(2 נק׳)</span><pre class="sql"><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">FROM</span> books <span class="k">WHERE</span> genre = <span class="s">'מדע בדיוני'</span>;</pre><input class="ans wide" data-q="שאלה 1" data-s="ג4" aria-label="שאלה 1, סעיף ג4" autocomplete="off"></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ד. <span class="lblpts">(6 נקודות)</span></span> 
+        <div class="sub"><b>1.</b> מה יקרה ל<b>טבלה</b> <code>books</code> אחרי שנריץ את השאילתה הבאה? <span class="subpts">(2 נק׳)</span><pre class="sql"><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">WHERE</span> pages &gt; <span class="n">300</span>;</pre><div class="mc" data-q="שאלה 1" data-s="ד1"><label><input type="radio" name="q1ד1" value="א. יישארו בה רק הספרים שיש בהם יותר מ־300 עמודים"> א. יישארו בה רק הספרים שיש בהם יותר מ־300 עמודים</label><label><input type="radio" name="q1ד1" value="ב. היא לא תשתנה"> ב. היא לא תשתנה</label><label><input type="radio" name="q1ד1" value="ג. השורות שלה יסודרו מחדש לפי מספר העמודים"> ג. השורות שלה יסודרו מחדש לפי מספר העמודים</label><label><input type="radio" name="q1ד1" value="ד. תישאר בה רק העמודה title"> ד. תישאר בה רק העמודה title</label></div></div>
+        <div class="sub"><b>2.</b> איזו שאילתה תציג את השמות של <b>ספרי המתח</b>, <b>מהקצר לארוך</b>? <span class="subpts">(2 נק׳)</span><div class="mc" data-q="שאלה 1" data-s="ד2"><label class="codeopt"><input type="radio" name="q1ד2" value="א. SELECT title FROM books ORDER BY pages ASC WHERE genre = &#x27;מתח&#x27;;"> א. <bdi><code><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">ORDER</span> <span class="k">BY</span> pages <span class="k">ASC</span> <span class="k">WHERE</span> genre = <span class="s">'מתח'</span>;</code></bdi></label><label class="codeopt"><input type="radio" name="q1ד2" value="ב. SELECT title WHERE genre = &#x27;מתח&#x27; FROM books ORDER BY pages ASC;"> ב. <bdi><code><span class="k">SELECT</span> title <span class="k">WHERE</span> genre = <span class="s">'מתח'</span> <span class="k">FROM</span> books <span class="k">ORDER</span> <span class="k">BY</span> pages <span class="k">ASC</span>;</code></bdi></label><label class="codeopt"><input type="radio" name="q1ד2" value="ג. SELECT title FROM books WHERE genre = &#x27;מתח&#x27; ORDER BY pages ASC;"> ג. <bdi><code><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">WHERE</span> genre = <span class="s">'מתח'</span> <span class="k">ORDER</span> <span class="k">BY</span> pages <span class="k">ASC</span>;</code></bdi></label><label class="codeopt"><input type="radio" name="q1ד2" value="ד. SELECT title FROM books WHERE genre = &#x27;מתח&#x27; ORDER BY pages DESC;"> ד. <bdi><code><span class="k">SELECT</span> title <span class="k">FROM</span> books <span class="k">WHERE</span> genre = <span class="s">'מתח'</span> <span class="k">ORDER</span> <span class="k">BY</span> pages <span class="k">DESC</span>;</code></bdi></label></div></div>
+        <div class="sub"><b>3.</b> הספרנית כותבת שאילתה כדי למצוא ספר. מה התפקיד של <b>SQL</b> ומה התפקיד של <b>DBMS</b>? <span class="subpts">(2 נק׳)</span><div class="mc" data-q="שאלה 1" data-s="ד3"><label><input type="radio" name="q1ד3" value="א. SQL היא התוכנה שמנהלת את מסד הנתונים, ו־DBMS היא השפה שבה כותבים שאילתות"> א. SQL היא התוכנה שמנהלת את מסד הנתונים, ו־DBMS היא השפה שבה כותבים שאילתות</label><label><input type="radio" name="q1ד3" value="ב. SQL היא הטבלה שבה שמורים הנתונים, ו־DBMS היא שאילתה שמחפשת בתוך הטבלה"> ב. SQL היא הטבלה שבה שמורים הנתונים, ו־DBMS היא שאילתה שמחפשת בתוך הטבלה</label><label><input type="radio" name="q1ד3" value="ג. SQL ו־DBMS הם שני שמות לאותה תוכנה, שמנהלת את מסד הנתונים ומריצה שאילתות"> ג. SQL ו־DBMS הם שני שמות לאותה תוכנה, שמנהלת את מסד הנתונים ומריצה שאילתות</label><label><input type="radio" name="q1ד3" value="ד. SQL היא השפה שבה כותבים שאילתות, ו־DBMS היא התוכנה שמנהלת את מסד הנתונים ומריצה אותן"> ד. SQL היא השפה שבה כותבים שאילתות, ו־DBMS היא התוכנה שמנהלת את מסד הנתונים ומריצה אותן</label></div></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ה. <span class="lblpts">(4 נקודות)</span></span> לפניכם שאילתה:<pre class="sql"><span class="k">SELECT</span> title, copies <span class="k">FROM</span> books <span class="k">WHERE</span> genre = <span class="s">'הרפתקאות'</span> <span class="k">ORDER</span> <span class="k">BY</span> copies <span class="k">ASC</span>;</pre>
+        <div class="sub"><b>1.</b> נסחו <b>בעברית</b> את הבקשה שהשאילתה הזו עונה עליה. <span class="subpts">(2 נק׳)</span><textarea data-q="שאלה 1" data-s="ה1" aria-label="שאלה 1, סעיף ה1"></textarea></div>
+        <div class="sub"><b>2.</b> איזה ספר יופיע <b>בשורה הראשונה</b> של התוצאה? הסבירו למה. <span class="subpts">(2 נק׳)</span><textarea data-q="שאלה 1" data-s="ה2" aria-label="שאלה 1, סעיף ה2"></textarea></div>
+      </div>
+    </div>
+    <div class="panel sources sticky">
+      <div class="tname">הטבלה <code>books</code></div>
+      <div style="overflow-x:auto"><table class="dbt"><tr><th>id</th><th>title</th><th>genre</th><th>pages</th><th>copies</th></tr><tr><td>1</td><td>סוד המגדלור</td><td>מתח</td><td>320</td><td>4</td></tr><tr><td>2</td><td>הדרך לצפון</td><td>הרפתקאות</td><td>210</td><td>2</td></tr><tr><td>3</td><td>לילה ברכבת</td><td>מתח</td><td>280</td><td>5</td></tr><tr><td>4</td><td>כוכב רחוק</td><td>מדע בדיוני</td><td>410</td><td>3</td></tr><tr><td>5</td><td>הקוד האבוד</td><td>מתח</td><td>350</td><td>1</td></tr><tr><td>6</td><td>אי הרוחות</td><td>הרפתקאות</td><td>260</td><td>6</td></tr><tr><td>7</td><td>מחר בשעה שש</td><td>מדע בדיוני</td><td>300</td><td>2</td></tr><tr><td>8</td><td>גשר הנייר</td><td>הרפתקאות</td><td>190</td><td>3</td></tr></table></div>
+      <h4>מה יש בכל עמודה</h4><div class="colsg"><div><code>id</code> מספר מזהה</div><div><code>title</code> שם הספר</div><div><code>genre</code> סוגה</div><div><code>pages</code> מספר עמודים</div><div><code>copies</code> מספר עותקים בספרייה</div></div>
+      
+      <p class="credit" style="margin:18px 0 0">הנתונים בשאלה זו בדיוניים ונועדו לעבודה זו בלבד.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== שאלה 2 – מסלולי טיול -->
+<section class="qsec" id="q2">
+  <div class="qhead"><h2>שאלה 2 – שליפה, סינון ומיון <span class="qpts">(25 נקודות)</span></h2><p>אתר טיולים שומר נתונים על מסלולי הליכה בטבלה <code>trails</code>, שמוצגת בצד השמאלי של המסך. כתבו שאילתות SQL שעונות על הבקשות. אפשר ללחוץ על <b>“▶ הרצה”</b> כדי לראות מה השאילתה שלכם מחזירה.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="part">שליפה וסינון</div>
+      <div class="item">
+        <span class="lbl">א. <span class="lblpts">(3 נקודות)</span></span> הציגו את <b>השם</b> ואת <b>האזור</b> של כל המסלולים. <textarea class="sqlans" spellcheck="false" data-q="שאלה 2" data-s="א" aria-label="שאלה 2, סעיף א" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ב. <span class="lblpts">(3 נקודות)</span></span> הציגו את <b>השמות</b> של המסלולים שנמצאים באזור <b>הדרום</b>. <textarea class="sqlans" spellcheck="false" data-q="שאלה 2" data-s="ב" aria-label="שאלה 2, סעיף ב" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ג. <span class="lblpts">(4 נקודות)</span></span> הציגו את <b>השם</b> ואת <b>האורך</b> של המסלולים שאורכם <b>8 קילומטרים או יותר</b>. <textarea class="sqlans" spellcheck="false" data-q="שאלה 2" data-s="ג" aria-label="שאלה 2, סעיף ג" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div>
+      </div>
+      <div class="part">כמה תנאים ומיון</div>
+      <div class="item">
+        <span class="lbl">ד. <span class="lblpts">(6 נקודות)</span></span> משפחה מחפשת מסלול <b>באזור הצפון</b>, באורך של <b>8 קילומטרים לכל היותר</b>.
+        <div class="sub"><b>1.</b> כתבו שאילתה שמציגה את <b>השם, האורך והדירוג</b> של המסלולים שמתאימים למשפחה, <b>מהדירוג הגבוה לנמוך</b>. <span class="subpts">(4 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 2" data-s="ד1" aria-label="שאלה 2, סעיף ד1" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+        <div class="sub"><b>2.</b> על איזה מסלול הייתם ממליצים למשפחה? נמקו בעזרת <b>ערכים מהתוצאה</b>. <span class="subpts">(2 נק׳)</span><textarea data-q="שאלה 2" data-s="ד2" aria-label="שאלה 2, סעיף ד2"></textarea></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ה. <span class="lblpts">(3 נקודות)</span></span> הציגו את <b>השמות</b> של <b>שני</b> המסלולים שהדירוג שלהם הוא הגבוה ביותר. <textarea class="sqlans" spellcheck="false" data-q="שאלה 2" data-s="ה" aria-label="שאלה 2, סעיף ה" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div>
+      </div>
+      <div class="part">למצוא את הטעות</div>
+      <div class="item">
+        <span class="lbl">ו. <span class="lblpts">(6 נקודות)</span></span> יואב רצה לראות את כל המסלולים <b>מאזור הצפון וגם את כל המסלולים מאזור הדרום</b>. הוא כתב את השאילתה הזו:<pre class="sql"><span class="k">SELECT</span> name <span class="k">FROM</span> trails <span class="k">WHERE</span> region = <span class="s">'צפון'</span> <span class="k">AND</span> region = <span class="s">'דרום'</span>;</pre>
+        <div class="sub"><b>1.</b> כמה שורות יחזרו? הסבירו <b>למה</b> זה קורה. <span class="subpts">(3 נק׳)</span><textarea data-q="שאלה 2" data-s="ו1" aria-label="שאלה 2, סעיף ו1"></textarea></div>
+        <div class="sub"><b>2.</b> תקנו את השאילתה כך שתחזיר את מה שיואב רצה. <span class="subpts">(3 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 2" data-s="ו2" aria-label="שאלה 2, סעיף ו2" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      </div>
+    </div>
+    <div class="panel sources sticky">
+      <div class="tname">הטבלה <code>trails</code></div>
+      <div style="overflow-x:auto"><table class="dbt"><tr><th>id</th><th>name</th><th>region</th><th>level</th><th>km</th><th>rating</th></tr><tr><td>1</td><td>שביל המעיין</td><td>צפון</td><td>קל</td><td>4</td><td>4.6</td></tr><tr><td>2</td><td>רכס העיט</td><td>צפון</td><td>קשה</td><td>14</td><td>4.8</td></tr><tr><td>3</td><td>נחל השקמים</td><td>מרכז</td><td>קל</td><td>3</td><td>4.1</td></tr><tr><td>4</td><td>מכתש הצבעים</td><td>דרום</td><td>בינוני</td><td>9</td><td>4.7</td></tr><tr><td>5</td><td>יער האורנים</td><td>מרכז</td><td>בינוני</td><td>7</td><td>3.9</td></tr><tr><td>6</td><td>מצוק הרוח</td><td>דרום</td><td>קשה</td><td>16</td><td>4.4</td></tr><tr><td>7</td><td>גשר הכלניות</td><td>צפון</td><td>בינוני</td><td>8</td><td>4.5</td></tr><tr><td>8</td><td>חוף הצדפים</td><td>מרכז</td><td>קל</td><td>5</td><td>4.3</td></tr><tr><td>9</td><td>קניון הצל</td><td>דרום</td><td>בינוני</td><td>11</td><td>4.9</td></tr><tr><td>10</td><td>גבעת התצפית</td><td>צפון</td><td>קל</td><td>6</td><td>3.8</td></tr></table></div>
+      <h4>מה יש בכל עמודה</h4><div class="colsg"><div><code>id</code> מספר מזהה</div><div><code>name</code> שם המסלול</div><div><code>region</code> אזור</div><div><code>level</code> רמת קושי</div><div><code>km</code> אורך בקילומטרים</div><div><code>rating</code> דירוג המטיילים, מ־1 עד 5</div></div>
+      <div class="draftbox"><h4 style="margin-top:0">תיבת טיוטה</h4><div class="small">כאן אפשר לנסות שאילתות. מה שכתוב כאן <b>לא נשמר ולא נשלח למורה</b>.</div><textarea class="draft" spellcheck="false" aria-label="תיבת טיוטה, שאלה 2" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q2">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      <p class="credit" style="margin:18px 0 0">הנתונים בשאלה זו בדיוניים ונועדו לעבודה זו בלבד.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== שאלה 3 – הקפיטריה -->
+<section class="qsec" id="q3">
+  <div class="qhead"><h2>שאלה 3 – פונקציות סיכום, GROUP BY וטבלת ציר <span class="qpts">(25 נקודות)</span></h2><p>הקפיטריה של בית הספר רשמה את כל ההזמנות משלושה ימים בטבלה <code>orders</code>, שמוצגת בצד השמאלי של המסך. כל שורה היא הזמנה אחת. אפשר ללחוץ על <b>“▶ הרצה”</b> כדי לראות מה השאילתה שלכם מחזירה.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="part">פונקציות סיכום</div>
+      <div class="item">
+        <span class="lbl">א. <span class="lblpts">(8 נקודות)</span></span> כתבו שאילתה שעונה על כל אחת מהשאלות. בכל שאילתה התוצאה היא מספר אחד.
+        <div class="sub"><b>1.</b> כמה <b>הזמנות</b> שולמו <b>במזומן</b>? <span class="subpts">(4 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 3" data-s="א1" aria-label="שאלה 3, סעיף א1" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q3">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+        <div class="sub"><b>2.</b> מה הסכום של ההזמנה <b>היקרה ביותר</b> ביום <b>ראשון</b>? <span class="subpts">(4 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 3" data-s="א2" aria-label="שאלה 3, סעיף א2" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q3">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      </div>
+      <div class="part">מטבלת ציר ל־SQL</div>
+      <div class="item">
+        <span class="lbl">ב. <span class="lblpts">(9 נקודות)</span></span> מנהלת הקפיטריה בנתה באקסל את טבלת הציר הזו מתוך הנתונים:<table class="xlp"><tr><th>תוויות שורה</th><th>סכום של amount</th></tr><tr><td>כריכים</td><td>216</td></tr><tr><td>מאפים</td><td>70</td></tr><tr><td>שתייה</td><td>77</td></tr><tr class="total"><td>סכום כולל</td><td>363</td></tr></table>
+        <div class="sub"><b>1.</b> כתבו שאילתת SQL שמחזירה <b>את אותם הנתונים</b> (בלי שורת הסכום הכולל). <span class="subpts">(5 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 3" data-s="ב1" aria-label="שאלה 3, סעיף ב1" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q3">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+        <div class="sub"><b>2.</b> המנהלת הוסיפה לטבלת הציר <b>מסנן</b>: רק הזמנות ששולמו <b>באשראי</b>. כתבו את השאילתה שמתאימה לטבלת הציר החדשה. <span class="subpts">(4 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 3" data-s="ב2" aria-label="שאלה 3, סעיף ב2" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q3">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      </div>
+      <div class="part">מהנתונים למסקנה</div>
+      <div class="item">
+        <span class="lbl">ג. <span class="lblpts">(8 נקודות)</span></span> 
+        <div class="sub"><b>1.</b> הציגו לכל <b>יום</b> את <b>מספר ההזמנות</b> ואת <b>הסכום הממוצע</b> להזמנה. <span class="subpts">(5 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 3" data-s="ג1" aria-label="שאלה 3, סעיף ג1" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q3">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+        <div class="sub"><b>2.</b> המנהלת אמרה: “ביום שני נכנס לקפיטריה הכי הרבה כסף, כי הממוצע להזמנה היה הגבוה ביותר”. האם היא <b>צודקת</b>? נמקו בעזרת <b>ערכים מהנתונים</b>. <span class="small">אפשר להריץ שאילתה נוספת לבדיקה בתיבת הטיוטה שמתחת לטבלה.</span> <span class="subpts">(3 נק׳)</span><textarea data-q="שאלה 3" data-s="ג2" aria-label="שאלה 3, סעיף ג2"></textarea></div>
+      </div>
+    </div>
+    <div class="panel sources sticky">
+      <div class="tname">הטבלה <code>orders</code></div>
+      <div style="overflow-x:auto"><table class="dbt"><tr><th>id</th><th>day</th><th>category</th><th>payment</th><th>quantity</th><th>amount</th></tr><tr><td>1</td><td>ראשון</td><td>כריכים</td><td>אשראי</td><td>2</td><td>36</td></tr><tr><td>2</td><td>ראשון</td><td>שתייה</td><td>מזומן</td><td>3</td><td>21</td></tr><tr><td>3</td><td>ראשון</td><td>מאפים</td><td>מזומן</td><td>1</td><td>10</td></tr><tr><td>4</td><td>ראשון</td><td>כריכים</td><td>אשראי</td><td>1</td><td>18</td></tr><tr><td>5</td><td>שני</td><td>שתייה</td><td>אשראי</td><td>2</td><td>14</td></tr><tr><td>6</td><td>שני</td><td>כריכים</td><td>מזומן</td><td>3</td><td>54</td></tr><tr><td>7</td><td>שני</td><td>מאפים</td><td>אשראי</td><td>4</td><td>40</td></tr><tr><td>8</td><td>שלישי</td><td>שתייה</td><td>מזומן</td><td>1</td><td>7</td></tr><tr><td>9</td><td>שלישי</td><td>כריכים</td><td>אשראי</td><td>2</td><td>36</td></tr><tr><td>10</td><td>שלישי</td><td>מאפים</td><td>מזומן</td><td>2</td><td>20</td></tr><tr><td>11</td><td>שלישי</td><td>שתייה</td><td>אשראי</td><td>5</td><td>35</td></tr><tr><td>12</td><td>שלישי</td><td>כריכים</td><td>אשראי</td><td>4</td><td>72</td></tr></table></div>
+      <h4>מה יש בכל עמודה</h4><div class="colsg"><div><code>id</code> מספר ההזמנה</div><div><code>day</code> יום בשבוע</div><div><code>category</code> סוג המוצר</div><div><code>payment</code> אמצעי התשלום</div><div><code>quantity</code> כמה פריטים היו בהזמנה</div><div><code>amount</code> הסכום ששולם, בשקלים</div></div>
+      <div class="draftbox"><h4 style="margin-top:0">תיבת טיוטה</h4><div class="small">כאן אפשר לנסות שאילתות. מה שכתוב כאן <b>לא נשמר ולא נשלח למורה</b>.</div><textarea class="draft" spellcheck="false" aria-label="תיבת טיוטה, שאלה 3" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q3">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      <p class="credit" style="margin:18px 0 0">הנתונים בשאלה זו בדיוניים ונועדו לעבודה זו בלבד.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== שאלה 4 – התנדבות נוער -->
+<section class="qsec" id="q4">
+  <div class="qhead"><h2>שאלה 4 – תיקון שגיאה, GROUP BY ושאילתות משולבות <span class="qpts">(25 נקודות)</span></h2><p>רכזת המעורבות החברתית רושמת את משמרות ההתנדבות של בני הנוער בטבלה <code>shifts</code>, שמוצגת בצד השמאלי של המסך. כל שורה היא משמרת אחת. אפשר ללחוץ על <b>“▶ הרצה”</b> כדי לראות מה השאילתה שלכם מחזירה.</p></div>
+  <div class="layout">
+    <div class="panel">
+      <div class="part">למצוא ולתקן שגיאה</div>
+      <div class="item">
+        <span class="lbl">א. <span class="lblpts">(5 נקודות)</span></span> הרכזת רצתה לדעת מה <b>סך כל שעות ההתנדבות בכל חודש</b>, וכתבה את השאילתה הזו:<pre class="sql"><span class="k">SELECT</span> month, <span class="k">COUNT</span>(hours) <span class="k">FROM</span> shifts <span class="k">GROUP</span> <span class="k">BY</span> month;</pre>השאילתה רצה, אבל <b>לא עונה על הבקשה</b>.
+        <div class="sub" style="margin-top:6px"><b>מה השגיאה?</b> הסבירו. <span class="subpts">(2 נק׳)</span><textarea class="short" data-q="שאלה 4" data-s="א – מה השגיאה" aria-label="שאלה 4, סעיף א – מה השגיאה" placeholder=""></textarea></div>
+        <div class="sub" style="margin-top:6px"><b>השאילתה המתוקנת:</b> <span class="subpts">(3 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 4" data-s="א – שאילתה מתוקנת" aria-label="שאלה 4, סעיף א – שאילתה מתוקנת" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q4">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      </div>
+      <div class="part">קיבוץ, חישוב ומיון</div>
+      <div class="item">
+        <span class="lbl">ב. <span class="lblpts">(4 נקודות)</span></span> הציגו לכל מתנדב/ת את השם ואת <b>סך כל השעות</b>, <b>מהגבוה לנמוך</b>. תנו לעמודה של סך השעות את השם <code>total_hours</code>. <textarea class="sqlans" spellcheck="false" data-q="שאלה 4" data-s="ב" aria-label="שאלה 4, סעיף ב" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q4">▶ הרצה</button></div><div class="res" aria-live="polite"></div>
+      </div>
+      <div class="item">
+        <span class="lbl">ג. <span class="lblpts">(4 נקודות)</span></span> הציגו לכל <b>מקום</b> את <b>מספר המשמרות</b> שהיו בו, ואת <b>מספר השעות במשמרת הארוכה ביותר</b>. <textarea class="sqlans" spellcheck="false" data-q="שאלה 4" data-s="ג" aria-label="שאלה 4, סעיף ג" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q4">▶ הרצה</button></div><div class="res" aria-live="polite"></div>
+      </div>
+      <div class="part">להשוות בין שאילתות</div>
+      <div class="item">
+        <span class="lbl">ד. <span class="lblpts">(6 נקודות)</span></span> לפניכם שתי שאילתות דומות:<div class="qname">שאילתה 1</div><pre class="sql"><span class="k">SELECT</span> name, <span class="k">SUM</span>(hours) <span class="k">FROM</span> shifts <span class="k">GROUP</span> <span class="k">BY</span> name;</pre><div class="qname">שאילתה 2</div><pre class="sql"><span class="k">SELECT</span> name, <span class="k">SUM</span>(hours) <span class="k">FROM</span> shifts <span class="k">WHERE</span> hours &gt;= <span class="n">4</span> <span class="k">GROUP</span> <span class="k">BY</span> name;</pre>
+        <div class="sub"><b>1.</b> איזה מספר מופיע ליד <b>ליאן</b> בכל אחת מהשאילתות? הסבירו <b>למה</b> המספרים שונים. <span class="subpts">(3 נק׳)</span><textarea data-q="שאלה 4" data-s="ד1" aria-label="שאלה 4, סעיף ד1"></textarea></div>
+        <div class="sub"><b>2.</b> <b>מיכל</b> מופיעה רק באחת מהשאילתות. באיזו, ולמה? <span class="subpts">(3 נק׳)</span><textarea data-q="שאלה 4" data-s="ד2" aria-label="שאלה 4, סעיף ד2"></textarea></div>
+      </div>
+      <div class="part">שאילתה משולבת והמלצה</div>
+      <div class="item">
+        <span class="lbl">ה. <span class="lblpts">(6 נקודות)</span></span> הרכזת רוצה לחזק את המקום שבו היו <b>הכי הרבה שעות התנדבות בחודשים פברואר ומרץ יחד</b>.
+        <div class="sub"><b>1.</b> כתבו שאילתה שמציגה לכל מקום את סך השעות <b>בחודשים פברואר ומרץ בלבד</b>, מהגבוה לנמוך. <span class="subpts">(4 נק׳)</span><textarea class="sqlans" spellcheck="false" data-q="שאלה 4" data-s="ה1" aria-label="שאלה 4, סעיף ה1" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q4">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+        <div class="sub"><b>2.</b> איזה מקום כדאי לחזק? האם התשובה הייתה <b>משתנה</b> אם היו בודקים את <b>כל שלושת החודשים</b>? נמקו בעזרת ערכים. <span class="subpts">(2 נק׳)</span><textarea data-q="שאלה 4" data-s="ה2" aria-label="שאלה 4, סעיף ה2"></textarea></div>
+      </div>
+    </div>
+    <div class="panel sources sticky">
+      <div class="tname">הטבלה <code>shifts</code></div>
+      <div style="overflow-x:auto"><table class="dbt"><tr><th>id</th><th>name</th><th>place</th><th>month</th><th>hours</th></tr><tr><td>1</td><td>ליאן</td><td>כלבייה</td><td>ינואר</td><td>3</td></tr><tr><td>2</td><td>עידו</td><td>בית אבות</td><td>ינואר</td><td>2</td></tr><tr><td>3</td><td>תמר</td><td>כלבייה</td><td>ינואר</td><td>4</td></tr><tr><td>4</td><td>אורי</td><td>גינה קהילתית</td><td>ינואר</td><td>5</td></tr><tr><td>5</td><td>ליאן</td><td>כלבייה</td><td>פברואר</td><td>2</td></tr><tr><td>6</td><td>מיכל</td><td>בית אבות</td><td>פברואר</td><td>3</td></tr><tr><td>7</td><td>עידו</td><td>בית אבות</td><td>פברואר</td><td>4</td></tr><tr><td>8</td><td>תמר</td><td>ספרייה</td><td>פברואר</td><td>3</td></tr><tr><td>9</td><td>אורי</td><td>גינה קהילתית</td><td>פברואר</td><td>6</td></tr><tr><td>10</td><td>ליאן</td><td>ספרייה</td><td>מרץ</td><td>4</td></tr><tr><td>11</td><td>מיכל</td><td>בית אבות</td><td>מרץ</td><td>2</td></tr><tr><td>12</td><td>עידו</td><td>כלבייה</td><td>מרץ</td><td>6</td></tr></table></div>
+      <h4>מה יש בכל עמודה</h4><div class="colsg"><div><code>id</code> מספר המשמרת</div><div><code>name</code> שם המתנדב/ת</div><div><code>place</code> מקום ההתנדבות</div><div><code>month</code> חודש</div><div><code>hours</code> מספר השעות במשמרת</div></div>
+      <div class="draftbox"><h4 style="margin-top:0">תיבת טיוטה</h4><div class="small">כאן אפשר לנסות שאילתות. מה שכתוב כאן <b>לא נשמר ולא נשלח למורה</b>.</div><textarea class="draft" spellcheck="false" aria-label="תיבת טיוטה, שאלה 4" placeholder="SELECT ..."></textarea><div class="runbar"><button type="button" class="run" data-db="q4">▶ הרצה</button></div><div class="res" aria-live="polite"></div></div>
+      <p class="credit" style="margin:18px 0 0">הנתונים בשאלה זו בדיוניים ונועדו לעבודה זו בלבד.</p>
+    </div>
+  </div>
+</section>
+
+<div class="savebar">
+  <button id="saveBtn">💾 שמירת התשובות לקובץ Excel</button>
+  <span class="st" id="saveSt">מלאו שם ולחצו לשמירה – הקובץ יישמר במחשב וגם יישלח למורה. בסיום הגישו את הקובץ גם בקלאסרום. אפשר לשמור שוב בכל שלב – הגרסה האחרונה היא הקובעת.</span>
+</div>
+
+<script>
+/* ======================================================================
+   שליחה אוטומטית של קובץ התשובות למורה (דרך Google Apps Script), כמו בקבצים הקודמים.
+   כתובת ה-Web App (מסתיימת ב-/exec). אם ריק – אין שליחה, רק הורדה.
+   EXAM_ID הוא השם שלפיו ההגשות של העבודה הזו מזוהות.
+   ====================================================================== */
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbxSlLxLnpONOslFFPZ16RkVXyH0nw7S2O3llKEth0TKnIhXIzwnxcONMZVt6Cj4kgdT/exec';
+const EXAM_ID = 'exam_sql';
+
+const $ = id => document.getElementById(id);
+
+// לשוניות
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.qsec').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  window.scrollTo({top:0});
+});
+
+// מנוע SQL קטן: מריץ שאילתות SELECT על הטבלאות שבעבודה (אותו מנוע כמו בקובצי התרגול).
+var MiniSQL = (function () {
+  var KEYWORDS = ['SELECT','DISTINCT','FROM','WHERE','GROUP','BY','HAVING','ORDER','ASC','DESC','LIMIT','AS','AND','OR','NOT','LIKE','IN','BETWEEN','IS','NULL','JOIN','INNER','LEFT','RIGHT','FULL','OUTER','UNION','ALL','ON','INSERT','UPDATE','DELETE','CREATE','DROP','INTO','VALUES','SET','TOP'];
+  var AGG = ['COUNT','SUM','AVG','MIN','MAX'];
+  var FUNCS = ['UPPER','LOWER','LENGTH','ROUND','ABS'];
+
+  function SqlError(msg) { var e = new Error(msg); e.sql = true; return e; }
+
+  function tokenize(src) {
+    var t = [], i = 0, n = src.length;
+    while (i < n) {
+      var c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '-' && src[i + 1] === '-') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === "'" || c === '’' || c === '‘' || c === '׳' || c === '"' || c === '“' || c === '”' || c === '״') {
+        var dq = (c === '"' || c === '“' || c === '”' || c === '״');
+        var start = i; i++; var s = '';
+        while (true) {
+          if (i >= n) throw SqlError('מחרוזת לא נסגרה: חסר גרש סוגר אחרי ' + src.slice(start, start + 12));
+          var d = src[i];
+          var closes = dq ? (d === '"' || d === '“' || d === '”' || d === '״') : (d === "'" || d === '’' || d === '‘' || d === '׳');
+          if (closes) {
+            if (!dq && src[i + 1] === "'") { s += "'"; i += 2; continue; }
+            i++; break;
+          }
+          s += d; i++;
+        }
+        t.push({ type: 'str', value: s, pos: start, end: i }); continue;
+      }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1]))) {
+        var st = i; while (i < n && /[0-9.]/.test(src[i])) i++;
+        t.push({ type: 'num', value: parseFloat(src.slice(st, i)), pos: st, end: i }); continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        var s2 = i; while (i < n && /[A-Za-z0-9_]/.test(src[i])) i++;
+        var word = src.slice(s2, i), up = word.toUpperCase();
+        if (KEYWORDS.indexOf(up) >= 0) t.push({ type: 'kw', value: up, pos: s2, end: i });
+        else t.push({ type: 'id', value: word, pos: s2, end: i });
+        continue;
+      }
+      if (/[\u0590-\u05FF]/.test(c)) {
+        var s3 = i; while (i < n && /[\u0590-\u05FF]/.test(src[i])) i++;
+        throw SqlError('שגיאה ליד "' + src.slice(s3, i) + '".');
+      }
+      var two = src.substr(i, 2);
+      if (['<=', '>=', '<>', '!=', '||'].indexOf(two) >= 0) { t.push({ type: 'op', value: two, pos: i, end: i + 2 }); i += 2; continue; }
+      if ('=<>(),*;+-/.'.indexOf(c) >= 0) { t.push({ type: 'op', value: c, pos: i, end: i + 1 }); i++; continue; }
+      throw SqlError('תו לא מוכר בשאילתה: "' + c + '"');
+    }
+    t.push({ type: 'eof', value: null, pos: n, end: n });
+    return t;
+  }
+
+  function Parser(src) { this.src = src; this.t = tokenize(src); this.i = 0; }
+  Parser.prototype.peek = function (o) { return this.t[this.i + (o || 0)]; };
+  Parser.prototype.next = function () { return this.t[this.i++]; };
+  Parser.prototype.isKw = function (k, o) { var x = this.peek(o); return x.type === 'kw' && x.value === k; };
+  Parser.prototype.isOp = function (k) { var x = this.peek(); return x.type === 'op' && x.value === k; };
+  Parser.prototype.eatKw = function (k) { if (this.isKw(k)) { this.i++; return true; } return false; };
+  Parser.prototype.eatOp = function (k) { if (this.isOp(k)) { this.i++; return true; } return false; };
+  Parser.prototype.desc = function (x) { return x.type === 'eof' ? 'סוף השאילתה' : '"' + this.src.slice(x.pos, x.end) + '"'; };
+  Parser.prototype.expectKw = function (k, hint) {
+    if (!this.eatKw(k)) throw SqlError('ציפיתי למילה ' + k + (hint ? ' ' + hint : '') + ', אבל מצאתי ' + this.desc(this.peek()) + '.');
+  };
+  Parser.prototype.expectOp = function (k) {
+    if (!this.eatOp(k)) throw SqlError('ציפיתי לסימן "' + k + '", אבל מצאתי ' + this.desc(this.peek()) + '.');
+  };
+  Parser.prototype.ident = function (what) {
+    var x = this.peek();
+    if (x.type === 'id') { this.i++; return x.value; }
+    if (x.type === 'kw') throw SqlError('המילה ' + x.value + ' היא מילה שמורה, ולא יכולה להופיע כאן במקום ' + what + '.');
+    throw SqlError('ציפיתי ל' + what + ', אבל מצאתי ' + this.desc(x) + '.');
+  };
+
+  Parser.prototype.parse = function () {
+    var f = this.peek();
+    if (f.type === 'kw' && ['INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP'].indexOf(f.value) >= 0)
+      throw SqlError('כאן אפשר להריץ רק שאילתות SELECT. הפקודה ' + f.value + ' משנה את הטבלה, ולכן היא חסומה כאן.');
+    var parts = [], ops = [];
+    while (true) {
+      var part = this.selectCore();
+      parts.push(part);
+      if (!this.eatKw('UNION')) break;
+      if (part.orderBy.length || part.limit !== null) throw SqlError('ORDER BY ו־LIMIT כותבים רק פעם אחת, בסוף כל השאילתה (אחרי ה־SELECT האחרון), ולא לפני UNION.');
+      ops.push(this.eatKw('ALL'));
+      if (!this.isKw('SELECT')) throw SqlError('אחרי UNION צריכה לבוא שאילתת SELECT נוספת. מצאתי ' + this.desc(this.peek()) + '.');
+    }
+    this.eatOp(';');
+    var rest = this.peek();
+    if (rest.type !== 'eof') {
+      if (rest.type === 'kw' && (rest.value === 'WHERE' || rest.value === 'FROM' || rest.value === 'GROUP' || rest.value === 'ORDER'))
+        throw SqlError('שגיאה ליד "' + rest.value + '".');
+      if (rest.type === 'kw' && rest.value === 'ON') throw SqlError('המילה ON באה רק אחרי JOIN ושם הטבלה.');
+      throw SqlError('לא הבנתי את החלק ' + this.desc(rest) + '.');
+    }
+    if (parts.length === 1) return parts[0];
+    var last = parts[parts.length - 1];
+    var u = { union: true, parts: parts, ops: ops, orderBy: last.orderBy, limit: last.limit };
+    last.orderBy = []; last.limit = null;
+    return u;
+  };
+  Parser.prototype.selectCore = function () {
+    var f = this.peek();
+    if (!this.isKw('SELECT')) throw SqlError('שאילתה מתחילה במילה SELECT. מצאתי במקומה ' + this.desc(f) + '.');
+    this.next();
+    var q = { distinct: false, items: [], joins: [], where: null, groupBy: [], having: null, orderBy: [], limit: null };
+    if (this.isKw('TOP')) throw SqlError('המילה TOP לא נתמכת כאן.');
+    q.distinct = this.eatKw('DISTINCT');
+    do { q.items.push(this.selectItem()); } while (this.eatOp(','));
+    if (!this.isKw('FROM')) {
+      var x = this.peek();
+      if (x.type === 'id') throw SqlError('שגיאה ליד "' + x.value + '".');
+      var last = q.items[q.items.length - 1];
+      if (last && last.bareAlias) throw SqlError('שגיאה ליד "' + last.alias + '".');
+      throw SqlError('שגיאה ליד ' + this.desc(x) + '.');
+    }
+    this.next();
+    q.from = this.tableRef();
+    while (this.isKw('JOIN') || this.isKw('INNER') || this.isKw('LEFT') || this.isKw('RIGHT') || this.isKw('FULL')) {
+      var kind = 'INNER';
+      if (this.eatKw('LEFT')) kind = 'LEFT'; else if (this.eatKw('RIGHT')) kind = 'RIGHT'; else if (this.eatKw('FULL')) kind = 'FULL'; else this.eatKw('INNER');
+      if (kind !== 'INNER') this.eatKw('OUTER');
+      this.expectKw('JOIN', kind !== 'INNER' ? 'אחרי ' + kind : '');
+      var tr = this.tableRef(); tr.kind = kind;
+      this.expectKw('ON', 'אחרי שם הטבלה ב־JOIN');
+      tr.on = this.expr();
+      q.joins.push(tr);
+    }
+    if (this.eatKw('WHERE')) q.where = this.expr();
+    if (this.isKw('GROUP')) { this.next(); this.expectKw('BY', 'אחרי GROUP'); do { q.groupBy.push(this.expr()); } while (this.eatOp(',')); }
+    if (this.eatKw('HAVING')) q.having = this.expr();
+    if (this.isKw('ORDER')) {
+      this.next(); this.expectKw('BY', 'אחרי ORDER');
+      do {
+        var e = this.expr(), dir = 1;
+        if (this.eatKw('DESC')) dir = -1; else this.eatKw('ASC');
+        q.orderBy.push({ expr: e, dir: dir });
+      } while (this.eatOp(','));
+    }
+    if (this.eatKw('LIMIT')) {
+      var l = this.next();
+      if (l.type !== 'num') throw SqlError('אחרי LIMIT צריך לבוא מספר.');
+      q.limit = l.value;
+    }
+    return q;
+  };
+  Parser.prototype.tableRef = function () {
+    var name = this.ident('שם של טבלה'), alias = null;
+    if (this.eatKw('AS')) alias = this.ident('כינוי לטבלה');
+    else if (this.peek().type === 'id') alias = this.next().value;
+    return { name: name, alias: alias };
+  };
+  Parser.prototype.selectItem = function () {
+    if (this.isOp('*')) { this.next(); return { star: true }; }
+    var x = this.peek();
+    if (x.type === 'id' && this.peek(1).type === 'op' && this.peek(1).value === '.' && this.peek(2).type === 'op' && this.peek(2).value === '*') {
+      this.i += 3; return { star: true, table: x.value };
+    }
+    if (x.type === 'kw' && x.value === 'FROM') throw SqlError('חסר משהו אחרי SELECT.');
+    var start = this.peek().pos, e = this.expr(), end = this.t[this.i - 1].end, alias = null, bare = false;
+    if (this.eatKw('AS')) alias = this.ident('שם לעמודה אחרי AS');
+    else if (this.peek().type === 'id') { alias = this.next().value; bare = true; }
+    return { expr: e, alias: alias, bareAlias: bare, text: this.src.slice(start, end) };
+  };
+  Parser.prototype.expr = function () { return this.orE(); };
+  Parser.prototype.orE = function () { var l = this.andE(); while (this.eatKw('OR')) l = { k: 'or', l: l, r: this.andE() }; return l; };
+  Parser.prototype.andE = function () { var l = this.notE(); while (this.eatKw('AND')) l = { k: 'and', l: l, r: this.notE() }; return l; };
+  Parser.prototype.notE = function () { if (this.eatKw('NOT')) return { k: 'not', e: this.notE() }; return this.cmp(); };
+  Parser.prototype.cmp = function () {
+    var l = this.add();
+    var x = this.peek();
+    if (x.type === 'op' && ['=', '<>', '!=', '<', '>', '<=', '>='].indexOf(x.value) >= 0) { this.next(); return { k: 'cmp', op: x.value, l: l, r: this.add() }; }
+    var neg = false;
+    if (this.isKw('NOT') && (this.isKw('LIKE', 1) || this.isKw('IN', 1) || this.isKw('BETWEEN', 1))) { this.next(); neg = true; }
+    if (this.eatKw('LIKE')) return { k: 'like', l: l, r: this.add(), neg: neg };
+    if (this.eatKw('IN')) {
+      this.expectOp('('); var list = [];
+      do { list.push(this.add()); } while (this.eatOp(','));
+      this.expectOp(')');
+      return { k: 'in', l: l, list: list, neg: neg };
+    }
+    if (this.eatKw('BETWEEN')) { var a = this.add(); this.expectKw('AND', 'בתוך BETWEEN'); var b = this.add(); return { k: 'between', l: l, a: a, b: b, neg: neg }; }
+    if (this.eatKw('IS')) { var n2 = this.eatKw('NOT'); this.expectKw('NULL'); return { k: 'isnull', l: l, neg: n2 }; }
+    return l;
+  };
+  Parser.prototype.add = function () {
+    var l = this.mul();
+    while (this.isOp('+') || this.isOp('-') || this.isOp('||')) { var o = this.next().value; l = { k: 'bin', op: o, l: l, r: this.mul() }; }
+    return l;
+  };
+  Parser.prototype.mul = function () {
+    var l = this.unary();
+    while (this.isOp('*') || this.isOp('/')) { var o = this.next().value; l = { k: 'bin', op: o, l: l, r: this.unary() }; }
+    return l;
+  };
+  Parser.prototype.unary = function () { if (this.eatOp('-')) return { k: 'neg', e: this.unary() }; return this.primary(); };
+  Parser.prototype.primary = function () {
+    var x = this.next();
+    if (x.type === 'num') return { k: 'lit', v: x.value };
+    if (x.type === 'str') return { k: 'lit', v: x.value };
+    if (x.type === 'kw' && x.value === 'NULL') return { k: 'lit', v: null };
+    if (x.type === 'op' && x.value === '(') {
+      if (this.isKw('SELECT')) throw SqlError('שאילתה בתוך שאילתה (תת־שאילתה) לא נתמכת כאן.');
+      var e = this.expr(); this.expectOp(')'); return e;
+    }
+    if (x.type === 'id') {
+      var up = x.value.toUpperCase();
+      if (this.isOp('(')) {
+        this.next();
+        if (AGG.indexOf(up) >= 0) {
+          var distinct = this.eatKw('DISTINCT');
+          if (this.eatOp('*')) { if (up !== 'COUNT') throw SqlError('רק COUNT יכולה לקבל *.'); this.expectOp(')'); return { k: 'agg', fn: up, star: true }; }
+          var arg = this.expr(); this.expectOp(')');
+          return { k: 'agg', fn: up, e: arg, distinct: distinct };
+        }
+        if (FUNCS.indexOf(up) >= 0) {
+          var args = [];
+          if (!this.isOp(')')) { do { args.push(this.expr()); } while (this.eatOp(',')); }
+          this.expectOp(')');
+          return { k: 'fn', fn: up, args: args };
+        }
+        throw SqlError('הפונקציה ' + x.value + ' לא מוכרת.');
+      }
+      if (this.isOp('.')) { this.next(); var col = this.ident('שם של עמודה אחרי הנקודה'); return { k: 'col', table: x.value, name: col }; }
+      return { k: 'col', name: x.value };
+    }
+    if (x.type === 'eof') throw SqlError('השאילתה נגמרה באמצע.');
+    if (x.type === 'kw') throw SqlError('המילה ' + x.value + ' לא יכולה להופיע כאן.');
+    throw SqlError('לא ציפיתי לסימן ' + this.desc(x) + ' כאן.');
+  };
+
+  // ---------- evaluation ----------
+  function hasAgg(e) {
+    if (!e || typeof e !== 'object') return false;
+    if (e.k === 'agg') return true;
+    for (var key in e) { var v = e[key]; if (Array.isArray(v)) { for (var j = 0; j < v.length; j++) if (hasAgg(v[j])) return true; } else if (v && typeof v === 'object' && hasAgg(v)) return true; }
+    return false;
+  }
+  function isNum(v) { return typeof v === 'number'; }
+  function cmpVals(a, b) {
+    if (a === null || b === null) return null;
+    if (isNum(a) && !isNum(b) && b !== '' && !isNaN(+b)) b = +b;
+    if (isNum(b) && !isNum(a) && a !== '' && !isNaN(+a)) a = +a;
+    if (isNum(a) && isNum(b)) return a < b ? -1 : a > b ? 1 : 0;
+    a = String(a); b = String(b);
+    return a.localeCompare(b, 'he');
+  }
+
+  function Ctx(db) { this.db = db; }
+
+  function resolveCol(row, e) {
+    var key = (e.table ? e.table + '.' : '') + e.name;
+    var lk = key.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(row.__map, lk)) {
+      var v = row.__map[lk];
+      if (v === AMBIG) throw SqlError('העמודה "' + e.name + '" קיימת בשתי הטבלאות. כתבו את שם הטבלה לפניה, למשל students.' + e.name);
+      return v;
+    }
+    var known = row.__cols.join(', ');
+    if (e.table) throw SqlError('לא מצאתי את העמודה "' + key + '". בדקו את שם הטבלה ואת שם העמודה.');
+    throw SqlError('העמודה "' + e.name + '" לא קיימת. העמודות שאפשר להשתמש בהן: ' + known + '.');
+  }
+  var AMBIG = { ambiguous: true };
+
+  function evalE(e, row, group) {
+    switch (e.k) {
+      case 'lit': return e.v;
+      case 'col':
+        if (row.__alias && !e.table && Object.prototype.hasOwnProperty.call(row.__alias, e.name.toLowerCase())) return row.__alias[e.name.toLowerCase()];
+        return resolveCol(row, e);
+      case 'neg': var nv = evalE(e.e, row, group); return nv === null ? null : -nv;
+      case 'bin':
+        var a = evalE(e.l, row, group), b = evalE(e.r, row, group);
+        if (e.op === '||') return (a === null ? '' : String(a)) + (b === null ? '' : String(b));
+        if (a === null || b === null) return null;
+        if (!isNum(a) || !isNum(b)) {
+          if (e.op === '+' ) throw SqlError('אי אפשר לחבר טקסט עם +. כאן משתמשים ב־|| כדי לחבר טקסטים.');
+          throw SqlError('חישוב (' + e.op + ') אפשר לעשות רק על מספרים.');
+        }
+        if (e.op === '+') return a + b; if (e.op === '-') return a - b; if (e.op === '*') return a * b;
+        if (b === 0) return null; return a / b;
+      case 'cmp':
+        var c = cmpVals(evalE(e.l, row, group), evalE(e.r, row, group));
+        if (c === null) return null;
+        switch (e.op) { case '=': return c === 0; case '<>': case '!=': return c !== 0; case '<': return c < 0; case '>': return c > 0; case '<=': return c <= 0; case '>=': return c >= 0; }
+        break;
+      case 'and': var x1 = evalE(e.l, row, group); if (x1 === false) return false; var y1 = evalE(e.r, row, group); if (y1 === false) return false; return (x1 === null || y1 === null) ? null : true;
+      case 'or': var x2 = evalE(e.l, row, group); if (x2 === true) return true; var y2 = evalE(e.r, row, group); if (y2 === true) return true; return (x2 === null || y2 === null) ? null : false;
+      case 'not': var x3 = evalE(e.e, row, group); return x3 === null ? null : !x3;
+      case 'like':
+        var s = evalE(e.l, row, group), p = evalE(e.r, row, group);
+        if (s === null || p === null) return null;
+        var re = new RegExp('^' + String(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i');
+        var r = re.test(String(s)); return e.neg ? !r : r;
+      case 'in':
+        var v = evalE(e.l, row, group); if (v === null) return null;
+        var found = e.list.some(function (it) { return cmpVals(v, evalE(it, row, group)) === 0; });
+        return e.neg ? !found : found;
+      case 'between':
+        var bv = evalE(e.l, row, group), lo = evalE(e.a, row, group), hi = evalE(e.b, row, group);
+        var inside = cmpVals(bv, lo) >= 0 && cmpVals(bv, hi) <= 0; return e.neg ? !inside : inside;
+      case 'isnull': var iv = evalE(e.l, row, group); return e.neg ? iv !== null : iv === null;
+      case 'fn':
+        var args = e.args.map(function (a2) { return evalE(a2, row, group); });
+        if (e.fn === 'UPPER') return args[0] === null ? null : String(args[0]).toUpperCase();
+        if (e.fn === 'LOWER') return args[0] === null ? null : String(args[0]).toLowerCase();
+        if (e.fn === 'LENGTH') return args[0] === null ? null : String(args[0]).length;
+        if (e.fn === 'ABS') return args[0] === null ? null : Math.abs(args[0]);
+        if (e.fn === 'ROUND') { if (args[0] === null) return null; var d = args.length > 1 ? args[1] : 0, m = Math.pow(10, d); return Math.round(args[0] * m) / m; }
+        break;
+      case 'agg':
+        if (!group) throw SqlError('שגיאה: ' + e.fn + ' נמצאת במקום שבו אי אפשר להשתמש בה.');
+        var vals;
+        if (e.star) return group.length;
+        vals = group.map(function (gr) { return evalE(e.e, gr, null); }).filter(function (z) { return z !== null; });
+        if (e.distinct) { var seen = {}; vals = vals.filter(function (z) { var kk = typeof z + ':' + z; if (seen[kk]) return false; seen[kk] = 1; return true; }); }
+        if (e.fn === 'COUNT') return vals.length;
+        if (!vals.length) return null;
+        if (e.fn === 'MIN') return vals.reduce(function (a3, b3) { return cmpVals(a3, b3) <= 0 ? a3 : b3; });
+        if (e.fn === 'MAX') return vals.reduce(function (a3, b3) { return cmpVals(a3, b3) >= 0 ? a3 : b3; });
+        if (vals.some(function (z) { return !isNum(z); })) throw SqlError('את ' + e.fn + ' אפשר לחשב רק על עמודה של מספרים.');
+        var sum = vals.reduce(function (a3, b3) { return a3 + b3; }, 0);
+        return e.fn === 'SUM' ? sum : sum / vals.length;
+    }
+    throw SqlError('ביטוי לא נתמך.');
+  }
+
+  function makeRows(db, ref) {
+    var key = ref.name.toLowerCase();
+    var tbl = db[key];
+    if (!tbl) throw SqlError('הטבלה "' + ref.name + '" לא קיימת. הטבלאות שיש: ' + Object.keys(db).join(', ') + '.');
+    var alias = (ref.alias || ref.name).toLowerCase();
+    return { alias: alias, cols: tbl.columns, rows: tbl.rows.map(function (r) {
+      var o = {}; tbl.columns.forEach(function (c, i) { o[c] = r[i]; }); return o; }) };
+  }
+  function buildRow(parts) {
+    var map = {}, cols = [], vals = [];
+    parts.forEach(function (p) {
+      p.src.cols.forEach(function (c) {
+        var lc = c.toLowerCase(), v = p.row ? p.row[c] : null;
+        map[p.src.alias + '.' + lc] = v;
+        if (p.src.name && p.src.name !== p.src.alias) map[p.src.name + '.' + lc] = v;
+        map[lc] = Object.prototype.hasOwnProperty.call(map, lc) ? AMBIG : v;
+        cols.push(c); vals.push({ col: c, v: v, alias: p.src.alias });
+      });
+    });
+    return { __map: map, __cols: cols.filter(function (c, i) { return cols.indexOf(c) === i; }), __vals: vals };
+  }
+
+  function run(db, sql) {
+    if (!sql || !sql.trim()) throw SqlError('לא נכתבה שאילתה.');
+    var q = new Parser(sql).parse();
+    if (!q.union) return runSelect(db, q);
+    var results = q.parts.map(function (p) { return runSelect(db, p); });
+    var n = results[0].columns.length;
+    results.forEach(function (r, i) {
+      if (r.columns.length !== n) throw SqlError('בכל החלקים של UNION צריך להיות אותו מספר עמודות. ב־SELECT הראשון יש ' + n + ', וב־SELECT מספר ' + (i + 1) + ' יש ' + r.columns.length + '.');
+    });
+    var rows = results[0].rows.slice();
+    function dedupe(list) { var seen = {}; return list.filter(function (r) { var k = JSON.stringify(r.map(norm)); if (seen[k]) return false; seen[k] = 1; return true; }); }
+    for (var i = 1; i < results.length; i++) {
+      rows = rows.concat(results[i].rows);
+      if (!q.ops[i - 1]) rows = dedupe(rows);
+    }
+    var cols = results[0].columns;
+    if (q.orderBy.length) {
+      var keyed = rows.map(function (r, idx) {
+        var map = {}; cols.forEach(function (c, ci) { map[String(c).toLowerCase()] = r[ci]; });
+        var row = { __map: map, __cols: cols, __vals: [] };
+        return { r: r, i: idx, keys: q.orderBy.map(function (o) {
+          if (o.expr.k === 'lit' && isNum(o.expr.v)) return r[o.expr.v - 1];
+          if (o.expr.k === 'col' && o.expr.table) throw SqlError('אחרי UNION ממיינים לפי שם העמודה בתוצאה, בלי שם טבלה: ORDER BY ' + o.expr.name + '.');
+          return evalE(o.expr, row, null);
+        }) };
+      });
+      keyed.sort(function (a, b) {
+        for (var j = 0; j < q.orderBy.length; j++) {
+          var x = a.keys[j], y = b.keys[j];
+          if (x === null && y === null) continue;
+          if (x === null) return -1 * q.orderBy[j].dir;
+          if (y === null) return 1 * q.orderBy[j].dir;
+          var c = cmpVals(x, y); if (c) return c * q.orderBy[j].dir;
+        }
+        return a.i - b.i;
+      });
+      rows = keyed.map(function (k) { return k.r; });
+    }
+    if (q.limit !== null) rows = rows.slice(0, q.limit);
+    return { columns: cols, rows: rows, ordered: q.orderBy.length > 0 };
+  }
+
+  function runSelect(db, q) {
+    var base = makeRows(db, q.from); base.name = q.from.name.toLowerCase();
+    var srcs = [base];
+    var combos = base.rows.map(function (r) { return [{ src: base, row: r }]; });
+    q.joins.forEach(function (j) {
+      var src = makeRows(db, j); src.name = j.name.toLowerCase();
+      var out = [], usedRight = {};
+      combos.forEach(function (cmb) {
+        var matched = false;
+        src.rows.forEach(function (r, ri) {
+          var nc = cmb.concat([{ src: src, row: r }]);
+          if (evalE(j.on, buildRow(nc), null) === true) { out.push(nc); matched = true; usedRight[ri] = 1; }
+        });
+        if (!matched && (j.kind === 'LEFT' || j.kind === 'FULL')) out.push(cmb.concat([{ src: src, row: null }]));
+      });
+      if (j.kind === 'RIGHT' || j.kind === 'FULL') {
+        src.rows.forEach(function (r, ri) {
+          if (usedRight[ri]) return;
+          out.push(srcs.map(function (s0) { return { src: s0, row: null }; }).concat([{ src: src, row: r }]));
+        });
+      }
+      srcs.push(src);
+      combos = out;
+    });
+    var rows = combos.map(buildRow);
+    if (!rows.length) rows = [];
+    if (q.where) {
+      if (hasAgg(q.where)) throw SqlError('יש שגיאה בתנאי שאחרי WHERE.');
+      rows = rows.filter(function (r) { return evalE(q.where, r, null) === true; });
+    }
+    var aggregate = q.groupBy.length > 0 || q.items.some(function (it) { return it.expr && hasAgg(it.expr); }) || (q.having && true);
+    var headers = [], out = [];
+    var sampleRow = rows[0] || buildRow([{ src: base, row: null }]);
+
+    function expandItems(row) {
+      var vals = [], hdr = [];
+      q.items.forEach(function (it) {
+        if (it.star) {
+          row.__vals.forEach(function (cv) {
+            if (!it.table || cv.alias === it.table.toLowerCase()) { vals.push(cv.v); hdr.push(cv.col); }
+          });
+        } else { hdr.push(it.alias || (it.expr.k === 'col' ? it.expr.name : it.text)); vals.push(null); }
+      });
+      return { vals: vals, hdr: hdr };
+    }
+
+    var records = [];
+    if (aggregate) {
+      if (q.items.some(function (it) { return it.star; })) throw SqlError('אי אפשר להשתמש ב־* בשאילתה הזו.');
+      var groups = [], index = {};
+      if (q.groupBy.length) {
+        rows.forEach(function (r) {
+          var key = JSON.stringify(q.groupBy.map(function (g) { return evalE(g, r, null); }));
+          if (!index[key]) { index[key] = []; groups.push(index[key]); }
+          index[key].push(r);
+        });
+        q.items.forEach(function (it) {
+          if (!hasAgg(it.expr) && it.expr.k === 'col') {
+            var ok = q.groupBy.some(function (g) { return g.k === 'col' && g.name.toLowerCase() === it.expr.name.toLowerCase(); });
+            if (!ok) throw SqlError('אי אפשר להציג את העמודה "' + it.expr.name + '" בשאילתה הזו.');
+          }
+        });
+      } else {
+        groups = [rows];
+        q.items.forEach(function (it) {
+          if (!hasAgg(it.expr) && it.expr.k === 'col') throw SqlError('אי אפשר להציג את העמודה "' + it.expr.name + '" בשאילתה הזו.');
+        });
+      }
+      groups.forEach(function (g) {
+        var rep = g[0] || sampleRow;
+        var rec = { row: rep, group: g, vals: q.items.map(function (it) { return evalE(it.expr, rep, g); }) };
+        records.push(rec);
+      });
+      headers = q.items.map(function (it) { return it.alias || (it.expr.k === 'col' ? it.expr.name : it.text); });
+      if (q.having) records = records.filter(function (rec) { return evalE(q.having, withAlias(rec), rec.group) === true; });
+    } else {
+      rows.forEach(function (r) {
+        var ex = expandItems(r);
+        var k = 0;
+        var vals = ex.vals.slice();
+        q.items.forEach(function (it, idx) {
+          if (it.star) { k += r.__vals.filter(function (cv) { return !it.table || cv.alias === it.table.toLowerCase(); }).length; }
+          else { vals[k] = evalE(it.expr, r, null); k++; }
+        });
+        records.push({ row: r, group: null, vals: vals });
+      });
+      headers = expandItems(sampleRow).hdr;
+      if (!rows.length) q.items.forEach(function (it) { if (!it.star) evalE(it.expr, sampleRow, null); });
+    }
+    function withAlias(rec) {
+      var r = Object.create(rec.row); r.__alias = {};
+      q.items.forEach(function (it, i) { if (it.alias) r.__alias[it.alias.toLowerCase()] = rec.vals[i]; });
+      return r;
+    }
+    if (q.orderBy.length) {
+      var keyed = records.map(function (rec, i) {
+        var ar = withAlias(rec);
+        return { rec: rec, i: i, keys: q.orderBy.map(function (o) {
+          if (o.expr.k === 'lit' && isNum(o.expr.v)) return rec.vals[o.expr.v - 1];
+          return evalE(o.expr, ar, rec.group);
+        }) };
+      });
+      keyed.sort(function (a, b) {
+        for (var j = 0; j < q.orderBy.length; j++) {
+          var x = a.keys[j], y = b.keys[j];
+          if (x === null && y === null) continue;
+          if (x === null) return -1 * q.orderBy[j].dir;
+          if (y === null) return 1 * q.orderBy[j].dir;
+          var c = cmpVals(x, y); if (c) return c * q.orderBy[j].dir;
+        }
+        return a.i - b.i;
+      });
+      records = keyed.map(function (k) { return k.rec; });
+    }
+    var result = records.map(function (r) { return r.vals; });
+    if (q.distinct) {
+      var seen = {}; result = result.filter(function (r) { var k = JSON.stringify(r); if (seen[k]) return false; seen[k] = 1; return true; });
+    }
+    if (q.limit !== null) result = result.slice(0, q.limit);
+    return { columns: headers, rows: result, ordered: q.orderBy.length > 0 };
+  }
+
+  function norm(v) {
+    if (v === null || v === undefined) return 'NULL';
+    if (typeof v === 'number') return String(Math.round(v * 100) / 100);
+    if (typeof v === 'boolean') return v ? '1' : '0';
+    return String(v).trim();
+  }
+  function permutations(n) {
+    var res = [];
+    (function rec(p, used) {
+      if (p.length === n) { res.push(p.slice()); return; }
+      for (var i = 0; i < n; i++) if (!used[i]) { used[i] = 1; p.push(i); rec(p, used); p.pop(); used[i] = 0; }
+    })([], {});
+    return res;
+  }
+  return { run: run };
+})();
+
+/* ======================================================================
+   הרצת שאילתות. מציגה תוצאה או שגיאה בלבד, ולא בודקת אם התשובה נכונה.
+   ====================================================================== */
+const TABLES = {"q2": {"trails": {"columns": ["id", "name", "region", "level", "km", "rating"], "rows": [[1, "שביל המעיין", "צפון", "קל", 4, 4.6], [2, "רכס העיט", "צפון", "קשה", 14, 4.8], [3, "נחל השקמים", "מרכז", "קל", 3, 4.1], [4, "מכתש הצבעים", "דרום", "בינוני", 9, 4.7], [5, "יער האורנים", "מרכז", "בינוני", 7, 3.9], [6, "מצוק הרוח", "דרום", "קשה", 16, 4.4], [7, "גשר הכלניות", "צפון", "בינוני", 8, 4.5], [8, "חוף הצדפים", "מרכז", "קל", 5, 4.3], [9, "קניון הצל", "דרום", "בינוני", 11, 4.9], [10, "גבעת התצפית", "צפון", "קל", 6, 3.8]]}}, "q3": {"orders": {"columns": ["id", "day", "category", "payment", "quantity", "amount"], "rows": [[1, "ראשון", "כריכים", "אשראי", 2, 36], [2, "ראשון", "שתייה", "מזומן", 3, 21], [3, "ראשון", "מאפים", "מזומן", 1, 10], [4, "ראשון", "כריכים", "אשראי", 1, 18], [5, "שני", "שתייה", "אשראי", 2, 14], [6, "שני", "כריכים", "מזומן", 3, 54], [7, "שני", "מאפים", "אשראי", 4, 40], [8, "שלישי", "שתייה", "מזומן", 1, 7], [9, "שלישי", "כריכים", "אשראי", 2, 36], [10, "שלישי", "מאפים", "מזומן", 2, 20], [11, "שלישי", "שתייה", "אשראי", 5, 35], [12, "שלישי", "כריכים", "אשראי", 4, 72]]}}, "q4": {"shifts": {"columns": ["id", "name", "place", "month", "hours"], "rows": [[1, "ליאן", "כלבייה", "ינואר", 3], [2, "עידו", "בית אבות", "ינואר", 2], [3, "תמר", "כלבייה", "ינואר", 4], [4, "אורי", "גינה קהילתית", "ינואר", 5], [5, "ליאן", "כלבייה", "פברואר", 2], [6, "מיכל", "בית אבות", "פברואר", 3], [7, "עידו", "בית אבות", "פברואר", 4], [8, "תמר", "ספרייה", "פברואר", 3], [9, "אורי", "גינה קהילתית", "פברואר", 6], [10, "ליאן", "ספרייה", "מרץ", 4], [11, "מיכל", "בית אבות", "מרץ", 2], [12, "עידו", "כלבייה", "מרץ", 6]]}}};
+const hesc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const cellTxt = v => v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v);
+function runQuery(btn){
+  const box = btn.closest('.runbar'), ta = box.previousElementSibling, out = box.nextElementSibling;
+  try {
+    const r = MiniSQL.run(TABLES[btn.dataset.db], ta.value);
+    out.innerHTML = '<div class="rc">מה שהשאילתה מחזירה: ' + (r.rows.length === 1 ? 'שורה אחת' : r.rows.length + ' שורות') + '</div>' +
+      '<div style="overflow-x:auto"><table class="dbt"><tr>' + r.columns.map(c => '<th>' + hesc(c) + '</th>').join('') + '</tr>' +
+      r.rows.map(x => '<tr>' + x.map(v => '<td>' + hesc(cellTxt(v)) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  } catch(e) { out.innerHTML = '<div class="rerr"><b>השאילתה לא רצה.</b> ' + hesc(e.sql ? e.message : 'יש שגיאה בשאילתה.') + '</div>'; }
+}
+document.querySelectorAll('button.run').forEach(b => b.onclick = () => runQuery(b));
+
+/* ======================================================================
+   שמירה אוטומטית בדפדפן
+   ====================================================================== */
+const LS_KEY = 'exam_sql_v3';
+const answerEls = () => [...document.querySelectorAll('[data-q][data-s]')];
+const getVal = e => e.classList.contains('mc') ? ((e.querySelector('input:checked') || {}).value || '') : e.value;
+const setVal = (e, v) => { if (e.classList.contains('mc')) e.querySelectorAll('input').forEach(i => i.checked = i.value === v); else e.value = v; };
+let saveTimer = null;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        name:$('stName').value, cls:$('stClass').value,
+        ans:Object.fromEntries(answerEls().map(e => [e.dataset.q + '|' + e.dataset.s, getVal(e)]))}));
+    } catch(e){}
+  }, 300);
+}
+(function loadLocal(){
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (!s) return;
+    $('stName').value = s.name || ''; $('stClass').value = s.cls || '';
+    const A = s.ans || {}; answerEls().forEach(e => { const v = A[e.dataset.q + '|' + e.dataset.s]; if (v) setVal(e, v); });
+  } catch(e){}
+})();
+document.addEventListener('input', e => { if (e.target.matches('#stName,#stClass,[data-q]') || e.target.closest('.mc')) saveLocal(); });
+document.addEventListener('change', e => { if (e.target.closest('.mc')) saveLocal(); });
+
+/* ======================================================================
+   ייצוא לקובץ Excel (‎.xlsx‎) – ללא ספריות חיצוניות
+   ====================================================================== */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, 0, true); lh.setUint16(12, 33, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh, name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 33, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+    ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(ch, name);
+    offset += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((a, x) => a + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+  return new Blob([...parts, ...central, end], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xesc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function buildXlsx(rows, colWidths){
+  // rows: [[{v, s}], ...]   s: 0 רגיל, 1 כותרת, 2 תשובה (גלישת טקסט + מסגרת), 3 מודגש
+  const letters = 'ABCDEFGH';
+  const sheetRows = rows.map((r, i) => '<row r="'+(i+1)+'">' + r.map((c, j) => c == null ? '' :
+    '<c r="'+letters[j]+(i+1)+'" t="inlineStr" s="'+(c.s||0)+'"><is><t xml:space="preserve">'+xesc(c.v)+'</t></is></c>').join('') + '</row>').join('');
+  const cols = colWidths.map((w, j) => '<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('');
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return makeZip([
+    {name:'[Content_Types].xml', data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels', data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml', data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="תשובות" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels', data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml', data:X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+      '<fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font></fonts>'+
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFAAAAAA"/></left><right style="thin"><color rgb="FFAAAAAA"/></right><top style="thin"><color rgb="FFAAAAAA"/></top><bottom style="thin"><color rgb="FFAAAAAA"/></bottom><diagonal/></border></borders>'+
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+      '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" horizontal="center"/></xf>'+
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'+
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    {name:'xl/worksheets/sheet1.xml', data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>'+cols+'</cols><sheetData>'+sheetRows+'</sheetData></worksheet>'}
+  ]);
+}
+
+const MAXPTS = {
+ "שאלה 1|א": "3",
+ "שאלה 1|ב1": "1",
+ "שאלה 1|ב2": "3",
+ "שאלה 1|ג1": "2",
+ "שאלה 1|ג2": "2",
+ "שאלה 1|ג3": "2",
+ "שאלה 1|ג4": "2",
+ "שאלה 1|ד1": "2",
+ "שאלה 1|ד2": "2",
+ "שאלה 1|ד3": "2",
+ "שאלה 1|ה1": "2",
+ "שאלה 1|ה2": "2",
+ "שאלה 2|א": "3",
+ "שאלה 2|ב": "3",
+ "שאלה 2|ג": "4",
+ "שאלה 2|ד1": "4",
+ "שאלה 2|ד2": "2",
+ "שאלה 2|ה": "3",
+ "שאלה 2|ו1": "3",
+ "שאלה 2|ו2": "3",
+ "שאלה 3|א1": "4",
+ "שאלה 3|א2": "4",
+ "שאלה 3|ב1": "5",
+ "שאלה 3|ב2": "4",
+ "שאלה 3|ג1": "5",
+ "שאלה 3|ג2": "3",
+ "שאלה 4|א – מה השגיאה": "2",
+ "שאלה 4|א – שאילתה מתוקנת": "3",
+ "שאלה 4|ב": "4",
+ "שאלה 4|ג": "4",
+ "שאלה 4|ד1": "3",
+ "שאלה 4|ד2": "3",
+ "שאלה 4|ה1": "4",
+ "שאלה 4|ה2": "2"
+};
+$('saveBtn').onclick = () => {
+  const st = $('saveSt'), name = $('stName').value.trim(), cls = $('stClass').value.trim();
+  if (!name){ st.textContent = 'יש למלא שם תלמיד/ה לפני השמירה.'; st.className = 'st err'; $('stName').focus(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  const stamp = pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const C = (v, s) => ({v, s});
+  const rows = [
+    [C('עבודת סיכום ב־SQL – מגמת מידע ונתונים', 4)],
+    [C('שם התלמיד/ה', 3), C(name)],
+    [C('כיתה', 3), C(cls)],
+    [C('תאריך ושעת שמירה', 3), C(stamp)],
+    [],
+    [C('שאלה', 1), C('סעיף', 1), C('תשובה', 1), C('ניקוד מרבי', 1), C('ניקוד', 1), C('הערות המורה', 1)]
+  ];
+  const answers = [];
+  answerEls().forEach(e => {
+    answers.push([e.dataset.q, e.dataset.s, getVal(e).trim()]);
+  });
+  answers.forEach(a => rows.push([C(a[0], 2), C(a[1], 2), C(a[2] || '(לא נענה)', 2), C(MAXPTS[a[0] + '|' + a[1]] || '', 2), C('', 2), C('', 2)]));
+  rows.push([], [C('כל שאלה – 25 נקודות. יש לענות על כל 4 השאלות (סה״כ 100).', 3)]);
+  const blob = buildXlsx(rows, [16, 22, 90, 14, 10, 30]);
+  const safe = (name + (cls ? '_' + cls : '')).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'עבודת_סיכום_SQL_' + safe + '.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const answered = answers.filter(x => x[2]).length, miss = answers.filter(x => !x[2]);
+  st.textContent = 'נשמר במחשב: עבודת_סיכום_SQL_' + safe + '.xlsx (' + answered + ' מתוך ' + answers.length + ' שדות מולאו). ' + (miss.length ? '⚠ חסרות תשובות' + (miss.length <= 6 ? ': ' + miss.map(x => x[0] + ' ' + x[1]).join(', ') : ' ב־' + miss.length + ' שדות') + '. ' : '') + 'פתחו את הקובץ ובדקו שלא פספסתם סעיף, ואז הגישו אותו גם בקלאסרום.';
+  st.className = 'st';
+  if (SUBMIT_URL) uploadAnswers(blob, 'עבודת_סיכום_SQL_' + safe + '.xlsx', name, cls, st);
+};
+
+/* שליחת הקובץ למורה. ההורדה למחשב נשארת כגיבוי, גם אם השליחה נכשלת. */
+/* מזהה מחשב: מספר אקראי שנוצר פעם אחת בדפדפן ונשמר בו. לא מכיל שום מידע אישי.
+   נשלח עם כל הגשה (לא נכתב בקובץ של התלמיד), כדי שהמורה תוכל לזהות שני שמות שהוגשו מאותו מחשב. */
+function deviceInfo(name, cls){
+  let id = '', names = [];
+  try {
+    id = localStorage.getItem('exam_device_id') || '';
+    if (!id){
+      const a = new Uint8Array(4); crypto.getRandomValues(a);
+      id = [...a].map(x => x.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('exam_device_id', id);
+    }
+    names = JSON.parse(localStorage.getItem('exam_device_names') || '[]');
+    const me = (name + ' ' + cls).trim().replace(/\s+/g, ' ');
+    if (!names.includes(me)){ names.push(me); localStorage.setItem('exam_device_names', JSON.stringify(names.slice(-20))); }
+  } catch(e) { id = id || 'ללא-אחסון'; }
+  return {device: id, deviceNames: names, screen: screen.width + 'x' + screen.height, ua: navigator.userAgent};
+}
+
+let uploadSeq = 0;
+function uploadAnswers(blob, filename, name, cls, st){
+  const my = ++uploadSeq;
+  const line = document.createElement('span'); line.className = 'up';
+  line.textContent = '⏳ שולח את הקובץ למורה...';
+  st.appendChild(line);
+  const r = new FileReader();
+  r.onload = () => {
+    const b64 = String(r.result).split(',')[1];
+    fetch(SUBMIT_URL, {method:'POST', body: JSON.stringify(Object.assign({exam: EXAM_ID, filename, name, cls, file: b64}, deviceInfo(name, cls)))})
+      .then(res => res.json())
+      .then(j => {
+        if (my !== uploadSeq) return;
+        if (!j.ok) throw new Error(j.error || 'שגיאה');
+        const t = new Date(), pad = n => String(n).padStart(2, '0');
+        line.className = 'up ok';
+        line.textContent = '✓ הקובץ נשלח למורה (' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '). השלמתם משהו? שמרו שוב – הגרסה האחרונה היא הקובעת.';
+      })
+      .catch(() => {
+        if (my !== uploadSeq) return;
+        line.className = 'up err';
+        line.textContent = '⚠ השליחה למורה נכשלה – לחצו שוב על השמירה. אם זה חוזר, פנו למורה.';
+      });
+  };
+  r.readAsDataURL(blob);
+}
+</script>
+</body>
+</html>
