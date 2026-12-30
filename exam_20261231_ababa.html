@@ -243,6 +243,19 @@
   .mc.tf{display:flex;gap:28px;align-items:center;padding:6px 14px}
   .mc.tf label{display:inline-flex;align-items:center;gap:6px;font-weight:bold}
   svg.figsvg{cursor:zoom-in}
+  /* two columns (question | sources) also in narrow frames, unless the student chose one column */
+  @media (min-width:700px){
+    body:not(.onecol) .layout{grid-template-columns:1fr 1fr}
+    body:not(.onecol) .sticky{position:sticky;top:10px;max-height:calc(100vh - 100px);overflow-y:auto}
+  }
+  @media (min-width:700px) and (max-width:1050px){
+    body:not(.onecol) .layout{gap:10px}
+    body:not(.onecol) .layout .panel{padding:14px 14px}
+  }
+  body.onecol .layout{grid-template-columns:1fr}
+  body.onecol .sticky{position:static;max-height:none}
+  .colbtn{font-family:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent);cursor:pointer;margin-inline-start:auto}
+  @media (max-width:699px){.colbtn{display:none}}
   img.figimg{width:100%;display:block;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:zoom-in;margin-bottom:4px}
   #zoom img{width:100%;height:auto;display:block}
   .qhead bdi,.item bdi,.dtable bdi{white-space:nowrap}
@@ -282,6 +295,7 @@
 <div class="student"><div class="box">
   <label>שם התלמיד/ה: <input id="stName" autocomplete="off"></label>
   <label>כיתה: <input id="stClass" class="small" autocomplete="off"></label>
+  <button type="button" id="colBtn" class="colbtn">⇅ תצוגה בטור אחד</button>
   <span class="note">התשובות של חלק א׳ נשמרות אוטומטית בדפדפן בזמן העבודה, אבל מגיעות למורה רק בלחיצה על "שמירת התשובות". את הקבצים יש להגיש גם בקלאסרום.</span>
 </div></div>
 
@@ -889,6 +903,16 @@ function buildXlsx(rows, colWidths){
     {name:'xl/worksheets/sheet1.xml', data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>'+cols+'</cols><sheetData>'+sheetRows+'</sheetData></worksheet>'}
   ]);
 }
+
+/* תצוגה בשני טורים / בטור אחד */
+(function(){
+  const b = $('colBtn');
+  function setCol(one){ document.body.classList.toggle('onecol', one); b.textContent = one ? '⇆ תצוגה בשני טורים' : '⇅ תצוגה בטור אחד';
+    try { localStorage.setItem('exam_20261231_col', one ? '1' : '0'); } catch(e){} }
+  let one = false; try { one = localStorage.getItem('exam_20261231_col') === '1'; } catch(e){}
+  setCol(one); b.onclick = () => setCol(!document.body.classList.contains('onecol'));
+})();
+
 
 const MAXPTS = {
   'שאלה 1|א':'4', 'שאלה 1|ב':'4', 'שאלה 1|ג':'‎4⅔‎', 'שאלה 1|ד':'4',
